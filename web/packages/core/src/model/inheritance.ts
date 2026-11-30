@@ -1,5 +1,5 @@
-import { resolvedText, type MapLabelLayout } from '../layout/labels';
-import { featureKind } from '../render/scene';
+import { resolvedText, type MapLabelLayout } from "../layout/labels";
+import { featureKind } from "../render/scene";
 import {
   DEFAULT_AREA_STYLE,
   DEFAULT_LABEL_STYLE,
@@ -10,14 +10,15 @@ import {
   type LabelStyle,
   type RoadStyle,
   type TextStyle,
-} from './styles';
-import type { LayerKind, LayerSnapshot, RoadSubLayer } from './layers';
-import type { ProjectSnapshot } from './project';
+} from "./styles";
+import type { LayerKind, LayerSnapshot, RoadSubLayer } from "./layers";
+import type { ProjectSnapshot } from "./project";
 
 function valuesEqual(a: unknown, b: unknown): boolean {
   if (a === b) return true;
-  if (a === null || b === null || a === undefined || b === undefined) return false;
-  if (typeof a === 'object' && typeof b === 'object') {
+  if (a === null || b === null || a === undefined || b === undefined)
+    return false;
+  if (typeof a === "object" && typeof b === "object") {
     const aObj = a as Record<string, unknown>;
     const bObj = b as Record<string, unknown>;
     const keys = new Set([...Object.keys(aObj), ...Object.keys(bObj)]);
@@ -60,22 +61,26 @@ export function mergeInheritedStyle<T extends object>(
       result[key] = value;
     }
   }
-  if (!pinned.has('textStyleId') && masterRec['textStyleId'] === undefined) {
-    delete result['textStyleId'];
+  if (!pinned.has("textStyleId") && masterRec["textStyleId"] === undefined) {
+    delete result["textStyleId"];
   }
   return result as T;
 }
 
 /** Propagates `layer.roadStyle` into every road subtype's `customStyle` for non-pinned fields. */
 export function syncSubLineStyles(layer: LayerSnapshot): LayerSnapshot {
-  if (layer.kind !== 'roads') return layer;
+  if (layer.kind !== "roads") return layer;
   return {
     ...layer,
     roadSubLayers: layer.roadSubLayers.map((sub) => {
       const pinned = sub.lineOverrides ?? new Set<string>();
       return {
         ...sub,
-        customStyle: mergeInheritedStyle(sub.customStyle, layer.roadStyle, pinned),
+        customStyle: mergeInheritedStyle(
+          sub.customStyle,
+          layer.roadStyle,
+          pinned,
+        ),
       };
     }),
   };
@@ -83,7 +88,7 @@ export function syncSubLineStyles(layer: LayerSnapshot): LayerSnapshot {
 
 /** Propagates `layer.labelStyle` into every road subtype's `labelStyle` for non-pinned fields. */
 export function syncSubLabelStyles(layer: LayerSnapshot): LayerSnapshot {
-  if (layer.kind !== 'roads') return layer;
+  if (layer.kind !== "roads") return layer;
   return {
     ...layer,
     roadSubLayers: layer.roadSubLayers.map((sub) => {
@@ -105,12 +110,14 @@ export function materializeRoadSubLayers(
   layer: LayerSnapshot,
   migrateOverrides = true,
 ): LayerSnapshot {
-  if (layer.kind !== 'roads') return layer;
+  if (layer.kind !== "roads") return layer;
   return {
     ...layer,
     roadSubLayers: layer.roadSubLayers.map((sub) => {
       let customStyle = sub.customStyle;
-      let lineOverrides = sub.lineOverrides ? new Set(sub.lineOverrides) : undefined;
+      let lineOverrides = sub.lineOverrides
+        ? new Set(sub.lineOverrides)
+        : undefined;
       if (lineOverrides === undefined) {
         if (sub.useCustomStyle) {
           lineOverrides = changedStyleKeys(layer.roadStyle, sub.customStyle);
@@ -119,13 +126,15 @@ export function materializeRoadSubLayers(
           lineOverrides = new Set<string>();
           if (sub.defaultWidth != null) {
             customStyle.width = sub.defaultWidth;
-            lineOverrides.add('width');
+            lineOverrides.add("width");
           }
         }
       }
 
       let labelStyle = sub.labelStyle;
-      let labelOverrides = sub.labelOverrides ? new Set(sub.labelOverrides) : undefined;
+      let labelOverrides = sub.labelOverrides
+        ? new Set(sub.labelOverrides)
+        : undefined;
       if (labelOverrides === undefined) {
         if (migrateOverrides && sub.useCustomLabelStyle && sub.labelStyle) {
           labelOverrides = changedStyleKeys(layer.labelStyle, sub.labelStyle);
@@ -151,7 +160,9 @@ export function materializeRoadSubLayers(
 export function materializeProject(project: ProjectSnapshot): ProjectSnapshot {
   return {
     ...project,
-    layers: project.layers.map((layer) => materializeRoadSubLayers(layer, true)),
+    layers: project.layers.map((layer) =>
+      materializeRoadSubLayers(layer, true),
+    ),
   };
 }
 
@@ -222,7 +233,7 @@ export function updateRoadLabelStyle(
   patch: Partial<LabelStyle>,
 ): LayerSnapshot {
   const materialized = materializeRoadSubLayers(layer, true);
-  if (subId === null || materialized.kind !== 'roads') {
+  if (subId === null || materialized.kind !== "roads") {
     const nextMaster = { ...materialized.labelStyle, ...patch };
     return syncSubLabelStyles({
       ...materialized,
@@ -278,137 +289,180 @@ export interface LayerKindMeta {
 }
 
 export const LAYER_KIND_META: Readonly<Record<LayerKind, LayerKindMeta>> = {
-  roads: { kind: 'roads', displayName: 'Roads', defaultColor: { r: 0.2, g: 0.2, b: 0.2, a: 1 } },
+  roads: {
+    kind: "roads",
+    displayName: "Roads",
+    defaultColor: { r: 0.2, g: 0.2, b: 0.2, a: 1 },
+  },
   parks: {
-    kind: 'parks',
-    displayName: 'Parks & Green Space',
+    kind: "parks",
+    displayName: "Parks & Green Space",
     defaultColor: { r: 0.6, g: 0.8, b: 0.6, a: 1 },
   },
-  water: { kind: 'water', displayName: 'Water', defaultColor: { r: 0.5, g: 0.7, b: 0.9, a: 1 } },
+  water: {
+    kind: "water",
+    displayName: "Water",
+    defaultColor: { r: 0.5, g: 0.7, b: 0.9, a: 1 },
+  },
   buildings: {
-    kind: 'buildings',
-    displayName: 'Buildings',
+    kind: "buildings",
+    displayName: "Buildings",
     defaultColor: { r: 0.85, g: 0.82, b: 0.78, a: 1 },
   },
   pedestrian_zones: {
-    kind: 'pedestrian_zones',
-    displayName: 'Pedestrian Zones',
+    kind: "pedestrian_zones",
+    displayName: "Pedestrian Zones",
     defaultColor: { r: 0.95, g: 0.9, b: 0.8, a: 1 },
   },
   plazas: {
-    kind: 'plazas',
-    displayName: 'Plazas & Squares',
+    kind: "plazas",
+    displayName: "Plazas & Squares",
     defaultColor: { r: 0.9, g: 0.87, b: 0.83, a: 1 },
   },
   landmarks: {
-    kind: 'landmarks',
-    displayName: 'Landmarks',
+    kind: "landmarks",
+    displayName: "Landmarks",
     defaultColor: { r: 0.9, g: 0.22, b: 0.21, a: 1 },
   },
   transport: {
-    kind: 'transport',
-    displayName: 'Transport',
+    kind: "transport",
+    displayName: "Transport",
     defaultColor: { r: 0.1, g: 0.5, b: 0.9, a: 1 },
   },
   dining: {
-    kind: 'dining',
-    displayName: 'Dining',
+    kind: "dining",
+    displayName: "Dining",
     defaultColor: { r: 0.95, g: 0.45, b: 0.1, a: 1 },
   },
   accommodation: {
-    kind: 'accommodation',
-    displayName: 'Accommodation',
+    kind: "accommodation",
+    displayName: "Accommodation",
     defaultColor: { r: 0.5, g: 0.2, b: 0.8, a: 1 },
   },
   healthcare: {
-    kind: 'healthcare',
-    displayName: 'Healthcare',
+    kind: "healthcare",
+    displayName: "Healthcare",
     defaultColor: { r: 0.9, g: 0.1, b: 0.3, a: 1 },
   },
   parking: {
-    kind: 'parking',
-    displayName: 'Parking',
+    kind: "parking",
+    displayName: "Parking",
     defaultColor: { r: 0.4, g: 0.6, b: 0.8, a: 1 },
   },
   shopping: {
-    kind: 'shopping',
-    displayName: 'Shopping',
+    kind: "shopping",
+    displayName: "Shopping",
     defaultColor: { r: 0.1, g: 0.6, b: 0.6, a: 1 },
   },
   education: {
-    kind: 'education',
-    displayName: 'Education',
+    kind: "education",
+    displayName: "Education",
     defaultColor: { r: 0.2, g: 0.5, b: 0.3, a: 1 },
   },
   background: {
-    kind: 'background',
-    displayName: 'Background',
+    kind: "background",
+    displayName: "Background",
     defaultColor: { r: 0.97, g: 0.95, b: 0.9, a: 1 },
   },
   toilets: {
-    kind: 'toilets',
-    displayName: 'Toilets',
+    kind: "toilets",
+    displayName: "Toilets",
     defaultColor: { r: 0.45, g: 0.35, b: 0.25, a: 1 },
   },
   atms: {
-    kind: 'atms',
-    displayName: 'ATMs',
+    kind: "atms",
+    displayName: "ATMs",
     defaultColor: { r: 0.1, g: 0.55, b: 0.35, a: 1 },
   },
   banks: {
-    kind: 'banks',
-    displayName: 'Banks',
+    kind: "banks",
+    displayName: "Banks",
     defaultColor: { r: 0.15, g: 0.4, b: 0.25, a: 1 },
   },
   post_offices: {
-    kind: 'post_offices',
-    displayName: 'Post Offices',
+    kind: "post_offices",
+    displayName: "Post Offices",
     defaultColor: { r: 0.85, g: 0.15, b: 0.15, a: 1 },
   },
   police: {
-    kind: 'police',
-    displayName: 'Police',
+    kind: "police",
+    displayName: "Police",
     defaultColor: { r: 0.1, g: 0.2, b: 0.6, a: 1 },
   },
   drinking_water: {
-    kind: 'drinking_water',
-    displayName: 'Drinking Water',
+    kind: "drinking_water",
+    displayName: "Drinking Water",
     defaultColor: { r: 0.2, g: 0.7, b: 0.85, a: 1 },
   },
   information: {
-    kind: 'information',
-    displayName: 'Information',
+    kind: "information",
+    displayName: "Information",
     defaultColor: { r: 0.3, g: 0.45, b: 0.85, a: 1 },
   },
   bus_stops: {
-    kind: 'bus_stops',
-    displayName: 'Bus Stops',
+    kind: "bus_stops",
+    displayName: "Bus Stops",
     defaultColor: { r: 0.05, g: 0.35, b: 0.7, a: 1 },
   },
   bicycle_parking: {
-    kind: 'bicycle_parking',
-    displayName: 'Bicycle Parking',
+    kind: "bicycle_parking",
+    displayName: "Bicycle Parking",
     defaultColor: { r: 0.25, g: 0.65, b: 0.45, a: 1 },
   },
   fuel: {
-    kind: 'fuel',
-    displayName: 'Fuel Stations',
+    kind: "fuel",
+    displayName: "Fuel Stations",
     defaultColor: { r: 0.8, g: 0.55, b: 0.05, a: 1 },
   },
   ev_charging: {
-    kind: 'ev_charging',
-    displayName: 'EV Charging',
+    kind: "ev_charging",
+    displayName: "EV Charging",
     defaultColor: { r: 0.2, g: 0.75, b: 0.25, a: 1 },
   },
   playgrounds: {
-    kind: 'playgrounds',
-    displayName: 'Playgrounds',
+    kind: "playgrounds",
+    displayName: "Playgrounds",
     defaultColor: { r: 0.95, g: 0.7, b: 0.15, a: 1 },
   },
   sports: {
-    kind: 'sports',
-    displayName: 'Sports',
+    kind: "sports",
+    displayName: "Sports",
     defaultColor: { r: 0.85, g: 0.35, b: 0.55, a: 1 },
+  },
+  cinemas: {
+    kind: "cinemas",
+    displayName: "Cinemas",
+    defaultColor: { r: 0.55, g: 0.2, b: 0.6, a: 1 },
+  },
+  theatres: {
+    kind: "theatres",
+    displayName: "Theatres",
+    defaultColor: { r: 0.7, g: 0.15, b: 0.35, a: 1 },
+  },
+  museums: {
+    kind: "museums",
+    displayName: "Museums",
+    defaultColor: { r: 0.5, g: 0.35, b: 0.2, a: 1 },
+  },
+  libraries: {
+    kind: "libraries",
+    displayName: "Libraries",
+    defaultColor: { r: 0.35, g: 0.3, b: 0.65, a: 1 },
+  },
+  viewpoints: {
+    kind: "viewpoints",
+    displayName: "Viewpoints",
+    defaultColor: { r: 0.2, g: 0.55, b: 0.55, a: 1 },
+  },
+  cafes: {
+    kind: "cafes",
+    displayName: "Cafes",
+    defaultColor: { r: 0.55, g: 0.35, b: 0.2, a: 1 },
+  },
+  bars: {
+    kind: "bars",
+    displayName: "Bars & Pubs",
+    defaultColor: { r: 0.75, g: 0.5, b: 0.1, a: 1 },
   },
 };
 
@@ -417,30 +471,30 @@ const DEFAULT_ROAD_SUBLAYER_SPECS: readonly {
   roadTypes: string[];
   width: number;
 }[] = [
-  { name: 'Motorway', roadTypes: ['motorway', 'motorway_link'], width: 3.5 },
-  { name: 'Trunk', roadTypes: ['trunk', 'trunk_link'], width: 3.2 },
-  { name: 'Primary', roadTypes: ['primary', 'primary_link'], width: 3 },
-  { name: 'Secondary', roadTypes: ['secondary', 'secondary_link'], width: 2.6 },
-  { name: 'Tertiary', roadTypes: ['tertiary', 'tertiary_link'], width: 2.2 },
+  { name: "Motorway", roadTypes: ["motorway", "motorway_link"], width: 3.5 },
+  { name: "Trunk", roadTypes: ["trunk", "trunk_link"], width: 3.2 },
+  { name: "Primary", roadTypes: ["primary", "primary_link"], width: 3 },
+  { name: "Secondary", roadTypes: ["secondary", "secondary_link"], width: 2.6 },
+  { name: "Tertiary", roadTypes: ["tertiary", "tertiary_link"], width: 2.2 },
   {
-    name: 'Residential',
-    roadTypes: ['residential', 'unclassified', 'living_street', 'road'],
+    name: "Residential",
+    roadTypes: ["residential", "unclassified", "living_street", "road"],
     width: 1.8,
   },
-  { name: 'Pedestrian', roadTypes: ['pedestrian'], width: 1.4 },
-  { name: 'Service', roadTypes: ['service', 'busway'], width: 1 },
+  { name: "Pedestrian", roadTypes: ["pedestrian"], width: 1.4 },
+  { name: "Service", roadTypes: ["service", "busway"], width: 1 },
   {
-    name: 'Paths',
-    roadTypes: ['footway', 'path', 'steps', 'corridor', 'bridleway', 'track'],
+    name: "Paths",
+    roadTypes: ["footway", "path", "steps", "corridor", "bridleway", "track"],
     width: 0.6,
   },
-  { name: 'Cycleways', roadTypes: ['cycleway'], width: 0.6 },
+  { name: "Cycleways", roadTypes: ["cycleway"], width: 0.6 },
 ];
 
 function randomUUID(): string {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
     const r = Math.floor(Math.random() * 16);
-    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
 }
@@ -457,12 +511,12 @@ export function createLayer(
 
   const labelStyle: LabelStyle = {
     ...DEFAULT_LABEL_STYLE,
-    enabled: kind !== 'buildings' && kind !== 'background',
-    placement: fKind === 'point' ? 'top' : DEFAULT_LABEL_STYLE.placement,
+    enabled: kind !== "buildings" && kind !== "background",
+    placement: fKind === "point" ? "top" : DEFAULT_LABEL_STYLE.placement,
   };
 
   const roadSubLayers: RoadSubLayer[] =
-    kind === 'roads'
+    kind === "roads"
       ? DEFAULT_ROAD_SUBLAYER_SPECS.map((spec) => ({
           id: randomUUID(),
           name: spec.name,
@@ -541,7 +595,10 @@ export function resetManualEdits(layer: LayerSnapshot): LayerSnapshot {
 }
 
 /** Applies a reusable `TextStyle` preset to a `LabelStyle` (`TextStyle.apply(to:)`). */
-export function applyTextStyleToLabel(style: LabelStyle, preset: TextStyle): LabelStyle {
+export function applyTextStyleToLabel(
+  style: LabelStyle,
+  preset: TextStyle,
+): LabelStyle {
   return {
     ...style,
     fontName: preset.fontName,
@@ -595,7 +652,9 @@ export function layerLabelFit(
   layout: MapLabelLayout,
 ): LayerLabelFit {
   const featureCount =
-    layer.lineFeatures.length + layer.polygonFeatures.length + layer.pointFeatures.length;
+    layer.lineFeatures.length +
+    layer.polygonFeatures.length +
+    layer.pointFeatures.length;
   const names = new Set<string>();
   const ls = layer.labelStyle;
   for (const f of layer.lineFeatures) {

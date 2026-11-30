@@ -1,4 +1,4 @@
-import { apply, type Affine } from '../geometry/affine';
+import { apply, type Affine } from "../geometry/affine";
 
 const COMMAND = /([MLQCZ])([^MLQCZ]*)/g;
 
@@ -14,19 +14,27 @@ export function fmt(value: number, decimals = 2): string {
  * else throws, rather than producing a path that is silently wrong. `decimals`
  * trades file size for precision (one decimal is a tenth of a pixel).
  */
-export function transformPathData(d: string, matrix: Affine, decimals = 2): string {
+export function transformPathData(
+  d: string,
+  matrix: Affine,
+  decimals = 2,
+): string {
   const out: string[] = [];
   for (const [, command, rest] of d.matchAll(COMMAND)) {
-    if (command === 'Z') {
-      out.push('Z');
+    if (command === "Z") {
+      out.push("Z");
       continue;
     }
     const numbers = rest!
       .split(/[\s,]+/)
-      .filter((part) => part !== '')
+      .filter((part) => part !== "")
       .map(Number);
-    const perCommand = command === 'C' ? 6 : command === 'Q' ? 4 : 2;
-    if (numbers.length === 0 || numbers.length % perCommand !== 0 || numbers.some((n) => !Number.isFinite(n))) {
+    const perCommand = command === "C" ? 6 : command === "Q" ? 4 : 2;
+    if (
+      numbers.length === 0 ||
+      numbers.length % perCommand !== 0 ||
+      numbers.some((n) => !Number.isFinite(n))
+    ) {
       throw new Error(`Cannot transform path command "${command}${rest}"`);
     }
     const points: string[] = [];
@@ -34,8 +42,9 @@ export function transformPathData(d: string, matrix: Affine, decimals = 2): stri
       const p = apply(matrix, { x: numbers[i]!, y: numbers[i + 1]! });
       points.push(`${fmt(p.x, decimals)} ${fmt(p.y, decimals)}`);
     }
-    out.push(`${command}${points.join(' ')}`);
+    out.push(`${command}${points.join(" ")}`);
   }
-  if (out.length === 0 && d.trim() !== '') throw new Error(`Cannot transform path data "${d.slice(0, 40)}"`);
-  return out.join('');
+  if (out.length === 0 && d.trim() !== "")
+    throw new Error(`Cannot transform path data "${d.slice(0, 40)}"`);
+  return out.join("");
 }

@@ -1,23 +1,23 @@
-import type { LayerSnapshot } from '../model/layers';
-import type { LoadedFont } from './font';
-import type { FontProvider } from './metrics';
+import type { LayerSnapshot } from "../model/layers";
+import type { LoadedFont } from "./font";
+import type { FontProvider } from "./metrics";
 
 /** How well a project font was matched. */
 export type FontMatch =
   /** The family and face the project names. */
-  | { kind: 'exact' }
+  | { kind: "exact" }
   /** The family, but a different face (the nearest weight). */
-  | { kind: 'family'; style: string }
+  | { kind: "family"; style: string }
   /** Nothing of that family: the built-in fallback is used. */
-  | { kind: 'fallback' };
+  | { kind: "fallback" };
 
 /** Weight numbers for the face names the macOS weight picker offers. */
 const WEIGHTS: Record<string, number> = {
   thin: 100,
   ultralight: 100,
-  'ultra light': 100,
+  "ultra light": 100,
   extralight: 200,
-  'extra light': 200,
+  "extra light": 200,
   light: 300,
   book: 400,
   regular: 400,
@@ -25,12 +25,12 @@ const WEIGHTS: Record<string, number> = {
   roman: 400,
   medium: 500,
   semibold: 600,
-  'semi bold': 600,
+  "semi bold": 600,
   demibold: 600,
   demi: 600,
   bold: 700,
   extrabold: 800,
-  'extra bold': 800,
+  "extra bold": 800,
   heavy: 800,
   black: 900,
 };
@@ -44,14 +44,19 @@ export function isItalicStyle(style: string): boolean {
 export function weightValue(style: string): number {
   const name = style
     .toLowerCase()
-    .replace(/italic|oblique/g, '')
+    .replace(/italic|oblique/g, "")
     .trim();
   return WEIGHTS[name] ?? 400;
 }
 
 /** Chooses among a family's faces: the exact name, else the nearest weight with the requested slant. */
-function chooseFace<F extends { style: string }>(faces: readonly F[], style: string): { face: F; exact: boolean } | undefined {
-  const exact = faces.find((face) => face.style.toLowerCase() === style.toLowerCase());
+function chooseFace<F extends { style: string }>(
+  faces: readonly F[],
+  style: string,
+): { face: F; exact: boolean } | undefined {
+  const exact = faces.find(
+    (face) => face.style.toLowerCase() === style.toLowerCase(),
+  );
   if (exact) return { face: exact, exact: true };
   const wantWeight = weightValue(style);
   const wantItalic = isItalicStyle(style);
@@ -59,7 +64,8 @@ function chooseFace<F extends { style: string }>(faces: readonly F[], style: str
   let bestScore = Number.POSITIVE_INFINITY;
   for (const face of faces) {
     const score =
-      Math.abs(weightValue(face.style) - wantWeight) + (isItalicStyle(face.style) === wantItalic ? 0 : 1000);
+      Math.abs(weightValue(face.style) - wantWeight) +
+      (isItalicStyle(face.style) === wantItalic ? 0 : 1000);
     if (score < bestScore) {
       bestScore = score;
       best = face;
@@ -77,10 +83,14 @@ export function matchFont(
   available: readonly { family: string; style: string }[],
   request: { family: string; style: string },
 ): FontMatch {
-  const faces = available.filter((face) => face.family.toLowerCase() === request.family.toLowerCase());
+  const faces = available.filter(
+    (face) => face.family.toLowerCase() === request.family.toLowerCase(),
+  );
   const chosen = chooseFace(faces, request.style);
-  if (!chosen) return { kind: 'fallback' };
-  return chosen.exact ? { kind: 'exact' } : { kind: 'family', style: chosen.face.style };
+  if (!chosen) return { kind: "fallback" };
+  return chosen.exact
+    ? { kind: "exact" }
+    : { kind: "family", style: chosen.face.style };
 }
 
 interface Face {
@@ -100,10 +110,13 @@ export class FontRegistry implements FontProvider {
   private readonly families = new Map<string, Face[]>();
 
   constructor(
-    private readonly fallback: { regular: readonly LoadedFont[]; bold: readonly LoadedFont[] },
+    private readonly fallback: {
+      regular: readonly LoadedFont[];
+      bold: readonly LoadedFont[];
+    },
   ) {
     if (fallback.regular.length === 0 || fallback.bold.length === 0) {
-      throw new Error('FontRegistry needs fallback fonts');
+      throw new Error("FontRegistry needs fallback fonts");
     }
   }
 
@@ -111,7 +124,9 @@ export class FontRegistry implements FontProvider {
   add(family: string, style: string, font: LoadedFont): void {
     const key = family.toLowerCase();
     const faces = this.families.get(key) ?? [];
-    const existing = faces.findIndex((face) => face.style.toLowerCase() === style.toLowerCase());
+    const existing = faces.findIndex(
+      (face) => face.style.toLowerCase() === style.toLowerCase(),
+    );
     if (existing >= 0) faces[existing] = { style, font };
     else faces.push({ style, font });
     this.families.set(key, faces);
@@ -127,21 +142,29 @@ export class FontRegistry implements FontProvider {
   }
 
   /** How `family` / `style` resolves, and the font it resolves to if it has one of its own. */
-  resolve(family: string, style: string): { match: FontMatch; font?: LoadedFont } {
+  resolve(
+    family: string,
+    style: string,
+  ): { match: FontMatch; font?: LoadedFont } {
     const faces = this.families.get(family.toLowerCase());
-    if (!faces || faces.length === 0) return { match: { kind: 'fallback' } };
+    if (!faces || faces.length === 0) return { match: { kind: "fallback" } };
 
     const chosen = chooseFace(faces, style);
-    if (!chosen) return { match: { kind: 'fallback' } };
+    if (!chosen) return { match: { kind: "fallback" } };
     return {
-      match: chosen.exact ? { kind: 'exact' } : { kind: 'family', style: chosen.face.style },
+      match: chosen.exact
+        ? { kind: "exact" }
+        : { kind: "family", style: chosen.face.style },
       font: chosen.face.font,
     };
   }
 
   fontsFor(fontName: string, fontWeight: string): readonly LoadedFont[] {
     const { font } = this.resolve(fontName, fontWeight);
-    const fallback = weightValue(fontWeight) >= 600 ? this.fallback.bold : this.fallback.regular;
+    const fallback =
+      weightValue(fontWeight) >= 600
+        ? this.fallback.bold
+        : this.fallback.regular;
     return font ? [font, ...fallback] : fallback;
   }
 }
@@ -158,14 +181,20 @@ export interface FontRequest {
  */
 export function fontsUsed(layers: readonly LayerSnapshot[]): FontRequest[] {
   const seen = new Map<string, FontRequest>();
-  const note = (style: { enabled: boolean; fontName: string; fontWeight: string }) => {
-    if (!style.enabled || style.fontName === '') return;
+  const note = (style: {
+    enabled: boolean;
+    fontName: string;
+    fontWeight: string;
+  }) => {
+    if (!style.enabled || style.fontName === "") return;
     const key = `${style.fontName.toLowerCase()}|${style.fontWeight.toLowerCase()}`;
-    if (!seen.has(key)) seen.set(key, { family: style.fontName, style: style.fontWeight });
+    if (!seen.has(key))
+      seen.set(key, { family: style.fontName, style: style.fontWeight });
   };
   for (const layer of layers) {
     note(layer.labelStyle);
-    for (const sub of layer.roadSubLayers) if (sub.labelStyle) note(sub.labelStyle);
+    for (const sub of layer.roadSubLayers)
+      if (sub.labelStyle) note(sub.labelStyle);
   }
   return [...seen.values()];
 }

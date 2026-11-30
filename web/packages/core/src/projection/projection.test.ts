@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { apply, invert } from '../geometry/affine';
+import { describe, expect, it } from "vitest";
+import { apply, invert } from "../geometry/affine";
 import {
   artworkTransform,
   fromScreen,
@@ -14,7 +14,7 @@ import {
   worldPoint,
   type CameraPose,
   type Viewport,
-} from './projection';
+} from "./projection";
 
 const viewport: Viewport = { width: 900, height: 640 };
 
@@ -28,26 +28,26 @@ function pose(partial: Partial<CameraPose> = {}): CameraPose {
   };
 }
 
-describe('Web Mercator projection', () => {
-  it('puts the null island at the centre of the zoom-0 world', () => {
+describe("Web Mercator projection", () => {
+  it("puts the null island at the centre of the zoom-0 world", () => {
     expect(worldPoint(0, 0, 0)).toEqual({ x: 128, y: 128 });
     expect(worldPoint(0, 180, 0).x).toBe(256);
     expect(worldPoint(0, -180, 0).x).toBe(0);
   });
 
-  it('round-trips geographic and world coordinates', () => {
+  it("round-trips geographic and world coordinates", () => {
     const world = worldPoint(51.505, -0.09, 17);
     const back = latLonAt(world, 17);
     expect(back.lat).toBeCloseTo(51.505, 10);
     expect(back.lon).toBeCloseTo(-0.09, 10);
   });
 
-  it('clamps the poles instead of returning infinity', () => {
+  it("clamps the poles instead of returning infinity", () => {
     expect(Number.isFinite(worldPoint(90, 0, 4).y)).toBe(true);
     expect(Number.isFinite(worldPoint(-90, 0, 4).y)).toBe(true);
   });
 
-  it('inverts screen projection at any rotation', () => {
+  it("inverts screen projection at any rotation", () => {
     for (const rotation of [0, 12.5, 90, -137]) {
       const projection = projectionOf(pose({ rotation }), viewport);
       const screen = toScreen(projection, 54.668, -2.741);
@@ -57,7 +57,7 @@ describe('Web Mercator projection', () => {
     }
   });
 
-  it('maps artwork space exactly like direct screen projection', () => {
+  it("maps artwork space exactly like direct screen projection", () => {
     const camera = pose({ rotation: 23 });
     const projection = projectionOf(camera, viewport);
     const baseZoom = 17;
@@ -80,8 +80,11 @@ describe('Web Mercator projection', () => {
     }
   });
 
-  it('uses the same similarity for tiles and vectors', () => {
-    const projection = projectionOf(pose({ rotation: -31, zoom: 15.3 }), viewport);
+  it("uses the same similarity for tiles and vectors", () => {
+    const projection = projectionOf(
+      pose({ rotation: -31, zoom: 15.3 }),
+      viewport,
+    );
     const baseZoom = 17;
     const z = 16;
     const origin = { x: 5000, y: 7000 };
@@ -97,7 +100,7 @@ describe('Web Mercator projection', () => {
     expect(fromTile.y).toBeCloseTo(fromArtwork.y, 8);
   });
 
-  it('builds a relative transform that moves a frame between cameras', () => {
+  it("builds a relative transform that moves a frame between cameras", () => {
     const from = projectionOf(pose({ rotation: 0, zoom: 16 }), viewport);
     const to = projectionOf(
       pose({ centerLat: 54.662, centerLon: -2.746, rotation: 17, zoom: 17.25 }),
@@ -113,7 +116,7 @@ describe('Web Mercator projection', () => {
     expect(moved.y).toBeCloseTo(after.y, 8);
   });
 
-  it('converts a screen drag into artwork space', () => {
+  it("converts a screen drag into artwork space", () => {
     const projection = projectionOf(pose({ rotation: 40, zoom: 18 }), viewport);
     const delta = worldDeltaFromScreen(projection, 30, -12, 17);
     const transform = artworkTransform(projection, 17, { x: 0, y: 0 });
@@ -124,7 +127,7 @@ describe('Web Mercator projection', () => {
     expect(back.y).toBeCloseTo(delta.y, 8);
   });
 
-  it('keeps the world point under a screen point when reading it back', () => {
+  it("keeps the world point under a screen point when reading it back", () => {
     const projection = projectionOf(pose({ rotation: 61 }), viewport);
     const world = fromScreenWorld(projection, 411, 207, 0);
     const screen = toScreenWorld(projection, world, 0);

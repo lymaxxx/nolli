@@ -1,5 +1,9 @@
-import { flattenInt64Dictionary } from '../model/int64Dictionary';
-import { LAYER_STYLE_DEFAULTS, roadSubLayerDefaults, type LayerSnapshot } from '../model/layers';
+import { flattenInt64Dictionary } from "../model/int64Dictionary";
+import {
+  LAYER_STYLE_DEFAULTS,
+  roadSubLayerDefaults,
+  type LayerSnapshot,
+} from "../model/layers";
 import {
   CURRENT_PROJECT_VERSION,
   DEFAULT_APP_SETTINGS,
@@ -7,13 +11,13 @@ import {
   ProjectSnapshotSchema,
   signOutputDefaults,
   type ProjectSnapshot,
-} from '../model/project';
-import { DEFAULT_LABEL_STYLE, DEFAULT_ROAD_STYLE } from '../model/styles';
+} from "../model/project";
+import { DEFAULT_LABEL_STYLE, DEFAULT_ROAD_STYLE } from "../model/styles";
 
 type JsonObject = Record<string, unknown>;
 
 function isObject(value: unknown): value is JsonObject {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** JSONSerialization's dictionary[key] == nil means absent, not explicit null. */
@@ -34,18 +38,24 @@ function fillChild(target: JsonObject, key: string, defaults: object): void {
 
 /** UUID-only use; project ids are identifiers, not security tokens. */
 function newUUID(): string {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (character) => {
-    const random = Math.floor(Math.random() * 16);
-    const value = character === 'x' ? random : (random & 0x3) | 0x8;
-    return value.toString(16);
-  });
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
+    /[xy]/g,
+    (character) => {
+      const random = Math.floor(Math.random() * 16);
+      const value = character === "x" ? random : (random & 0x3) | 0x8;
+      return value.toString(16);
+    },
+  );
 }
 
 function migrateMargin(layer: JsonObject, fileVersion: number): void {
   if (fileVersion >= 7) return;
   const labelStyle = layer.labelStyle;
   if (isObject(labelStyle) && labelStyle.minSpacing === 80) {
-    layer.labelStyle = { ...labelStyle, minSpacing: DEFAULT_LABEL_STYLE.minSpacing };
+    layer.labelStyle = {
+      ...labelStyle,
+      minSpacing: DEFAULT_LABEL_STYLE.minSpacing,
+    };
   }
 }
 
@@ -55,10 +65,12 @@ export function upgradeProject(input: unknown): unknown {
 
   const root = { ...input };
   const fileVersion =
-    typeof root.version === 'number' && Number.isInteger(root.version) ? root.version : 0;
+    typeof root.version === "number" && Number.isInteger(root.version)
+      ? root.version
+      : 0;
 
   fillMissing(root, DEFAULT_PROJECT_FIELDS);
-  fillChild(root, 'settings', DEFAULT_APP_SETTINGS);
+  fillChild(root, "settings", DEFAULT_APP_SETTINGS);
 
   if (Array.isArray(root.layers) && root.layers.every(isObject)) {
     root.layers = root.layers.map((originalLayer) => {
@@ -67,17 +79,20 @@ export function upgradeProject(input: unknown): unknown {
       for (const [key, defaults] of Object.entries(LAYER_STYLE_DEFAULTS)) {
         fillChild(layer, key, defaults);
       }
-      for (const key of ['lineFeatures', 'polygonFeatures', 'pointFeatures']) {
+      for (const key of ["lineFeatures", "polygonFeatures", "pointFeatures"]) {
         if (layer[key] === undefined) layer[key] = [];
       }
 
-      if (Array.isArray(layer.roadSubLayers) && layer.roadSubLayers.every(isObject)) {
+      if (
+        Array.isArray(layer.roadSubLayers) &&
+        layer.roadSubLayers.every(isObject)
+      ) {
         layer.roadSubLayers = layer.roadSubLayers.map((originalSubLayer) => {
           const subLayer = { ...originalSubLayer };
           migrateMargin(subLayer, fileVersion);
           fillMissing(subLayer, roadSubLayerDefaults(newUUID()));
-          fillChild(subLayer, 'customStyle', DEFAULT_ROAD_STYLE);
-          fillChild(subLayer, 'labelStyle', DEFAULT_LABEL_STYLE);
+          fillChild(subLayer, "customStyle", DEFAULT_ROAD_STYLE);
+          fillChild(subLayer, "labelStyle", DEFAULT_LABEL_STYLE);
           return subLayer;
         });
       } else {
@@ -115,15 +130,21 @@ function encodeLayer(layer: LayerSnapshot): JsonObject {
     ...layer,
     roadSubLayers: layer.roadSubLayers.map((subLayer) => ({
       ...subLayer,
-      labelOverrides: subLayer.labelOverrides ? [...subLayer.labelOverrides] : undefined,
-      lineOverrides: subLayer.lineOverrides ? [...subLayer.lineOverrides] : undefined,
+      labelOverrides: subLayer.labelOverrides
+        ? [...subLayer.labelOverrides]
+        : undefined,
+      lineOverrides: subLayer.lineOverrides
+        ? [...subLayer.lineOverrides]
+        : undefined,
     })),
     labelOffsets: encodeManualDictionary(layer.labelOffsets),
     labelAlongOffsets: encodeManualDictionary(layer.labelAlongOffsets),
     labelPins: encodeManualDictionary(layer.labelPins),
     symbolOffsets: encodeManualDictionary(layer.symbolOffsets),
     originalLineGeometry: encodeManualDictionary(layer.originalLineGeometry),
-    originalPolygonGeometry: encodeManualDictionary(layer.originalPolygonGeometry),
+    originalPolygonGeometry: encodeManualDictionary(
+      layer.originalPolygonGeometry,
+    ),
     originalPointGeometry: encodeManualDictionary(layer.originalPointGeometry),
   };
 }
@@ -134,7 +155,11 @@ function encodeLayer(layer: LayerSnapshot): JsonObject {
  */
 export function serializeProject(project: ProjectSnapshot): string {
   return JSON.stringify(
-    { ...project, version: CURRENT_PROJECT_VERSION, layers: project.layers.map(encodeLayer) },
+    {
+      ...project,
+      version: CURRENT_PROJECT_VERSION,
+      layers: project.layers.map(encodeLayer),
+    },
     (_key, value: unknown) => (value === null ? undefined : value),
   );
 }

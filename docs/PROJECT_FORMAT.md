@@ -22,7 +22,9 @@ A `.nolli` file is plain JSON written by Swift's `JSONEncoder`. Existing `.mapcr
 
 ### Web-only layer kinds
 
-The web app adds point layer kinds that the macOS `LayerKind` enum does not have: `toilets`, `atms`, `banks`, `post_offices`, `police`, `drinking_water`, `information`, `bus_stops`, `bicycle_parking`, `fuel`, `ev_charging`, `playgrounds`, `sports`. They are web-only for now. A file with a layer of one of these kinds will not open in the current Mac app until its enum (and per-kind metadata) is updated. No other field changed, so files that use only the older kinds open in both apps.
+The web app adds point layer kinds that the macOS `LayerKind` enum does not have: `toilets`, `atms`, `banks`, `post_offices`, `police`, `drinking_water`, `information`, `bus_stops`, `bicycle_parking`, `fuel`, `ev_charging`, `playgrounds`, `sports`, `cinemas`, `theatres`, `museums`, `libraries`, `viewpoints`, `cafes`, `bars`. They are web-only for now. A file with a layer of one of these kinds will not open in the current Mac app until its enum (and per-kind metadata) is updated. No other field changed, so files that use only the older kinds open in both apps.
+
+The web app's Overpass queries for `landmarks`, `dining` and `education` no longer select cinemas, theatres, arts centres, museums, galleries, viewpoints, libraries, cafes, bars and pubs, which now have their own kinds. This only affects new downloads: layers already in a file keep their features.
 
 ## Top-level fields written by the current app
 

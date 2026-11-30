@@ -8,46 +8,55 @@ import {
   type LayerSnapshot,
   type MapColorScheme,
   type ProjectSnapshot,
-} from '@nolli/core';
-import { useState } from 'react';
-import { FontPanel } from '../FontPanel';
-import type { FontEntry } from '../fontStore';
-import { Icon, layerKindIcon } from './Icon';
+} from "@nolli/core";
+import { useState } from "react";
+import { FontPanel } from "../FontPanel";
+import type { FontEntry } from "../fontStore";
+import { Icon, layerKindIcon } from "./Icon";
 
 const ALL_LAYER_KINDS: readonly LayerKind[] = [
-  'roads',
-  'buildings',
-  'parks',
-  'water',
-  'pedestrian_zones',
-  'plazas',
-  'landmarks',
-  'transport',
-  'dining',
-  'accommodation',
-  'healthcare',
-  'parking',
-  'shopping',
-  'education',
-  'background',
-  'toilets',
-  'atms',
-  'banks',
-  'post_offices',
-  'police',
-  'drinking_water',
-  'information',
-  'bus_stops',
-  'bicycle_parking',
-  'fuel',
-  'ev_charging',
-  'playgrounds',
-  'sports',
+  "roads",
+  "buildings",
+  "parks",
+  "water",
+  "pedestrian_zones",
+  "plazas",
+  "landmarks",
+  "transport",
+  "dining",
+  "accommodation",
+  "healthcare",
+  "parking",
+  "shopping",
+  "education",
+  "background",
+  "toilets",
+  "atms",
+  "banks",
+  "post_offices",
+  "police",
+  "drinking_water",
+  "information",
+  "bus_stops",
+  "bicycle_parking",
+  "fuel",
+  "ev_charging",
+  "playgrounds",
+  "sports",
+  "cinemas",
+  "theatres",
+  "museums",
+  "libraries",
+  "viewpoints",
+  "cafes",
+  "bars",
 ];
 
 function featureTotal(layer: LayerSnapshot): number {
   return (
-    layer.lineFeatures.length + layer.polygonFeatures.length + layer.pointFeatures.length
+    layer.lineFeatures.length +
+    layer.polygonFeatures.length +
+    layer.pointFeatures.length
   );
 }
 
@@ -92,13 +101,13 @@ export function LayersPanel({
   onDeleteScheme: (id: string) => void;
   onDeleteTextStyle: (id: string) => void;
 }) {
-  const [tab, setTab] = useState<'layers' | 'library'>('layers');
+  const [tab, setTab] = useState<"layers" | "library">("layers");
   const [showAddMenu, setShowAddMenu] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [nameDraft, setNameDraft] = useState('');
+  const [nameDraft, setNameDraft] = useState("");
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
-  const [schemeDraft, setSchemeDraft] = useState('');
+  const [schemeDraft, setSchemeDraft] = useState("");
 
   return (
     <aside className="left-panel" aria-label="Layers and library">
@@ -106,18 +115,18 @@ export function LayersPanel({
         <button
           type="button"
           role="tab"
-          aria-selected={tab === 'layers'}
-          className={`panel-tab${tab === 'layers' ? ' active' : ''}`}
-          onClick={() => setTab('layers')}
+          aria-selected={tab === "layers"}
+          className={`panel-tab${tab === "layers" ? " active" : ""}`}
+          onClick={() => setTab("layers")}
         >
           Layers
         </button>
         <button
           type="button"
           role="tab"
-          aria-selected={tab === 'library'}
-          className={`panel-tab${tab === 'library' ? ' active' : ''}`}
-          onClick={() => setTab('library')}
+          aria-selected={tab === "library"}
+          className={`panel-tab${tab === "library" ? " active" : ""}`}
+          onClick={() => setTab("library")}
         >
           Library
         </button>
@@ -125,19 +134,21 @@ export function LayersPanel({
 
       {!project ? (
         <div className="panel-empty">
-          <p className="hint">Open a project to inspect and style its layers.</p>
+          <p className="hint">
+            Open a project to inspect and style its layers.
+          </p>
         </div>
-      ) : tab === 'layers' ? (
+      ) : tab === "layers" ? (
         <div className="layers-view">
           <div className="layers-scroll">
             <div
               role="button"
               tabIndex={0}
               data-testid="layer-row-map"
-              className={`layer-row map-settings-row${selectedLayerId === null ? ' selected' : ''}`}
+              className={`layer-row map-settings-row${selectedLayerId === null ? " selected" : ""}`}
               onClick={() => onSelectLayer(null)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
+                if (event.key === "Enter" || event.key === " ") {
                   event.preventDefault();
                   onSelectLayer(null);
                 }
@@ -147,7 +158,9 @@ export function LayersPanel({
                 <Icon name="map" size={16} />
               </span>
               <span className="layer-name">Map</span>
-              <span className="layer-count">Z {project.baseZoom.toFixed(1)}</span>
+              <span className="layer-count">
+                Z {project.baseZoom.toFixed(1)}
+              </span>
             </div>
 
             <div className="layers-overline">MAP LAYERS</div>
@@ -169,9 +182,9 @@ export function LayersPanel({
                     key={layer.id}
                     draggable={editingId !== layer.id}
                     data-testid={`layer-row-${layer.kind}`}
-                    className={`layer-row${selected ? ' selected' : ''}${
-                      !layer.isVisible ? ' is-hidden' : ''
-                    }${dropIndex === index ? ' drop-target' : ''}`}
+                    className={`layer-row${selected ? " selected" : ""}${
+                      !layer.isVisible ? " is-hidden" : ""
+                    }${dropIndex === index ? " drop-target" : ""}`}
                     onClick={() => onSelectLayer(layer.id)}
                     onDoubleClick={() => {
                       setEditingId(layer.id);
@@ -179,7 +192,7 @@ export function LayersPanel({
                     }}
                     onDragStart={(event) => {
                       setDragIndex(index);
-                      event.dataTransfer.effectAllowed = 'move';
+                      event.dataTransfer.effectAllowed = "move";
                     }}
                     onDragOver={(event) => {
                       event.preventDefault();
@@ -222,11 +235,11 @@ export function LayersPanel({
                           setEditingId(null);
                         }}
                         onKeyDown={(event) => {
-                          if (event.key === 'Enter') {
+                          if (event.key === "Enter") {
                             const trimmed = nameDraft.trim();
                             if (trimmed) onRenameLayer(layer.id, trimmed);
                             setEditingId(null);
-                          } else if (event.key === 'Escape') {
+                          } else if (event.key === "Escape") {
                             setEditingId(null);
                           }
                         }}
@@ -247,17 +260,33 @@ export function LayersPanel({
                       </span>
                     )}
 
-                    <span className="layer-count">{count.toLocaleString()}</span>
+                    <span className="layer-count">
+                      {count.toLocaleString()}
+                    </span>
 
-                    <div className="layer-row-actions" onClick={(event) => event.stopPropagation()}>
+                    <div
+                      className="layer-row-actions"
+                      onClick={(event) => event.stopPropagation()}
+                    >
                       <button
                         type="button"
                         className="layer-action-btn"
-                        title={layer.isVisible ? `Hide ${layer.name}` : `Show ${layer.name}`}
-                        aria-label={layer.isVisible ? `Hide ${layer.name}` : `Show ${layer.name}`}
+                        title={
+                          layer.isVisible
+                            ? `Hide ${layer.name}`
+                            : `Show ${layer.name}`
+                        }
+                        aria-label={
+                          layer.isVisible
+                            ? `Hide ${layer.name}`
+                            : `Show ${layer.name}`
+                        }
                         onClick={() => onToggleLayerVisible(layer.id)}
                       >
-                        <Icon name={layer.isVisible ? 'eye' : 'eye-off'} size={14} />
+                        <Icon
+                          name={layer.isVisible ? "eye" : "eye-off"}
+                          size={14}
+                        />
                       </button>
                       {index > 0 && (
                         <button
@@ -288,7 +317,8 @@ export function LayersPanel({
 
           <div className="layers-footer">
             <p className="reorder-hint">
-              <Icon name="grip-vertical" size={12} /> Drag to reorder · top draws on top
+              <Icon name="grip-vertical" size={12} /> Drag to reorder · top
+              draws on top
             </p>
             <div className="add-layer-wrap">
               <button
@@ -300,7 +330,11 @@ export function LayersPanel({
                 + Add layer
               </button>
               {showAddMenu && (
-                <div className="add-layer-menu" role="menu" aria-label="Add layer">
+                <div
+                  className="add-layer-menu"
+                  role="menu"
+                  aria-label="Add layer"
+                >
                   {ALL_LAYER_KINDS.map((kind) => (
                     <button
                       key={kind}
@@ -337,7 +371,9 @@ export function LayersPanel({
           <section className="library-section" aria-label="Text styles">
             <h2>Text styles</h2>
             {project.textStyles.length === 0 ? (
-              <p className="hint">Save reusable typography presets from a layer’s Labels tab.</p>
+              <p className="hint">
+                Save reusable typography presets from a layer’s Labels tab.
+              </p>
             ) : (
               <ul className="library-list">
                 {project.textStyles.map((ts) => (
@@ -376,9 +412,10 @@ export function LayersPanel({
                 type="button"
                 onClick={() => {
                   onSaveScheme(
-                    schemeDraft.trim() || `Scheme ${(project.colorSchemes?.length ?? 0) + 1}`,
+                    schemeDraft.trim() ||
+                      `Scheme ${(project.colorSchemes?.length ?? 0) + 1}`,
                   );
-                  setSchemeDraft('');
+                  setSchemeDraft("");
                 }}
               >
                 Save

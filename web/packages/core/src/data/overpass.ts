@@ -1,7 +1,12 @@
-import { areaCentroid } from '../geo/polygonCenter';
-import type { LayerKind, LineFeature, PointFeature, PolygonFeature } from '../model/layers';
-import type { BoundingBox } from '../model/project';
-import { featureKind } from '../render/scene';
+import { areaCentroid } from "../geo/polygonCenter";
+import type {
+  LayerKind,
+  LineFeature,
+  PointFeature,
+  PolygonFeature,
+} from "../model/layers";
+import type { BoundingBox } from "../model/project";
+import { featureKind } from "../render/scene";
 
 /*
  * OpenStreetMap data through the Overpass API, ported from `OSMFetcher.swift`
@@ -27,50 +32,58 @@ const SELECTORS: Record<LayerKind, string> = {
     '(way["highway"="pedestrian"]({bbox});way["highway"="pedestrian"]["area"="yes"]({bbox});)',
   plazas: '(way["place"="square"]({bbox});way["leisure"="plaza"]({bbox});)',
   landmarks:
-    '(node["tourism"~"museum|gallery|artwork|attraction|viewpoint|zoo"]({bbox});node["amenity"~"theatre|library|place_of_worship|arts_centre|cinema"]({bbox});node["historic"]({bbox});)',
+    '(node["tourism"~"artwork|attraction|zoo"]({bbox});node["amenity"~"place_of_worship"]({bbox});node["historic"]({bbox});)',
   transport:
     '(node["public_transport"="station"]({bbox});node["railway"~"station|halt"]({bbox});node["amenity"~"bus_station|ferry_terminal"]({bbox});way["public_transport"="station"]({bbox});way["railway"="station"]({bbox});way["amenity"~"bus_station|ferry_terminal"]({bbox});)',
-  dining: '(node["amenity"~"restaurant|cafe|bar|pub|fast_food|food_court|ice_cream"]({bbox});)',
+  dining:
+    '(node["amenity"~"restaurant|fast_food|food_court|ice_cream"]({bbox});)',
   accommodation:
     '(node["tourism"~"hotel|hostel|motel|guest_house|bed_and_breakfast|apartment"]({bbox});)',
   healthcare:
     '(node["amenity"~"hospital|clinic|pharmacy|doctors|dentist|veterinary"]({bbox});way["amenity"~"hospital|clinic"]({bbox});)',
-  parking: '(way["amenity"="parking"]({bbox});node["amenity"="parking"]({bbox});)',
-  shopping: '(node["shop"]({bbox});node["amenity"~"marketplace|supermarket"]({bbox});)',
+  parking:
+    '(way["amenity"="parking"]({bbox});node["amenity"="parking"]({bbox});)',
+  shopping:
+    '(node["shop"]({bbox});node["amenity"~"marketplace|supermarket"]({bbox});)',
   education:
-    '(node["amenity"~"school|university|college|kindergarten|library"]({bbox});way["amenity"~"school|university|college"]({bbox});)',
-  background: '',
+    '(node["amenity"~"school|university|college|kindergarten"]({bbox});way["amenity"~"school|university|college"]({bbox});)',
+  background: "",
   toilets:
     '(node["amenity"="toilets"]({bbox});way["amenity"="toilets"]({bbox});)',
-  atms:
-    '(node["amenity"="atm"]({bbox});)',
-  banks:
-    '(node["amenity"="bank"]({bbox});way["amenity"="bank"]({bbox});)',
+  atms: '(node["amenity"="atm"]({bbox});)',
+  banks: '(node["amenity"="bank"]({bbox});way["amenity"="bank"]({bbox});)',
   post_offices:
     '(node["amenity"="post_office"]({bbox});way["amenity"="post_office"]({bbox});)',
-  police:
-    '(node["amenity"="police"]({bbox});way["amenity"="police"]({bbox});)',
-  drinking_water:
-    '(node["amenity"="drinking_water"]({bbox});)',
+  police: '(node["amenity"="police"]({bbox});way["amenity"="police"]({bbox});)',
+  drinking_water: '(node["amenity"="drinking_water"]({bbox});)',
   information:
     '(node["tourism"="information"]({bbox});way["tourism"="information"]({bbox});)',
-  bus_stops:
-    '(node["highway"="bus_stop"]({bbox});)',
+  bus_stops: '(node["highway"="bus_stop"]({bbox});)',
   bicycle_parking:
     '(node["amenity"="bicycle_parking"]({bbox});way["amenity"="bicycle_parking"]({bbox});)',
-  fuel:
-    '(node["amenity"="fuel"]({bbox});way["amenity"="fuel"]({bbox});)',
+  fuel: '(node["amenity"="fuel"]({bbox});way["amenity"="fuel"]({bbox});)',
   ev_charging:
     '(node["amenity"="charging_station"]({bbox});way["amenity"="charging_station"]({bbox});)',
   playgrounds:
     '(node["leisure"="playground"]({bbox});way["leisure"="playground"]({bbox});)',
+  cinemas:
+    '(node["amenity"="cinema"]({bbox});way["amenity"="cinema"]({bbox});)',
+  theatres:
+    '(node["amenity"~"theatre|arts_centre"]({bbox});way["amenity"~"theatre|arts_centre"]({bbox});)',
+  museums:
+    '(node["tourism"~"museum|gallery"]({bbox});way["tourism"~"museum|gallery"]({bbox});)',
+  libraries:
+    '(node["amenity"="library"]({bbox});way["amenity"="library"]({bbox});)',
+  viewpoints: '(node["tourism"="viewpoint"]({bbox});)',
+  cafes: '(node["amenity"="cafe"]({bbox});way["amenity"="cafe"]({bbox});)',
+  bars: '(node["amenity"~"bar|pub|biergarten"]({bbox});way["amenity"~"bar|pub|biergarten"]({bbox});)',
   sports:
     '(node["leisure"~"sports_centre|stadium|swimming_pool|fitness_centre|ice_rink"]({bbox});way["leisure"~"sports_centre|stadium|swimming_pool|fitness_centre|ice_rink"]({bbox});)',
 };
 
 /** Whether a layer needs data from the server. The background is just the area's outline. */
 export function requiresFetch(kind: LayerKind): boolean {
-  return kind !== 'background';
+  return kind !== "background";
 }
 
 /** Overpass writes an area as south, west, north, east. */
@@ -80,7 +93,7 @@ function bboxString(bbox: BoundingBox): string {
 
 /** The query text for one layer kind within `bbox`. */
 export function buildOverpassQuery(kind: LayerKind, bbox: BoundingBox): string {
-  const inner = SELECTORS[kind].replaceAll('{bbox}', bboxString(bbox));
+  const inner = SELECTORS[kind].replaceAll("{bbox}", bboxString(bbox));
   return `[out:json][timeout:90];\n(${inner};\n);\nout body;\n>;\nout skel qt;`;
 }
 
@@ -103,30 +116,41 @@ export interface AbortSignalLike {
 }
 export type HttpFetch = (
   url: string,
-  init?: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignalLike },
+  init?: {
+    method?: string;
+    headers?: Record<string, string>;
+    body?: string;
+    signal?: AbortSignalLike;
+  },
 ) => Promise<HttpResponse>;
 
-const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
-const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+const isObject = (value: unknown): value is Json =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const isNumber = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value);
 
 function tagsOf(value: unknown): Record<string, string> {
   if (!isObject(value)) return {};
   const tags: Record<string, string> = {};
-  for (const [key, tag] of Object.entries(value)) if (typeof tag === 'string') tags[key] = tag;
+  for (const [key, tag] of Object.entries(value))
+    if (typeof tag === "string") tags[key] = tag;
   return tags;
 }
 
 const same = (a: Coordinate | undefined, b: Coordinate | undefined): boolean =>
   a !== undefined && b !== undefined && a[0] === b[0] && a[1] === b[1];
 
-const isClosedRing = (ring: readonly Coordinate[]): boolean => same(ring[0], ring[ring.length - 1]);
+const isClosedRing = (ring: readonly Coordinate[]): boolean =>
+  same(ring[0], ring[ring.length - 1]);
 
 /**
  * Joins open way segments into closed rings. The members of an OSM multipolygon
  * are often split into many ways in any order and direction. A ring the area's
  * edge cut off stays open, so it is closed to still fill.
  */
-export function assembleRings(segments: readonly (readonly Coordinate[])[]): Coordinate[][] {
+export function assembleRings(
+  segments: readonly (readonly Coordinate[])[],
+): Coordinate[][] {
   const open = segments.map((segment) => [...segment]);
   const rings: Coordinate[][] = [];
   for (let ring = open.pop(); ring; ring = open.pop()) {
@@ -161,16 +185,21 @@ export function assembleRings(segments: readonly (readonly Coordinate[])[]): Coo
 
 /** Turns an Overpass JSON response into features for a layer of `kind`. */
 export function parseOverpass(json: unknown, kind: LayerKind): FetchResult {
-  if (!isObject(json) || !Array.isArray(json['elements'])) {
-    throw new Error('The server answered, but not with map data.');
+  if (!isObject(json) || !Array.isArray(json["elements"])) {
+    throw new Error("The server answered, but not with map data.");
   }
-  const elements = json['elements'].filter(isObject);
+  const elements = json["elements"].filter(isObject);
   const shape = featureKind(kind);
 
   const nodes = new Map<number, Coordinate>();
   for (const el of elements) {
-    if (el['type'] === 'node' && isNumber(el['id']) && isNumber(el['lat']) && isNumber(el['lon'])) {
-      nodes.set(el['id'], [el['lon'], el['lat']]);
+    if (
+      el["type"] === "node" &&
+      isNumber(el["id"]) &&
+      isNumber(el["lat"]) &&
+      isNumber(el["lon"])
+    ) {
+      nodes.set(el["id"], [el["lon"], el["lat"]]);
     }
   }
 
@@ -178,34 +207,51 @@ export function parseOverpass(json: unknown, kind: LayerKind): FetchResult {
   // and parks are relations, so without this a river such as the Thames is missing.
   const wayCoords = new Map<number, Coordinate[]>();
   for (const el of elements) {
-    if (el['type'] !== 'way' || !isNumber(el['id']) || !Array.isArray(el['nodes'])) continue;
+    if (
+      el["type"] !== "way" ||
+      !isNumber(el["id"]) ||
+      !Array.isArray(el["nodes"])
+    )
+      continue;
     const coords: Coordinate[] = [];
-    for (const ref of el['nodes']) {
+    for (const ref of el["nodes"]) {
       const c = isNumber(ref) ? nodes.get(ref) : undefined;
       if (c) coords.push(c);
     }
-    wayCoords.set(el['id'], coords);
+    wayCoords.set(el["id"], coords);
   }
 
   const result: FetchResult = { lines: [], polygons: [], points: [] };
   const relationMemberWays = new Set<number>();
 
   for (const el of elements) {
-    if (el['type'] !== 'relation' || shape !== 'polygon' || !isNumber(el['id']) || !Array.isArray(el['members'])) continue;
-    const tags = tagsOf(el['tags']);
-    if (tags['type'] !== 'multipolygon' && tags['type'] !== 'boundary') continue;
+    if (
+      el["type"] !== "relation" ||
+      shape !== "polygon" ||
+      !isNumber(el["id"]) ||
+      !Array.isArray(el["members"])
+    )
+      continue;
+    const tags = tagsOf(el["tags"]);
+    if (tags["type"] !== "multipolygon" && tags["type"] !== "boundary")
+      continue;
     const outers: Coordinate[][] = [];
     const inners: Coordinate[][] = [];
-    for (const member of el['members']) {
-      if (!isObject(member) || member['type'] !== 'way' || !isNumber(member['ref'])) continue;
-      const coords = wayCoords.get(member['ref']);
+    for (const member of el["members"]) {
+      if (
+        !isObject(member) ||
+        member["type"] !== "way" ||
+        !isNumber(member["ref"])
+      )
+        continue;
+      const coords = wayCoords.get(member["ref"]);
       if (!coords || coords.length < 2) continue;
-      relationMemberWays.add(member['ref']);
-      (member['role'] === 'inner' ? inners : outers).push(coords);
+      relationMemberWays.add(member["ref"]);
+      (member["role"] === "inner" ? inners : outers).push(coords);
     }
     const outerRings = assembleRings(outers);
     const innerRings = assembleRings(inners);
-    const relationId = el['id'];
+    const relationId = el["id"];
     outerRings.forEach((ring, i) => {
       // Holes go with the first outer ring. That is right for the common single-outer
       // case, and the even-odd fill handles nesting.
@@ -216,31 +262,35 @@ export function parseOverpass(json: unknown, kind: LayerKind): FetchResult {
   }
 
   for (const el of elements) {
-    if (typeof el['type'] !== 'string' || !isNumber(el['id'])) continue;
-    const tags = tagsOf(el['tags']);
-    const id = el['id'];
+    if (typeof el["type"] !== "string" || !isNumber(el["id"])) continue;
+    const tags = tagsOf(el["tags"]);
+    const id = el["id"];
 
-    if (el['type'] === 'node') {
+    if (el["type"] === "node") {
       const coordinate = nodes.get(id);
-      if (Object.keys(tags).length > 0 && coordinate) result.points.push({ id, tags, coordinate });
-    } else if (el['type'] === 'way') {
+      if (Object.keys(tags).length > 0 && coordinate)
+        result.points.push({ id, tags, coordinate });
+    } else if (el["type"] === "way") {
       const coords = wayCoords.get(id);
       if (!coords || coords.length < 2) continue;
       // Untagged relation members are parts of an assembled polygon.
-      if (relationMemberWays.has(id) && Object.keys(tags).length === 0) continue;
+      if (relationMemberWays.has(id) && Object.keys(tags).length === 0)
+        continue;
 
       const closed = isClosedRing(coords) && coords.length >= 4;
       const areaTagged =
-        tags['area'] === 'yes' ||
-        ['building', 'leisure', 'landuse', 'natural', 'place'].some((key) => tags[key] !== undefined);
+        tags["area"] === "yes" ||
+        ["building", "leisure", "landuse", "natural", "place"].some(
+          (key) => tags[key] !== undefined,
+        );
 
-      if (shape === 'point' && closed) {
+      if (shape === "point" && closed) {
         // A station or hospital mapped as an outline is one place.
         const [lat, lon] = areaCentroid(coords);
         result.points.push({ id, tags, coordinate: [lon, lat] });
-      } else if (shape === 'line') {
+      } else if (shape === "line") {
         result.lines.push({ id, tags, coordinates: coords });
-      } else if (closed && (shape === 'polygon' || areaTagged)) {
+      } else if (closed && (shape === "polygon" || areaTagged)) {
         result.polygons.push({ id, tags, rings: [coords] });
       } else {
         result.lines.push({ id, tags, coordinates: coords });
@@ -255,7 +305,10 @@ function hostOf(endpoint: string): string {
 }
 
 /** Public servers are often busy, so a request falls back to these before giving up. */
-const MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const MIRRORS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+];
 
 export interface FetchOptions {
   /** The server to try first. */
@@ -273,20 +326,25 @@ export async function fetchLayerData(
 ): Promise<FetchResult> {
   const doFetch = options.fetchImpl;
   const body = `data=${encodeURIComponent(buildOverpassQuery(kind, bbox))}`;
-  const endpoints = [options.endpoint, ...MIRRORS.filter((mirror) => mirror !== options.endpoint)];
+  const endpoints = [
+    options.endpoint,
+    ...MIRRORS.filter((mirror) => mirror !== options.endpoint),
+  ];
 
-  let lastError: unknown = new Error('No map server answered.');
+  let lastError: unknown = new Error("No map server answered.");
   for (const endpoint of endpoints) {
     options.signal?.throwIfAborted();
     try {
       const response = await doFetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body,
         signal: options.signal,
       });
       if (!response.ok) {
-        lastError = new Error(`${hostOf(endpoint)} answered ${response.status}.`);
+        lastError = new Error(
+          `${hostOf(endpoint)} answered ${response.status}.`,
+        );
         continue;
       }
       return parseOverpass(await response.json(), kind);

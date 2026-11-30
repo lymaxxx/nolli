@@ -1,5 +1,5 @@
-import { Polyline, type Point } from '../geo/polyline';
-import type { ShapedGlyph, ShapedLine } from './shape';
+import { Polyline, type Point } from "../geo/polyline";
+import type { ShapedGlyph, ShapedLine } from "./shape";
 
 /** A unit of text placed on a path: draw its glyphs in a frame at `origin`, rotated by `angle`. */
 export interface PlacedUnit {
@@ -68,7 +68,10 @@ export function placeOnPath(
         glyphs: unit.glyphs,
       });
       if (previousAngle !== undefined) {
-        maxBend = Math.max(maxBend, Math.abs(angleDifference(middle.angle, previousAngle)));
+        maxBend = Math.max(
+          maxBend,
+          Math.abs(angleDifference(middle.angle, previousAngle)),
+        );
       }
       previousAngle = middle.angle;
     }

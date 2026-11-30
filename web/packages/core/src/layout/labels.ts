@@ -1,10 +1,10 @@
-import { areaCentroid, vertexMean, visualCenter } from '../geo/polygonCenter';
-import { Polyline, type Point } from '../geo/polyline';
-import type { LabelStyle } from '../model/styles';
-import type { LayerSnapshot, LineFeature } from '../model/layers';
-import { worldPoint } from '../projection/projection';
-import { featureKind, type Rect } from '../render/scene';
-import { TextMeasurer, type TextMetrics } from '../text/metrics';
+import { areaCentroid, vertexMean, visualCenter } from "../geo/polygonCenter";
+import { Polyline, type Point } from "../geo/polyline";
+import type { LabelStyle } from "../model/styles";
+import type { LayerSnapshot, LineFeature } from "../model/layers";
+import { worldPoint } from "../projection/projection";
+import { featureKind, type Rect } from "../render/scene";
+import { TextMeasurer, type TextMetrics } from "../text/metrics";
 
 /*
  * Label and icon placement, ported from `LabelLayoutEngine` in
@@ -86,15 +86,15 @@ function placementStyleKey(style: LabelStyle): string {
     style.priority,
     style.bufferEnabled ? style.haloWidth : 0,
     style.calloutsEnabled ? style.calloutMinDistance : -1,
-  ].join(':');
+  ].join(":");
 }
 
 function mapEntriesKey(map: ReadonlyMap<number, unknown>): string {
-  if (map.size === 0) return '';
+  if (map.size === 0) return "";
   return [...map.entries()]
     .sort((a, b) => a[0] - b[0])
     .map(([k, v]) => `${k}=${JSON.stringify(v)}`)
-    .join(',');
+    .join(",");
 }
 
 /**
@@ -122,11 +122,11 @@ export function labelPlacementKey(
         layer.roadSubLayers
           .map(
             (sub) =>
-              `${sub.id}:${sub.isVisible ? 1 : 0}:${sub.roadTypes.join(',')}:${
-                sub.labelStyle ? placementStyleKey(sub.labelStyle) : ''
+              `${sub.id}:${sub.isVisible ? 1 : 0}:${sub.roadTypes.join(",")}:${
+                sub.labelStyle ? placementStyleKey(sub.labelStyle) : ""
               }`,
           )
-          .join('/'),
+          .join("/"),
         mapEntriesKey(layer.labelOffsets),
         mapEntriesKey(layer.symbolOffsets),
         mapEntriesKey(layer.labelPins),
@@ -135,7 +135,7 @@ export function labelPlacementKey(
         sym.isVisible ? 1 : 0,
         sym.width,
         sym.height,
-        sym.iconId ?? '',
+        sym.iconId ?? "",
         sym.inlineSVGData ? 1 : 0,
         sym.anchorPoint,
         sym.collisionMargin,
@@ -144,10 +144,10 @@ export function labelPlacementKey(
         sym.labelLayout,
         sym.iconTextGap,
         sym.textAlignment,
-      ].join(';'),
+      ].join(";"),
     );
   }
-  return parts.join('\n');
+  return parts.join("\n");
 }
 
 interface LineJob {
@@ -163,7 +163,7 @@ interface LineJob {
 }
 
 type Obstacles = Rect[];
-type LabelPlacement = LabelStyle['placement'];
+type LabelPlacement = LabelStyle["placement"];
 
 /**
  * Places icons, then hand-placed labels, then everything else.
@@ -196,7 +196,10 @@ export function computeLabelLayout(
   const jobsByLayer = new Map<string, LineJob[]>();
   for (const layer of layers) {
     if (layer.isVisible && layer.lineFeatures.length > 0) {
-      jobsByLayer.set(layer.id, lineJobs(layer, baseZoom, labelScale, measurer));
+      jobsByLayer.set(
+        layer.id,
+        lineJobs(layer, baseZoom, labelScale, measurer),
+      );
     }
   }
   for (const layer of layers) {
@@ -206,9 +209,17 @@ export function computeLabelLayout(
       for (const d of job.pins) {
         const half = job.metrics.width / 2;
         const length = job.line.length;
-        const c = Math.min(Math.max(d, Math.min(half, length / 2)), Math.max(length - half, length / 2));
+        const c = Math.min(
+          Math.max(d, Math.min(half, length / 2)),
+          Math.max(length - half, length / 2),
+        );
         obstacles.push(
-          ...spanBoxes(job.line, c, job.metrics.width, perpendicularExtent(job.style, job.metrics)),
+          ...spanBoxes(
+            job.line,
+            c,
+            job.metrics.width,
+            perpendicularExtent(job.style, job.metrics),
+          ),
         );
         pushPoint(sameText, job.text, job.line.pointAt(c));
         layout.lineLabels.push({
@@ -248,32 +259,36 @@ export function symbolAnchors(
 ): { id: number; lat: number; lon: number }[] {
   const symbol = layer.symbolStyle;
   switch (featureKind(layer.kind)) {
-    case 'polygon': {
+    case "polygon": {
       const anchors: { id: number; lat: number; lon: number }[] = [];
       for (const feature of layer.polygonFeatures) {
         const ring = feature.rings[0];
         if (!ring || ring.length === 0) continue;
         const [lat, lon] =
-          symbol.anchorPoint === 'geometric_center'
+          symbol.anchorPoint === "geometric_center"
             ? vertexMean(ring)
-            : symbol.anchorPoint === 'centroid'
+            : symbol.anchorPoint === "centroid"
               ? areaCentroid(ring)
               : visualCenter(ring);
         anchors.push({ id: feature.id, lat, lon });
       }
       return anchors;
     }
-    case 'point': {
+    case "point": {
       const anchors: { id: number; lat: number; lon: number }[] = [];
       for (const feature of layer.pointFeatures) {
         const [lon, lat] = feature.coordinate;
-        if (feature.coordinate.length >= 2 && lon !== undefined && lat !== undefined) {
+        if (
+          feature.coordinate.length >= 2 &&
+          lon !== undefined &&
+          lat !== undefined
+        ) {
           anchors.push({ id: feature.id, lat, lon });
         }
       }
       return anchors;
     }
-    case 'line':
+    case "line":
       return [];
   }
 }
@@ -304,7 +319,8 @@ function placeIcons(
     if (!moved && !symbol.allowOverlapWithOtherLayers) {
       const margin = Math.max(symbol.collisionMargin, 0);
       const inflated = inset(box, -margin, -margin);
-      if (obstacles.some((obstacle) => intersects(obstacle, inflated))) continue;
+      if (obstacles.some((obstacle) => intersects(obstacle, inflated)))
+        continue;
     }
     obstacles.push(box);
     layout.icons.push({ layerId: layer.id, featureId: anchor.id, point: p });
@@ -332,8 +348,12 @@ function lineJobs(
   measurer: TextMeasurer,
 ): LineJob[] {
   // Buckets honour road-type order: a higher type wins space.
-  const buckets: { style: LabelStyle; features: LineFeature[]; subId?: string }[] = [];
-  if (layer.kind === 'roads') {
+  const buckets: {
+    style: LabelStyle;
+    features: LineFeature[];
+    subId?: string;
+  }[] = [];
+  if (layer.kind === "roads") {
     // The master Labels row gates the whole road category; each type's own
     // flags refine within it.
     if (!layer.labelStyle.enabled || !layer.labelStyle.isVisible) return [];
@@ -341,10 +361,14 @@ function lineJobs(
       if (!sub.isVisible) continue;
       const types = new Set(sub.roadTypes);
       const features = layer.lineFeatures.filter((feature) => {
-        const highway = tagValue(feature.tags, 'highway');
+        const highway = tagValue(feature.tags, "highway");
         return highway !== undefined && types.has(highway);
       });
-      buckets.push({ style: sub.labelStyle ?? layer.labelStyle, features, subId: sub.id });
+      buckets.push({
+        style: sub.labelStyle ?? layer.labelStyle,
+        features,
+        subId: sub.id,
+      });
     }
   } else {
     // A street that is also mapped as a named area gets one label, on the area.
@@ -355,7 +379,7 @@ function lineJobs(
       const name = resolvedText(polygon.tags, style);
       if (name !== undefined) areaNames.add(name);
     }
-    const isPointLayer = featureKind(layer.kind) === 'point';
+    const isPointLayer = featureKind(layer.kind) === "point";
     const features = layer.lineFeatures.filter((feature) => {
       if (isPointLayer && isClosed(feature)) return false;
       const name = resolvedText(feature.tags, style);
@@ -367,7 +391,10 @@ function lineJobs(
   const jobs: LineJob[] = [];
   for (const { style: rawStyle, features, subId } of buckets) {
     if (!rawStyle.enabled || !rawStyle.isVisible) continue;
-    const style: LabelStyle = { ...rawStyle, fontSize: rawStyle.fontSize * labelScale };
+    const style: LabelStyle = {
+      ...rawStyle,
+      fontSize: rawStyle.fontSize * labelScale,
+    };
 
     // Same-named ways sharing endpoints become one street, so the label centres
     // on the real road and repeats along its whole length.
@@ -393,13 +420,26 @@ function lineJobs(
       for (const chain of stitch(ways)) {
         let points = chain.points;
         const offset = layer.labelOffsets.get(chain.id);
-        if (style.lineLabelMode !== 'curved' && offset && (offset[0] !== 0 || offset[1] !== 0)) {
-          points = points.map((p) => ({ x: p.x + offset[0], y: p.y + offset[1] }));
+        if (
+          style.lineLabelMode !== "curved" &&
+          offset &&
+          (offset[0] !== 0 || offset[1] !== 0)
+        ) {
+          points = points.map((p) => ({
+            x: p.x + offset[0],
+            y: p.y + offset[1],
+          }));
         }
         const line = Polyline.tryCreate(points);
         if (!line) continue;
         const pins = layer.labelPins.get(chain.id);
-        if (!(line.length > metrics.width + 4 || (pins !== undefined && line.length > 1))) continue;
+        if (
+          !(
+            line.length > metrics.width + 4 ||
+            (pins !== undefined && line.length > 1)
+          )
+        )
+          continue;
         jobs.push({
           layerId: layer.id,
           subId,
@@ -428,7 +468,8 @@ export function stitch(
   const chains = ways.map((way) => ({ id: way.id, points: way.points }));
   if (chains.length <= 1) return chains;
   const epsilon = 0.05;
-  const close = (a: Point, b: Point) => Math.abs(a.x - b.x) < epsilon && Math.abs(a.y - b.y) < epsilon;
+  const close = (a: Point, b: Point) =>
+    Math.abs(a.x - b.x) < epsilon && Math.abs(a.y - b.y) < epsilon;
   // Whether a's end flows into b's start without turning more than 60 degrees.
   const smooth = (a: Point[], b: Point[]): boolean => {
     if (a.length < 2 || b.length < 2) return true;
@@ -458,9 +499,11 @@ export function stitch(
         const ar = [...a].reverse();
         let joined: Point[] | undefined;
         if (close(al, bf) && smooth(a, b)) joined = [...a, ...b.slice(1)];
-        else if (close(al, bl) && smooth(a, br)) joined = [...a, ...br.slice(1)];
+        else if (close(al, bl) && smooth(a, br))
+          joined = [...a, ...br.slice(1)];
         else if (close(af, bl) && smooth(b, a)) joined = [...b, ...a.slice(1)];
-        else if (close(af, bf) && smooth(ar, b)) joined = [...ar, ...b.slice(1)];
+        else if (close(af, bf) && smooth(ar, b))
+          joined = [...ar, ...b.slice(1)];
         if (joined) {
           chains[i] = { id: chains[i]!.id, points: joined };
           chains.splice(j, 1);
@@ -490,10 +533,15 @@ function placeAlong(
 
   // Valid stretches: the gaps between sharp bends (curved labels only).
   const intervals: [number, number][] = [];
-  if (style.lineLabelMode === 'curved') {
-    const bounds = [0, ...line.sharpVertexDistances(style.maxCharAngle), length].sort((a, b) => a - b);
+  if (style.lineLabelMode === "curved") {
+    const bounds = [
+      0,
+      ...line.sharpVertexDistances(style.maxCharAngle),
+      length,
+    ].sort((a, b) => a - b);
     for (let i = 0; i < bounds.length - 1; i++) {
-      if (bounds[i + 1]! - bounds[i]! >= width) intervals.push([bounds[i]!, bounds[i + 1]!]);
+      if (bounds[i + 1]! - bounds[i]! >= width)
+        intervals.push([bounds[i]!, bounds[i + 1]!]);
     }
   } else if (length >= width) {
     intervals.push([0, length]);
@@ -520,7 +568,7 @@ function placeAlong(
 
   const margin = Math.max(style.minSpacing, 0);
   const perpendicular = perpendicularExtent(style, metrics);
-  const ignore = style.showAllLabels || style.overlapMode === 'allow';
+  const ignore = style.showAllLabels || style.overlapMode === "allow";
 
   const commit = (c: number, boxes: Rect[]) => {
     obstacles.push(...boxes);
@@ -539,7 +587,10 @@ function placeAlong(
     });
   };
   const tooCloseToSame = (point: Point) =>
-    (sameText.get(text) ?? []).some((previous) => Math.hypot(previous.x - point.x, previous.y - point.y) < repeat);
+    (sameText.get(text) ?? []).some(
+      (previous) =>
+        Math.hypot(previous.x - point.x, previous.y - point.y) < repeat,
+    );
 
   desired.forEach((d, index) => {
     // The stretch nearest the desired centre; the first wins a tie.
@@ -561,7 +612,11 @@ function placeAlong(
     // Slide along the road to dodge bends and collisions.
     const step = Math.max(width / 4, style.fontSize);
     const candidates = [base];
-    for (let s = step; s < interval[1] - interval[0] && candidates.length <= 32; s += step) {
+    for (
+      let s = step;
+      s < interval[1] - interval[0] && candidates.length <= 32;
+      s += step
+    ) {
       if (base + s <= cMax) candidates.push(base + s);
       if (base - s >= cMin) candidates.push(base - s);
     }
@@ -570,16 +625,21 @@ function placeAlong(
     for (const c of candidates) {
       if (tooCloseToSame(line.pointAt(c))) continue;
       if (
-        style.lineLabelMode === 'curved' &&
+        style.lineLabelMode === "curved" &&
         !glyphAnglesOK(line, c, metrics, style.fontSize, style.maxCharAngle)
       ) {
         continue;
       }
       const boxes = spanBoxes(line, c, width, perpendicular);
       if (!ignore) {
-        const pad = style.overlapMode === 'allow_if_required' ? 0 : margin;
+        const pad = style.overlapMode === "allow_if_required" ? 0 : margin;
         const inflated = boxes.map((box) => inset(box, -pad, -pad));
-        if (inflated.some((box) => obstacles.some((obstacle) => intersects(obstacle, box)))) continue;
+        if (
+          inflated.some((box) =>
+            obstacles.some((obstacle) => intersects(obstacle, box)),
+          )
+        )
+          continue;
       }
       commit(c, boxes);
       placed = true;
@@ -588,7 +648,7 @@ function placeAlong(
 
     // "Allow if required": a street's first label appears even if it has to
     // overlap something, when no clear spot exists.
-    if (!placed && index === 0 && style.overlapMode === 'allow_if_required') {
+    if (!placed && index === 0 && style.overlapMode === "allow_if_required") {
       if (!tooCloseToSame(line.pointAt(base))) {
         commit(base, spanBoxes(line, base, width, perpendicular));
       }
@@ -597,12 +657,20 @@ function placeAlong(
 }
 
 /** How far the drawn text extends sideways from the guide line; sizes the collision boxes. */
-export function perpendicularExtent(style: LabelStyle, metrics: TextMetrics): number {
+export function perpendicularExtent(
+  style: LabelStyle,
+  metrics: TextMetrics,
+): number {
   const h = metrics.ascent + metrics.descent;
-  return style.linePosition === 'on' ? h / 2 + 1 : style.distanceFromLine + h * 0.75 + 1;
+  return style.linePosition === "on"
+    ? h / 2 + 1
+    : style.distanceFromLine + h * 0.75 + 1;
 }
 
-function distanceToInterval(d: number, interval: readonly [number, number]): number {
+function distanceToInterval(
+  d: number,
+  interval: readonly [number, number],
+): number {
   if (d < interval[0]) return interval[0] - d;
   if (d > interval[1]) return d - interval[1];
   return 0;
@@ -620,7 +688,12 @@ export function spanBoxes(
   const boxes: Rect[] = [];
   for (let d = 0; d <= width; d += sampleStep) {
     const p = line.pointAt(start + d);
-    boxes.push({ x: p.x - halfHeight, y: p.y - halfHeight, width: halfHeight * 2, height: halfHeight * 2 });
+    boxes.push({
+      x: p.x - halfHeight,
+      y: p.y - halfHeight,
+      width: halfHeight * 2,
+      height: halfHeight * 2,
+    });
   }
   return boxes;
 }
@@ -677,7 +750,10 @@ function placePointLayer(
   measurer: TextMeasurer,
 ): void {
   if (!layer.labelStyle.enabled || !layer.labelStyle.isVisible) return;
-  const style: LabelStyle = { ...layer.labelStyle, fontSize: layer.labelStyle.fontSize * labelScale };
+  const style: LabelStyle = {
+    ...layer.labelStyle,
+    fontSize: layer.labelStyle.fontSize * labelScale,
+  };
   const symbol = layer.symbolStyle;
   const bound = symbol.enabled && symbol.isVisible && symbol.bindToLabels;
   const iconPoints = new Map<number, Point>();
@@ -687,7 +763,12 @@ function placePointLayer(
     }
   }
 
-  const place = (featureId: number, lat: number, lon: number, tags: Record<string, string>) => {
+  const place = (
+    featureId: number,
+    lat: number,
+    lon: number,
+    tags: Record<string, string>,
+  ) => {
     const text = resolvedText(tags, style);
     if (text === undefined) return;
     const metrics = measurer.measure(text, style);
@@ -703,23 +784,26 @@ function placePointLayer(
       const gx = symbol.width / 2 + symbol.iconTextGap + metrics.width / 2;
       const gy = symbol.height / 2 + symbol.iconTextGap + h / 2;
       switch (symbol.labelLayout) {
-        case 'icon_left':
+        case "icon_left":
           anchor.x += gx;
           break;
-        case 'icon_right':
+        case "icon_right":
           anchor.x -= gx;
           break;
-        case 'icon_above':
+        case "icon_above":
           anchor.y += gy;
           break;
-        case 'icon_below':
+        case "icon_below":
           anchor.y -= gy;
           break;
       }
-      if (symbol.labelLayout === 'icon_left' || symbol.labelLayout === 'icon_right') {
+      if (
+        symbol.labelLayout === "icon_left" ||
+        symbol.labelLayout === "icon_right"
+      ) {
         const extra = (symbol.height - h) / 2;
-        if (symbol.textAlignment === 'align_top') anchor.y -= extra;
-        else if (symbol.textAlignment === 'align_bottom') anchor.y += extra;
+        if (symbol.textAlignment === "align_top") anchor.y -= extra;
+        else if (symbol.textAlignment === "align_bottom") anchor.y += extra;
       }
     } else {
       let direction = unitDirection(style.placement);
@@ -730,7 +814,8 @@ function placePointLayer(
         anchor = { ...ownIcon };
         gapX += symbol.width / 2;
         gapY += symbol.height / 2;
-        if (direction.dx === 0 && direction.dy === 0) direction = { dx: 0, dy: 1 };
+        if (direction.dx === 0 && direction.dy === 0)
+          direction = { dx: 0, dy: 1 };
       }
       anchor.x += direction.dx * gapX + style.offsetX;
       anchor.y += direction.dy * gapY - style.offsetY;
@@ -748,8 +833,11 @@ function placePointLayer(
       width: metrics.width + pad * 2,
       height: h + pad * 2,
     };
-    if (!moved && !(style.showAllLabels || style.overlapMode === 'allow')) {
-      const margin = style.overlapMode === 'allow_if_required' ? 0 : Math.max(style.minSpacing, 0);
+    if (!moved && !(style.showAllLabels || style.overlapMode === "allow")) {
+      const margin =
+        style.overlapMode === "allow_if_required"
+          ? 0
+          : Math.max(style.minSpacing, 0);
       const inflated = inset(box, -margin, -margin);
       // A label never competes with its own icon.
       const ownBox: Rect | undefined = ownIcon && {
@@ -759,8 +847,12 @@ function placePointLayer(
         height: symbol.height,
       };
       if (
-        style.overlapMode !== 'allow_if_required' &&
-        obstacles.some((obstacle) => !(ownBox && sameRect(obstacle, ownBox)) && intersects(obstacle, inflated))
+        style.overlapMode !== "allow_if_required" &&
+        obstacles.some(
+          (obstacle) =>
+            !(ownBox && sameRect(obstacle, ownBox)) &&
+            intersects(obstacle, inflated),
+        )
       ) {
         return;
       }
@@ -779,15 +871,21 @@ function placePointLayer(
 
   for (const feature of layer.polygonFeatures) {
     const ring = feature.rings[0];
-    if (Object.keys(feature.tags).length === 0 || !ring || ring.length === 0) continue;
+    if (Object.keys(feature.tags).length === 0 || !ring || ring.length === 0)
+      continue;
     const [lat, lon] = areaCentroid(ring);
     place(feature.id, lat, lon, feature.tags);
   }
   for (const feature of layer.pointFeatures) {
     if (feature.coordinate.length < 2) continue;
-    place(feature.id, feature.coordinate[1]!, feature.coordinate[0]!, feature.tags);
+    place(
+      feature.id,
+      feature.coordinate[1]!,
+      feature.coordinate[0]!,
+      feature.tags,
+    );
   }
-  if (featureKind(layer.kind) === 'point') {
+  if (featureKind(layer.kind) === "point") {
     for (const feature of layer.lineFeatures) {
       if (!isClosed(feature)) continue;
       const [lat, lon] = areaCentroid(feature.coordinates);
@@ -797,28 +895,31 @@ function placePointLayer(
 }
 
 /** The direction a label is pushed from its feature: x −1 left, +1 right; y −1 up, +1 down. */
-export function unitDirection(placement: LabelPlacement): { dx: number; dy: number } {
+export function unitDirection(placement: LabelPlacement): {
+  dx: number;
+  dy: number;
+} {
   switch (placement) {
-    case 'along_path':
-    case 'center':
+    case "along_path":
+    case "center":
       return { dx: 0, dy: 0 };
-    case 'top_left':
+    case "top_left":
       return { dx: -1, dy: -1 };
-    case 'top':
-    case 'above':
+    case "top":
+    case "above":
       return { dx: 0, dy: -1 };
-    case 'top_right':
+    case "top_right":
       return { dx: 1, dy: -1 };
-    case 'left':
+    case "left":
       return { dx: -1, dy: 0 };
-    case 'right':
+    case "right":
       return { dx: 1, dy: 0 };
-    case 'bottom_left':
+    case "bottom_left":
       return { dx: -1, dy: 1 };
-    case 'bottom':
-    case 'below':
+    case "bottom":
+    case "below":
       return { dx: 0, dy: 1 };
-    case 'bottom_right':
+    case "bottom_right":
       return { dx: 1, dy: 1 };
   }
 }
@@ -826,32 +927,39 @@ export function unitDirection(placement: LabelPlacement): { dx: number; dy: numb
 // MARK: Text
 
 /** An own property of a tag set, so a tag called "constructor" is not mistaken for a method. */
-function tagValue(tags: Record<string, string>, key: string): string | undefined {
+function tagValue(
+  tags: Record<string, string>,
+  key: string,
+): string | undefined {
   return Object.hasOwn(tags, key) ? tags[key] : undefined;
 }
 
 /** The text a feature's label shows, or undefined when it has none. */
-export function resolvedText(tags: Record<string, string>, style: LabelStyle): string | undefined {
-  const raw = tagValue(tags, style.tagKey) ?? tagValue(tags, style.fallbackTagKey) ?? '';
-  if (raw === '') return undefined;
+export function resolvedText(
+  tags: Record<string, string>,
+  style: LabelStyle,
+): string | undefined {
+  const raw =
+    tagValue(tags, style.tagKey) ?? tagValue(tags, style.fallbackTagKey) ?? "";
+  if (raw === "") return undefined;
   switch (style.typeCase) {
-    case 'as_stored':
+    case "as_stored":
       return raw;
-    case 'uppercase':
+    case "uppercase":
       return raw.toUpperCase();
-    case 'lowercase':
+    case "lowercase":
       return raw.toLowerCase();
-    case 'title_case':
+    case "title_case":
       return raw
-        .split(' ')
-        .map((word) => (word === '' ? '' : upperFirst(word)))
-        .join(' ');
-    case 'sentence_case':
+        .split(" ")
+        .map((word) => (word === "" ? "" : upperFirst(word)))
+        .join(" ");
+    case "sentence_case":
       return upperFirst(raw);
   }
 }
 
-const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 /** The text with its first character (a whole user-perceived character) in upper case. */
 function upperFirst(text: string): string {
@@ -865,15 +973,27 @@ function upperFirst(text: string): string {
 
 /** True when the rectangles share area. Rectangles that only touch do not intersect. */
 export function intersects(a: Rect, b: Rect): boolean {
-  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  return (
+    a.x < b.x + b.width &&
+    b.x < a.x + a.width &&
+    a.y < b.y + b.height &&
+    b.y < a.y + a.height
+  );
 }
 
 function inset(rect: Rect, dx: number, dy: number): Rect {
-  return { x: rect.x + dx, y: rect.y + dy, width: rect.width - dx * 2, height: rect.height - dy * 2 };
+  return {
+    x: rect.x + dx,
+    y: rect.y + dy,
+    width: rect.width - dx * 2,
+    height: rect.height - dy * 2,
+  };
 }
 
 function sameRect(a: Rect, b: Rect): boolean {
-  return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+  return (
+    a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
+  );
 }
 
 function pushPoint(map: Map<string, Point[]>, key: string, point: Point): void {

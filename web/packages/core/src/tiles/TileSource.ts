@@ -7,7 +7,7 @@
  * should be added as new members of the `TileSource` union.
  */
 export interface RasterXYZSource {
-  kind: 'raster-xyz';
+  kind: "raster-xyz";
   id: string;
   name: string;
   /** URL with `{z}`, `{x}`, `{y}` and optionally `{s}`, `{key}` and `{r}` placeholders. */
@@ -31,31 +31,39 @@ export type TileSource = RasterXYZSource;
  * commercial-scale use, so this suits personal use and development only.
  */
 export const OSM_STANDARD: RasterXYZSource = {
-  kind: 'raster-xyz',
-  id: 'osm-standard',
-  name: 'OpenStreetMap',
-  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-  attribution: '© OpenStreetMap contributors',
+  kind: "raster-xyz",
+  id: "osm-standard",
+  name: "OpenStreetMap",
+  urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  attribution: "© OpenStreetMap contributors",
   minZoom: 0,
   maxZoom: 19,
   tileSize: 256,
 };
 
 /** The URL of one tile. `x` wraps around the antimeridian; `y` must be in range. */
-export function tileUrl(source: RasterXYZSource, z: number, x: number, y: number): string {
+export function tileUrl(
+  source: RasterXYZSource,
+  z: number,
+  x: number,
+  y: number,
+): string {
   const count = 2 ** z;
   const wrappedX = ((x % count) + count) % count;
-  if (y < 0 || y >= count) throw new RangeError(`Tile row ${y} is outside zoom ${z}`);
-  if (source.urlTemplate.includes('{key}') && !source.apiKey) {
+  if (y < 0 || y >= count)
+    throw new RangeError(`Tile row ${y} is outside zoom ${z}`);
+  if (source.urlTemplate.includes("{key}") && !source.apiKey) {
     throw new Error(`Tile source "${source.name}" needs an API key`);
   }
   const subdomains = source.subdomains ?? [];
-  const subdomain = subdomains.length ? subdomains[(wrappedX + y) % subdomains.length]! : '';
+  const subdomain = subdomains.length
+    ? subdomains[(wrappedX + y) % subdomains.length]!
+    : "";
   return source.urlTemplate
-    .replaceAll('{z}', String(z))
-    .replaceAll('{x}', String(wrappedX))
-    .replaceAll('{y}', String(y))
-    .replaceAll('{s}', subdomain)
-    .replaceAll('{r}', '')
-    .replaceAll('{key}', encodeURIComponent(source.apiKey ?? ''));
+    .replaceAll("{z}", String(z))
+    .replaceAll("{x}", String(wrappedX))
+    .replaceAll("{y}", String(y))
+    .replaceAll("{s}", subdomain)
+    .replaceAll("{r}", "")
+    .replaceAll("{key}", encodeURIComponent(source.apiKey ?? ""));
 }

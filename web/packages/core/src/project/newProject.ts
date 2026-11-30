@@ -1,16 +1,20 @@
-import type { FetchResult } from '../data/overpass';
-import { createLayer, resetManualEdits } from '../model/inheritance';
-import type { LayerKind, LayerSnapshot } from '../model/layers';
-import { DEFAULT_PROJECT_FIELDS, type BoundingBox, type ProjectSnapshot } from '../model/project';
+import type { FetchResult } from "../data/overpass";
+import { createLayer, resetManualEdits } from "../model/inheritance";
+import type { LayerKind, LayerSnapshot } from "../model/layers";
+import {
+  DEFAULT_PROJECT_FIELDS,
+  type BoundingBox,
+  type ProjectSnapshot,
+} from "../model/project";
 
 /** The layers the Area phase offers to download, top row first. */
 export const FETCH_KINDS: readonly LayerKind[] = [
-  'transport',
-  'pedestrian_zones',
-  'parks',
-  'water',
-  'buildings',
-  'roads',
+  "transport",
+  "pedestrian_zones",
+  "parks",
+  "water",
+  "buildings",
+  "roads",
 ];
 
 /**
@@ -18,26 +22,33 @@ export const FETCH_KINDS: readonly LayerKind[] = [
  * drawn as points go on top, then areas, then roads, with the background last.
  */
 const STACK_ORDER: readonly LayerKind[] = [
-  'toilets',
-  'atms',
-  'banks',
-  'post_offices',
-  'police',
-  'drinking_water',
-  'information',
-  'bus_stops',
-  'bicycle_parking',
-  'fuel',
-  'ev_charging',
-  'playgrounds',
-  'sports',
-  'transport',
-  'pedestrian_zones',
-  'parks',
-  'water',
-  'buildings',
-  'roads',
-  'background',
+  "toilets",
+  "atms",
+  "banks",
+  "post_offices",
+  "police",
+  "drinking_water",
+  "information",
+  "bus_stops",
+  "bicycle_parking",
+  "fuel",
+  "ev_charging",
+  "playgrounds",
+  "sports",
+  "cinemas",
+  "theatres",
+  "museums",
+  "libraries",
+  "viewpoints",
+  "cafes",
+  "bars",
+  "transport",
+  "pedestrian_zones",
+  "parks",
+  "water",
+  "buildings",
+  "roads",
+  "background",
 ];
 
 /** Position of a kind in the usual order; kinds that are not in it go on top. */
@@ -52,7 +63,9 @@ export interface InitialView {
 }
 
 /** A project with no layers and no area yet, looking at `view`. */
-export function createEmptyProject(view: InitialView = { lat: 51.505, lon: -0.09, zoom: 14 }): ProjectSnapshot {
+export function createEmptyProject(
+  view: InitialView = { lat: 51.505, lon: -0.09, zoom: 14 },
+): ProjectSnapshot {
   return {
     ...DEFAULT_PROJECT_FIELDS,
     settings: { ...DEFAULT_PROJECT_FIELDS.settings },
@@ -75,11 +88,16 @@ export function createEmptyProject(view: InitialView = { lat: 51.505, lon: -0.09
  * scale it is being looked at, so its base zoom follows the view (as in the
  * macOS app); later changes to the area leave it alone.
  */
-export function setProjectArea(project: ProjectSnapshot, area: BoundingBox, viewZoom: number): ProjectSnapshot {
+export function setProjectArea(
+  project: ProjectSnapshot,
+  area: BoundingBox,
+  viewZoom: number,
+): ProjectSnapshot {
   return {
     ...project,
     boundingBox: { ...area },
-    baseZoom: project.layers.length === 0 ? Math.round(viewZoom) : project.baseZoom,
+    baseZoom:
+      project.layers.length === 0 ? Math.round(viewZoom) : project.baseZoom,
   };
 }
 
@@ -108,7 +126,7 @@ export function applyFetchedLayer(
   area: BoundingBox,
 ): ProjectSnapshot {
   const features =
-    kind === 'background'
+    kind === "background"
       ? { lines: [], points: [], ...backgroundFeatures(area) }
       : (data ?? { lines: [], polygons: [], points: [] });
 
@@ -121,7 +139,12 @@ export function applyFetchedLayer(
 
   const existing = project.layers.findIndex((layer) => layer.kind === kind);
   if (existing >= 0) {
-    return { ...project, layers: project.layers.map((layer, i) => (i === existing ? fill(layer) : layer)) };
+    return {
+      ...project,
+      layers: project.layers.map((layer, i) =>
+        i === existing ? fill(layer) : layer,
+      ),
+    };
   }
 
   const created = fill(createLayer(kind));

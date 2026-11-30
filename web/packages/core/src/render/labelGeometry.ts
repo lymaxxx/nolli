@@ -4,13 +4,13 @@ import {
   scaling,
   translation,
   type Affine,
-} from '../geometry/affine';
-import type { Point } from '../geo/polyline';
-import type { PlacedLineLabel, PlacedPointLabel } from '../layout/labels';
-import type { LabelStyle } from '../model/styles';
-import type { LoadedFont } from '../text/font';
-import type { TextMetrics } from '../text/metrics';
-import type { Rect } from './scene';
+} from "../geometry/affine";
+import type { Point } from "../geo/polyline";
+import type { PlacedLineLabel, PlacedPointLabel } from "../layout/labels";
+import type { LabelStyle } from "../model/styles";
+import type { LoadedFont } from "../text/font";
+import type { TextMetrics } from "../text/metrics";
+import type { Rect } from "./scene";
 
 /*
  * Turns placed labels into glyphs with positions, ported from `LabelBuilder` in
@@ -58,18 +58,18 @@ export interface LabelGeometry {
  */
 export function baselineShift(style: LabelStyle, metrics: TextMetrics): number {
   switch (style.linePosition) {
-    case 'above':
+    case "above":
       return style.distanceFromLine + metrics.descent;
-    case 'on':
+    case "on":
       return -(metrics.ascent - metrics.descent) / 2;
-    case 'below':
+    case "below":
       return -(style.distanceFromLine + metrics.ascent);
   }
 }
 
 /** Glyphs following `line`, offset so the baseline lands where the line-position setting wants it. */
 function curvedRun(
-  line: PlacedLineLabel['line'],
+  line: PlacedLineLabel["line"],
   center: number,
   metrics: TextMetrics,
   style: LabelStyle,
@@ -77,7 +77,10 @@ function curvedRun(
 ): LabelRun {
   const shift = baselineShift(style, metrics);
   const guide = shift !== 0 ? line.offset(shift) : line;
-  const onGuide = guide.length > 0 && line.length > 0 ? center * (guide.length / line.length) : center;
+  const onGuide =
+    guide.length > 0 && line.length > 0
+      ? center * (guide.length / line.length)
+      : center;
   const start = onGuide - metrics.width / 2;
   const minWindow = style.fontSize * 0.6;
   const glyphs: GlyphInstance[] = [];
@@ -91,7 +94,10 @@ function curvedRun(
     const angle = guide.chordAngle(mid - half, mid + half);
     const unitMatrix = multiply(
       translation(p.x - origin.x, p.y - origin.y),
-      multiply(rotation(angle), multiply(scaling(1, -1), translation(-advance / 2, 0))),
+      multiply(
+        rotation(angle),
+        multiply(scaling(1, -1), translation(-advance / 2, 0)),
+      ),
     );
     pushUnitGlyphs(glyphs, unitMatrix, unit, metrics);
   }
@@ -99,12 +105,19 @@ function curvedRun(
 }
 
 /** One straight line of text centred on (0, 0) in `base`'s frame. */
-function straightRun(metrics: TextMetrics, baselineY: number, base: Affine): LabelRun {
+function straightRun(
+  metrics: TextMetrics,
+  baselineY: number,
+  base: Affine,
+): LabelRun {
   const x0 = -metrics.width / 2;
   const glyphs: GlyphInstance[] = [];
   for (const { unit, x } of metrics.units) {
     if (unit.isSpace) continue;
-    const unitMatrix = multiply(base, multiply(scaling(1, -1), translation(x0 + x, baselineY)));
+    const unitMatrix = multiply(
+      base,
+      multiply(scaling(1, -1), translation(x0 + x, baselineY)),
+    );
     pushUnitGlyphs(glyphs, unitMatrix, unit, metrics);
   }
   return { glyphs };
@@ -118,7 +131,7 @@ function straightRun(metrics: TextMetrics, baselineY: number, base: Affine): Lab
 function pushUnitGlyphs(
   out: GlyphInstance[],
   unitMatrix: Affine,
-  unit: TextMetrics['units'][number]['unit'],
+  unit: TextMetrics["units"][number]["unit"],
   metrics: TextMetrics,
 ): void {
   for (const glyph of unit.glyphs) {
@@ -126,7 +139,10 @@ function pushUnitGlyphs(
     const k = metrics.fontSize / font.unitsPerEm;
     const matrix = multiply(
       unitMatrix,
-      multiply(translation(glyph.x * metrics.fontSize, glyph.y * metrics.fontSize), scaling(k, k)),
+      multiply(
+        translation(glyph.x * metrics.fontSize, glyph.y * metrics.fontSize),
+        scaling(k, k),
+      ),
     );
     out.push({ font, glyphId: glyph.glyphId, matrix });
   }
@@ -146,7 +162,12 @@ function runBounds(runs: (LabelRun | undefined)[], pad: number): Rect {
     }
   }
   if (!Number.isFinite(minX)) return { x: 0, y: 0, width: 0, height: 0 };
-  return { x: minX - pad, y: minY - pad, width: maxX - minX + pad * 2, height: maxY - minY + pad * 2 };
+  return {
+    x: minX - pad,
+    y: minY - pad,
+    width: maxX - minX + pad * 2,
+    height: maxY - minY + pad * 2,
+  };
 }
 
 /**
@@ -173,27 +194,51 @@ export function buildLineLabel(
   let reverse: LabelRun | undefined;
   let upright = false;
   switch (style.lineLabelMode) {
-    case 'curved':
+    case "curved":
       forward = curvedRun(line, center, metrics, style, origin);
-      reverse = curvedRun(line.reversed(), line.length - center, metrics, style, origin);
+      reverse = curvedRun(
+        line.reversed(),
+        line.length - center,
+        metrics,
+        style,
+        origin,
+      );
       break;
-    case 'parallel': {
+    case "parallel": {
       const at = translation(local.x, local.y);
       forward = straightRun(metrics, shift, multiply(at, rotation(chord)));
-      reverse = straightRun(metrics, shift, multiply(at, rotation(chord + Math.PI)));
+      reverse = straightRun(
+        metrics,
+        shift,
+        multiply(at, rotation(chord + Math.PI)),
+      );
       break;
     }
-    case 'horizontal':
+    case "horizontal":
       upright = true;
       forward = straightRun(metrics, shift, translation(0, 0));
       break;
   }
 
-  const reach = halfWidth + metrics.ascent + metrics.descent + style.distanceFromLine + style.haloWidth * 2 + 4;
+  const reach =
+    halfWidth +
+    metrics.ascent +
+    metrics.descent +
+    style.distanceFromLine +
+    style.haloWidth * 2 +
+    4;
   const bounds: Rect =
-    style.lineLabelMode === 'curved'
-      ? runBounds([forward, reverse], metrics.ascent + metrics.descent + style.haloWidth + 2)
-      : { x: local.x - reach, y: local.y - reach, width: reach * 2, height: reach * 2 };
+    style.lineLabelMode === "curved"
+      ? runBounds(
+          [forward, reverse],
+          metrics.ascent + metrics.descent + style.haloWidth + 2,
+        )
+      : {
+          x: local.x - reach,
+          y: local.y - reach,
+          width: reach * 2,
+          height: reach * 2,
+        };
 
   return {
     key: `${placed.layerId}|${placed.featureId}|${index}`,
@@ -210,19 +255,43 @@ export function buildLineLabel(
   };
 }
 
-export function buildPointLabel(placed: PlacedPointLabel, origin: Point): LabelGeometry {
+export function buildPointLabel(
+  placed: PlacedPointLabel,
+  origin: Point,
+): LabelGeometry {
   const style = placed.style;
   const metrics = placed.metrics;
-  const local = { x: placed.anchor.x - origin.x, y: placed.anchor.y - origin.y };
-  const feature = { x: placed.featurePoint.x - origin.x, y: placed.featurePoint.y - origin.y };
-  const forward = straightRun(metrics, -(metrics.ascent - metrics.descent) / 2, translation(0, 0));
-  const reach = metrics.width / 2 + metrics.ascent + metrics.descent + style.haloWidth * 2 + 2;
-  let bounds: Rect = { x: local.x - reach, y: local.y - reach, width: reach * 2, height: reach * 2 };
+  const local = {
+    x: placed.anchor.x - origin.x,
+    y: placed.anchor.y - origin.y,
+  };
+  const feature = {
+    x: placed.featurePoint.x - origin.x,
+    y: placed.featurePoint.y - origin.y,
+  };
+  const forward = straightRun(
+    metrics,
+    -(metrics.ascent - metrics.descent) / 2,
+    translation(0, 0),
+  );
+  const reach =
+    metrics.width / 2 +
+    metrics.ascent +
+    metrics.descent +
+    style.haloWidth * 2 +
+    2;
+  let bounds: Rect = {
+    x: local.x - reach,
+    y: local.y - reach,
+    width: reach * 2,
+    height: reach * 2,
+  };
 
   let callout: Point | undefined;
   if (
     style.calloutsEnabled &&
-    Math.hypot(local.x - feature.x, local.y - feature.y) > style.calloutMinDistance
+    Math.hypot(local.x - feature.x, local.y - feature.y) >
+      style.calloutMinDistance
   ) {
     callout = feature;
     const minX = Math.min(bounds.x, feature.x);

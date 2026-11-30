@@ -1,6 +1,6 @@
-import type { LayerSnapshot } from './layers';
-import type { ProjectSnapshot } from './project';
-import type { CodableColor, MapColorScheme } from './styles';
+import type { LayerSnapshot } from "./layers";
+import type { ProjectSnapshot } from "./project";
+import type { CodableColor, MapColorScheme } from "./styles";
 
 function clampUnit(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -11,7 +11,7 @@ function byteHex(channel: number): string {
   return Math.round(clampUnit(channel) * 255)
     .toString(16)
     .toUpperCase()
-    .padStart(2, '0');
+    .padStart(2, "0");
 }
 
 /** Uppercase 6-digit hex without a leading `#`, matching the colour well in the macOS app. */
@@ -21,12 +21,12 @@ export function colorToHex(color: CodableColor): string {
 
 /** Parses a 3-digit or 6-digit hex string (with or without `#`), keeping `alpha`. */
 export function hexToColor(hex: string, alpha = 1): CodableColor | null {
-  let clean = hex.trim().replace(/^#/, '');
+  let clean = hex.trim().replace(/^#/, "");
   if (clean.length === 3) {
     clean = clean
-      .split('')
+      .split("")
       .map((ch) => `${ch}${ch}`)
-      .join('');
+      .join("");
   }
   if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
   const value = Number.parseInt(clean, 16);
@@ -39,7 +39,11 @@ export function hexToColor(hex: string, alpha = 1): CodableColor | null {
 }
 
 /** Converts sRGB channels (`0..1`) to HSB (`0..1`). */
-export function rgbToHsb(color: CodableColor): { h: number; s: number; b: number } {
+export function rgbToHsb(color: CodableColor): {
+  h: number;
+  s: number;
+  b: number;
+} {
   const r = clampUnit(color.r);
   const g = clampUnit(color.g);
   const b = clampUnit(color.b);
@@ -113,7 +117,12 @@ export function hsbToRgb(h: number, s: number, b: number, a = 1): CodableColor {
 }
 
 /** Converts sRGB (`0..1`) to CMYK (`0..1`), matching `ColorPanel.swift`. */
-export function rgbToCmyk(color: CodableColor): { c: number; m: number; y: number; k: number } {
+export function rgbToCmyk(color: CodableColor): {
+  c: number;
+  m: number;
+  y: number;
+  k: number;
+} {
   const r = clampUnit(color.r);
   const g = clampUnit(color.g);
   const b = clampUnit(color.b);
@@ -129,7 +138,13 @@ export function rgbToCmyk(color: CodableColor): { c: number; m: number; y: numbe
 }
 
 /** Converts CMYK (`0..1`) to sRGB (`0..1`). */
-export function cmykToRgb(c: number, m: number, y: number, k: number, a = 1): CodableColor {
+export function cmykToRgb(
+  c: number,
+  m: number,
+  y: number,
+  k: number,
+  a = 1,
+): CodableColor {
   const cClamped = clampUnit(c);
   const mClamped = clampUnit(m);
   const yClamped = clampUnit(y);
@@ -142,7 +157,11 @@ export function cmykToRgb(c: number, m: number, y: number, k: number, a = 1): Co
   };
 }
 
-export function sameColor(a: CodableColor, b: CodableColor, epsilon = 0.003): boolean {
+export function sameColor(
+  a: CodableColor,
+  b: CodableColor,
+  epsilon = 0.003,
+): boolean {
   return (
     Math.abs(a.r - b.r) < epsilon &&
     Math.abs(a.g - b.g) < epsilon &&
@@ -162,10 +181,11 @@ const DEFAULT_ARTBOARD_BACKGROUND: CodableColor = {
 export function captureColorScheme(
   project: ProjectSnapshot,
   name: string,
-  id = '00000000-0000-4000-8000-000000000000',
+  id = "00000000-0000-4000-8000-000000000000",
 ): MapColorScheme {
   const colors: Record<string, CodableColor> = {
-    'frame|background': project.artboardBackground ?? DEFAULT_ARTBOARD_BACKGROUND,
+    "frame|background":
+      project.artboardBackground ?? DEFAULT_ARTBOARD_BACKGROUND,
   };
   for (const layer of project.layers) {
     const base = `${layer.kind}|${layer.name}`;
@@ -196,7 +216,7 @@ export function applyColorScheme(
   scheme: MapColorScheme,
 ): ProjectSnapshot {
   const pick = (key: string): CodableColor | undefined => scheme.colors[key];
-  const bg = pick('frame|background');
+  const bg = pick("frame|background");
   const layers: LayerSnapshot[] = project.layers.map((layer) => {
     const base = `${layer.kind}|${layer.name}`;
     const roadColor = pick(`${base}|road.color`);
@@ -263,7 +283,10 @@ export function applyColorScheme(
 }
 
 /** Up to `limit` distinct colours from a scheme, sorted by slot key as in `SchemesPanel`. */
-export function paletteSample(scheme: MapColorScheme, limit = 6): CodableColor[] {
+export function paletteSample(
+  scheme: MapColorScheme,
+  limit = 6,
+): CodableColor[] {
   const seen = new Set<string>();
   const sample: CodableColor[] = [];
   for (const key of Object.keys(scheme.colors).sort()) {

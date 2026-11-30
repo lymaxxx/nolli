@@ -10,10 +10,10 @@ import {
   sameColor,
   type CodableColor,
   type MapColorScheme,
-} from '@nolli/core';
-import { useEffect, useRef, useState } from 'react';
-import { NumberInput, PropRow, SegmentedControl } from './Controls';
-import { Icon } from './Icon';
+} from "@nolli/core";
+import { useEffect, useRef, useState } from "react";
+import { NumberInput, PropRow, SegmentedControl } from "./Controls";
+import { Icon } from "./Icon";
 
 export interface ColorLibraryActions {
   swatches: readonly CodableColor[];
@@ -25,8 +25,8 @@ export interface ColorLibraryActions {
   onDeleteScheme: (id: string) => void;
 }
 
-type ColorMode = 'HEX' | 'RGB' | 'HSB' | 'CMYK';
-type PanelTab = 'Color' | 'Schemes';
+type ColorMode = "HEX" | "RGB" | "HSB" | "CMYK";
+type PanelTab = "Color" | "Schemes";
 
 export function ColorRow({
   label,
@@ -49,11 +49,18 @@ export function ColorRow({
 }) {
   return (
     <PropRow label={label} overridden={overridden} onReset={onReset}>
-      <ColorWell label={label} color={color} onChange={onChange} library={library} />
+      <ColorWell
+        label={label}
+        color={color}
+        onChange={onChange}
+        library={library}
+      />
       {opacity !== undefined && onOpacityChange ? (
         <NumberInput
           value={Math.round(opacity * 100)}
-          onChange={(pct) => onOpacityChange(Math.max(0, Math.min(100, pct)) / 100)}
+          onChange={(pct) =>
+            onOpacityChange(Math.max(0, Math.min(100, pct)) / 100)
+          }
           min={0}
           max={100}
           step={1}
@@ -78,10 +85,10 @@ export function ColorWell({
   library?: ColorLibraryActions;
 }) {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<PanelTab>('Color');
-  const [mode, setMode] = useState<ColorMode>('HEX');
+  const [tab, setTab] = useState<PanelTab>("Color");
+  const [mode, setMode] = useState<ColorMode>("HEX");
   const [hexDraft, setHexDraft] = useState<string | null>(null);
-  const [schemeName, setSchemeName] = useState('');
+  const [schemeName, setSchemeName] = useState("");
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const hsb = rgbToHsb(color);
@@ -95,8 +102,8 @@ export function ColorWell({
         setOpen(false);
       }
     };
-    document.addEventListener('mousedown', onPointerDown);
-    return () => document.removeEventListener('mousedown', onPointerDown);
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
   }, [open]);
 
   const commitHex = (raw: string) => {
@@ -117,7 +124,10 @@ export function ColorWell({
           aria-expanded={open}
           onClick={() => setOpen((current) => !current)}
         >
-          <span className="color-swatch-chip" style={{ background: cssColor(color) }} />
+          <span
+            className="color-swatch-chip"
+            style={{ background: cssColor(color) }}
+          />
         </button>
         <input
           type="text"
@@ -129,30 +139,34 @@ export function ColorWell({
             const val = event.target.value;
             setHexDraft(val);
             const parsed = hexToColor(val, color.a);
-            if (parsed && val.replace(/^#/, '').length === 6) {
+            if (parsed && val.replace(/^#/, "").length === 6) {
               onChange(parsed);
             }
           }}
           onBlur={() => commitHex(displayedHex)}
           onKeyDown={(event) => {
-            if (event.key === 'Enter') commitHex(displayedHex);
+            if (event.key === "Enter") commitHex(displayedHex);
           }}
         />
       </div>
 
       {open && (
-        <div className="color-popover" role="dialog" aria-label={`${label} colour panel`}>
+        <div
+          className="color-popover"
+          role="dialog"
+          aria-label={`${label} colour panel`}
+        >
           <SegmentedControl
             value={tab}
             options={[
-              { value: 'Color', label: 'Color' },
-              { value: 'Schemes', label: 'Schemes' },
+              { value: "Color", label: "Color" },
+              { value: "Schemes", label: "Schemes" },
             ]}
             onChange={setTab}
             ariaLabel="Colour panel tab"
           />
 
-          {tab === 'Color' ? (
+          {tab === "Color" ? (
             <div className="color-popover-grid">
               <div className="color-editor-col">
                 <div
@@ -162,20 +176,29 @@ export function ColorWell({
                   }}
                   onMouseDown={(event) => {
                     const rect = event.currentTarget.getBoundingClientRect();
-                    const updateFromMouse = (clientX: number, clientY: number) => {
-                      const s = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-                      const b = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
+                    const updateFromMouse = (
+                      clientX: number,
+                      clientY: number,
+                    ) => {
+                      const s = Math.max(
+                        0,
+                        Math.min(1, (clientX - rect.left) / rect.width),
+                      );
+                      const b = Math.max(
+                        0,
+                        Math.min(1, 1 - (clientY - rect.top) / rect.height),
+                      );
                       onChange(hsbToRgb(hsb.h, s, b, color.a));
                     };
                     updateFromMouse(event.clientX, event.clientY);
                     const onMove = (moveEvent: MouseEvent) =>
                       updateFromMouse(moveEvent.clientX, moveEvent.clientY);
                     const onUp = () => {
-                      window.removeEventListener('mousemove', onMove);
-                      window.removeEventListener('mouseup', onUp);
+                      window.removeEventListener("mousemove", onMove);
+                      window.removeEventListener("mouseup", onUp);
                     };
-                    window.addEventListener('mousemove', onMove);
-                    window.addEventListener('mouseup', onUp);
+                    window.addEventListener("mousemove", onMove);
+                    window.addEventListener("mouseup", onUp);
                   }}
                 >
                   <span
@@ -199,7 +222,14 @@ export function ColorWell({
                     value={Math.round(hsb.h * 360)}
                     onChange={(event) => {
                       const h = Number.parseFloat(event.target.value) / 360;
-                      onChange(hsbToRgb(h, Math.max(hsb.s, 0.01), Math.max(hsb.b, 0.01), color.a));
+                      onChange(
+                        hsbToRgb(
+                          h,
+                          Math.max(hsb.s, 0.01),
+                          Math.max(hsb.b, 0.01),
+                          color.a,
+                        ),
+                      );
                     }}
                   />
                 </label>
@@ -207,16 +237,16 @@ export function ColorWell({
                 <SegmentedControl
                   value={mode}
                   options={[
-                    { value: 'HEX', label: 'HEX' },
-                    { value: 'RGB', label: 'RGB' },
-                    { value: 'HSB', label: 'HSB' },
-                    { value: 'CMYK', label: 'CMYK' },
+                    { value: "HEX", label: "HEX" },
+                    { value: "RGB", label: "RGB" },
+                    { value: "HSB", label: "HSB" },
+                    { value: "CMYK", label: "CMYK" },
                   ]}
                   onChange={setMode}
                   ariaLabel="Colour mode"
                 />
 
-                {mode === 'HEX' && (
+                {mode === "HEX" && (
                   <label className="hex-box-row">
                     <span>#</span>
                     <input
@@ -226,13 +256,13 @@ export function ColorWell({
                       onChange={(event) => setHexDraft(event.target.value)}
                       onBlur={() => commitHex(displayedHex)}
                       onKeyDown={(event) => {
-                        if (event.key === 'Enter') commitHex(displayedHex);
+                        if (event.key === "Enter") commitHex(displayedHex);
                       }}
                     />
                   </label>
                 )}
 
-                {mode === 'RGB' && (
+                {mode === "RGB" && (
                   <div className="channel-row">
                     <NumberInput
                       prefix="R"
@@ -258,61 +288,83 @@ export function ColorWell({
                   </div>
                 )}
 
-                {mode === 'HSB' && (
+                {mode === "HSB" && (
                   <div className="channel-row">
                     <NumberInput
                       prefix="H"
                       value={Math.round(hsb.h * 360)}
                       min={0}
                       max={360}
-                      onChange={(h) => onChange(hsbToRgb(h / 360, hsb.s, hsb.b, color.a))}
+                      onChange={(h) =>
+                        onChange(hsbToRgb(h / 360, hsb.s, hsb.b, color.a))
+                      }
                     />
                     <NumberInput
                       prefix="S"
                       value={Math.round(hsb.s * 100)}
                       min={0}
                       max={100}
-                      onChange={(s) => onChange(hsbToRgb(hsb.h, s / 100, hsb.b, color.a))}
+                      onChange={(s) =>
+                        onChange(hsbToRgb(hsb.h, s / 100, hsb.b, color.a))
+                      }
                     />
                     <NumberInput
                       prefix="B"
                       value={Math.round(hsb.b * 100)}
                       min={0}
                       max={100}
-                      onChange={(b) => onChange(hsbToRgb(hsb.h, hsb.s, b / 100, color.a))}
+                      onChange={(b) =>
+                        onChange(hsbToRgb(hsb.h, hsb.s, b / 100, color.a))
+                      }
                     />
                   </div>
                 )}
 
-                {mode === 'CMYK' && (
+                {mode === "CMYK" && (
                   <div className="channel-row">
                     <NumberInput
                       prefix="C"
                       value={Math.round(cmyk.c * 100)}
                       min={0}
                       max={100}
-                      onChange={(c) => onChange(cmykToRgb(c / 100, cmyk.m, cmyk.y, cmyk.k, color.a))}
+                      onChange={(c) =>
+                        onChange(
+                          cmykToRgb(c / 100, cmyk.m, cmyk.y, cmyk.k, color.a),
+                        )
+                      }
                     />
                     <NumberInput
                       prefix="M"
                       value={Math.round(cmyk.m * 100)}
                       min={0}
                       max={100}
-                      onChange={(m) => onChange(cmykToRgb(cmyk.c, m / 100, cmyk.y, cmyk.k, color.a))}
+                      onChange={(m) =>
+                        onChange(
+                          cmykToRgb(cmyk.c, m / 100, cmyk.y, cmyk.k, color.a),
+                        )
+                      }
                     />
                     <NumberInput
                       prefix="Y"
                       value={Math.round(cmyk.y * 100)}
                       min={0}
                       max={100}
-                      onChange={(y) => onChange(cmykToRgb(cmyk.c, cmyk.m, y / 100, cmyk.k, color.a))}
+                      onChange={(y) =>
+                        onChange(
+                          cmykToRgb(cmyk.c, cmyk.m, y / 100, cmyk.k, color.a),
+                        )
+                      }
                     />
                     <NumberInput
                       prefix="K"
                       value={Math.round(cmyk.k * 100)}
                       min={0}
                       max={100}
-                      onChange={(k) => onChange(cmykToRgb(cmyk.c, cmyk.m, cmyk.y, k / 100, color.a))}
+                      onChange={(k) =>
+                        onChange(
+                          cmykToRgb(cmyk.c, cmyk.m, cmyk.y, k / 100, color.a),
+                        )
+                      }
                     />
                   </div>
                 )}
@@ -333,14 +385,19 @@ export function ColorWell({
                     </button>
                   </div>
                   {library.swatches.length === 0 ? (
-                    <p className="hint">Press + to keep the current colour here.</p>
+                    <p className="hint">
+                      Press + to keep the current colour here.
+                    </p>
                   ) : (
                     <div className="swatches-grid">
                       {library.swatches.map((swatch, index) => (
-                        <div key={`${colorToHex(swatch)}-${index}`} className="swatch-item">
+                        <div
+                          key={`${colorToHex(swatch)}-${index}`}
+                          className="swatch-item"
+                        >
                           <button
                             type="button"
-                            className={`swatch-btn${sameColor(swatch, color) ? ' active' : ''}`}
+                            className={`swatch-btn${sameColor(swatch, color) ? " active" : ""}`}
                             style={{ background: cssColor(swatch) }}
                             title={`#${colorToHex(swatch)}`}
                             aria-label={`Apply swatch #${colorToHex(swatch)}`}
@@ -365,7 +422,8 @@ export function ColorWell({
           ) : (
             <div className="schemes-panel">
               <p className="hint">
-                A scheme stores every colour on the map: lines, fills, labels and background.
+                A scheme stores every colour on the map: lines, fills, labels
+                and background.
               </p>
               {library && (
                 <>
@@ -381,9 +439,10 @@ export function ColorWell({
                       type="button"
                       onClick={() => {
                         library.onSaveScheme(
-                          schemeName.trim() || `Scheme ${library.schemes.length + 1}`,
+                          schemeName.trim() ||
+                            `Scheme ${library.schemes.length + 1}`,
                         );
-                        setSchemeName('');
+                        setSchemeName("");
                       }}
                     >
                       Save Current
@@ -405,7 +464,10 @@ export function ColorWell({
                             ))}
                           </span>
                           <span className="scheme-name">{scheme.name}</span>
-                          <button type="button" onClick={() => library.onApplyScheme(scheme)}>
+                          <button
+                            type="button"
+                            onClick={() => library.onApplyScheme(scheme)}
+                          >
                             Apply
                           </button>
                           <button

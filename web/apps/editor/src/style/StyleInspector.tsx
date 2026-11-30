@@ -16,9 +16,9 @@ import {
   type POIStyle,
   type ProjectSnapshot,
   type RoadStyle,
-} from '@nolli/core';
-import { useState } from 'react';
-import { ColorRow, type ColorLibraryActions } from './ColorWell';
+} from "@nolli/core";
+import { useState } from "react";
+import { ColorRow, type ColorLibraryActions } from "./ColorWell";
 import {
   AnchorGrid,
   CollapsibleSection,
@@ -27,38 +27,38 @@ import {
   SegmentedControl,
   SliderNumberRow,
   SwitchToggle,
-} from './Controls';
-import { Icon, layerKindIcon } from './Icon';
+} from "./Controls";
+import { Icon, layerKindIcon } from "./Icon";
 
 const COMMON_FONT_FAMILIES = [
-  'Helvetica Neue',
-  'Inter',
-  'Fira Sans',
-  'Noto Sans',
-  'Arial',
-  'Georgia',
-  'Times New Roman',
+  "Helvetica Neue",
+  "Inter",
+  "Fira Sans",
+  "Noto Sans",
+  "Arial",
+  "Georgia",
+  "Times New Roman",
 ];
 
 const COMMON_FONT_WEIGHTS = [
-  'Regular',
-  'Light',
-  'Medium',
-  'Semibold',
-  'Bold',
-  'Heavy',
-  'Italic',
-  'Bold Italic',
+  "Regular",
+  "Light",
+  "Medium",
+  "Semibold",
+  "Bold",
+  "Heavy",
+  "Italic",
+  "Bold Italic",
 ];
 
 const AVAILABLE_TAGS = [
-  'name',
-  'name:en',
-  'ref',
-  'addr:housenumber',
-  'alt_name',
-  'short_name',
-  'old_name',
+  "name",
+  "name:en",
+  "ref",
+  "addr:housenumber",
+  "alt_name",
+  "short_name",
+  "old_name",
 ];
 
 const DEFAULT_BACKGROUND_COLOR: CodableColor = {
@@ -99,9 +99,11 @@ export function StyleInspector({
   ) => void;
   onSaveTextStyle: (layerId: string, name: string) => void;
 }) {
-  const [selectedSubByLayer, setSelectedSubByLayer] = useState<Record<string, string | null>>({});
-  const [activeTab, setActiveTab] = useState<'style' | 'labels'>('style');
-  const [newTextStyleName, setNewTextStyleName] = useState('');
+  const [selectedSubByLayer, setSelectedSubByLayer] = useState<
+    Record<string, string | null>
+  >({});
+  const [activeTab, setActiveTab] = useState<"style" | "labels">("style");
+  const [newTextStyleName, setNewTextStyleName] = useState("");
 
   if (!project) {
     return (
@@ -146,7 +148,8 @@ export function StyleInspector({
                   onEditProject((p) => ({
                     ...p,
                     artboardBackgroundEnabled: enabled,
-                    artboardBackground: p.artboardBackground ?? DEFAULT_BACKGROUND_COLOR,
+                    artboardBackground:
+                      p.artboardBackground ?? DEFAULT_BACKGROUND_COLOR,
                   }))
                 }
               />
@@ -158,11 +161,16 @@ export function StyleInspector({
                 color={bgColor}
                 library={colorLibrary}
                 onChange={(color) =>
-                  onEditProject((p) => ({ ...p, artboardBackground: color }), 'map.bg')
+                  onEditProject(
+                    (p) => ({ ...p, artboardBackground: color }),
+                    "map.bg",
+                  )
                 }
               />
             ) : (
-              <p className="hint">No fill: the map tiles show behind your layers.</p>
+              <p className="hint">
+                No fill: the map tiles show behind your layers.
+              </p>
             )}
           </CollapsibleSection>
 
@@ -200,11 +208,13 @@ export function StyleInspector({
                           tileOpacity: Math.max(0, Math.min(1, pct / 100)),
                         },
                       }),
-                      'map.tileOpacity',
+                      "map.tileOpacity",
                     )
                   }
                 />
-                <p className="hint">Reference only: tiles are never exported.</p>
+                <p className="hint">
+                  Reference only: tiles are never exported.
+                </p>
               </>
             )}
           </CollapsibleSection>
@@ -219,7 +229,10 @@ export function StyleInspector({
               digits={1}
               unit="°"
               onChange={(deg) =>
-                onEditProject((p) => ({ ...p, artboardRotation: deg }), 'map.rotation')
+                onEditProject(
+                  (p) => ({ ...p, artboardRotation: deg }),
+                  "map.rotation",
+                )
               }
             />
             <PropRow label="North arrow">
@@ -240,8 +253,8 @@ export function StyleInspector({
                   onChange={(event) =>
                     onEditProject((p) => ({
                       ...p,
-                      northArrowPosition:
-                        event.target.value as ProjectSnapshot['northArrowPosition'],
+                      northArrowPosition: event.target
+                        .value as ProjectSnapshot["northArrowPosition"],
                     }))
                   }
                 >
@@ -264,22 +277,28 @@ export function StyleInspector({
                 digits={1}
                 ariaLabel="Base zoom"
                 onChange={(baseZoom) =>
-                  onEditProject((p) => ({ ...p, baseZoom: roundTenth(baseZoom) }))
+                  onEditProject((p) => ({
+                    ...p,
+                    baseZoom: roundTenth(baseZoom),
+                  }))
                 }
               />
               <button
                 type="button"
                 className="secondary-btn"
                 onClick={() =>
-                  onEditProject((p) => ({ ...p, baseZoom: roundTenth(liveZoom) }))
+                  onEditProject((p) => ({
+                    ...p,
+                    baseZoom: roundTenth(liveZoom),
+                  }))
                 }
               >
                 Use {roundTenth(liveZoom).toFixed(1)}
               </button>
             </PropRow>
             <p className="hint">
-              Line widths, text and icons are 1:1 at this zoom, and scale with the map like vector
-              artwork.
+              Line widths, text and icons are 1:1 at this zoom, and scale with
+              the map like vector artwork.
             </p>
           </CollapsibleSection>
 
@@ -294,7 +313,10 @@ export function StyleInspector({
               step={0.05}
               digits={2}
               onChange={(signArtworkScale) =>
-                onEditProject((p) => ({ ...p, signArtworkScale }), 'map.signScale')
+                onEditProject(
+                  (p) => ({ ...p, signArtworkScale }),
+                  "map.signScale",
+                )
               }
             />
             <PropRow label="New size">
@@ -354,32 +376,43 @@ export function StyleInspector({
     selectedLayer.pointFeatures.length;
   const subIdCandidate = selectedSubByLayer[selectedLayer.id] ?? null;
   const activeSub =
-    selectedLayer.kind === 'roads' && subIdCandidate !== null
-      ? (selectedLayer.roadSubLayers.find((sub) => sub.id === subIdCandidate) ?? null)
+    selectedLayer.kind === "roads" && subIdCandidate !== null
+      ? (selectedLayer.roadSubLayers.find((sub) => sub.id === subIdCandidate) ??
+        null)
       : null;
   const activeSubId = activeSub?.id ?? null;
 
   const setActiveSubId = (subId: string | null) => {
-    setSelectedSubByLayer((current) => ({ ...current, [selectedLayer.id]: subId }));
+    setSelectedSubByLayer((current) => ({
+      ...current,
+      [selectedLayer.id]: subId,
+    }));
   };
 
-  const roadStyle: RoadStyle = activeSub ? activeSub.customStyle : selectedLayer.roadStyle;
+  const roadStyle: RoadStyle = activeSub
+    ? activeSub.customStyle
+    : selectedLayer.roadStyle;
   const lineOverrides = activeSub?.lineOverrides ?? new Set<string>();
-  const labelStyle: LabelStyle =
-    activeSub ? (activeSub.labelStyle ?? selectedLayer.labelStyle) : selectedLayer.labelStyle;
+  const labelStyle: LabelStyle = activeSub
+    ? (activeSub.labelStyle ?? selectedLayer.labelStyle)
+    : selectedLayer.labelStyle;
   const labelOverrides = activeSub?.labelOverrides ?? new Set<string>();
 
   const editLine = (patch: Partial<RoadStyle>, coalesceField?: string) => {
     onEditLayer(
       selectedLayer.id,
       (layer) => updateRoadLineStyle(layer, activeSubId, patch),
-      coalesceField ? `line.${selectedLayer.id}.${activeSubId ?? 'all'}.${coalesceField}` : undefined,
+      coalesceField
+        ? `line.${selectedLayer.id}.${activeSubId ?? "all"}.${coalesceField}`
+        : undefined,
     );
   };
 
   const resetLine = (keys?: readonly string[]) => {
     if (!activeSubId) return;
-    onEditLayer(selectedLayer.id, (layer) => resetRoadLineOverrides(layer, activeSubId, keys));
+    onEditLayer(selectedLayer.id, (layer) =>
+      resetRoadLineOverrides(layer, activeSubId, keys),
+    );
   };
 
   const editArea = (patch: Partial<AreaStyle>, coalesceField?: string) => {
@@ -402,19 +435,24 @@ export function StyleInspector({
     onEditLayer(
       selectedLayer.id,
       (layer) => updateRoadLabelStyle(layer, activeSubId, patch),
-      coalesceField ? `label.${selectedLayer.id}.${activeSubId ?? 'all'}.${coalesceField}` : undefined,
+      coalesceField
+        ? `label.${selectedLayer.id}.${activeSubId ?? "all"}.${coalesceField}`
+        : undefined,
     );
   };
 
   const resetLabel = (keys?: readonly string[]) => {
     if (!activeSubId) return;
-    onEditLayer(selectedLayer.id, (layer) => resetRoadLabelOverrides(layer, activeSubId, keys));
+    onEditLayer(selectedLayer.id, (layer) =>
+      resetRoadLabelOverrides(layer, activeSubId, keys),
+    );
   };
 
   const fit = labelFits[selectedLayer.id];
-  const hasLines = selectedLayer.kind === 'roads' || selectedLayer.lineFeatures.length > 0;
+  const hasLines =
+    selectedLayer.kind === "roads" || selectedLayer.lineFeatures.length > 0;
   const hasSpots =
-    selectedLayer.kind !== 'roads' &&
+    selectedLayer.kind !== "roads" &&
     (selectedLayer.polygonFeatures.length > 0 ||
       selectedLayer.pointFeatures.length > 0 ||
       selectedLayer.lineFeatures.length === 0);
@@ -427,11 +465,11 @@ export function StyleInspector({
   );
 
   const styleTabTitle =
-    selectedLayer.kind === 'roads' || fKind === 'line'
-      ? 'Line'
-      : fKind === 'polygon'
-        ? 'Style'
-        : 'Marker';
+    selectedLayer.kind === "roads" || fKind === "line"
+      ? "Line"
+      : fKind === "polygon"
+        ? "Style"
+        : "Marker";
 
   return (
     <aside className="right-panel" aria-label="Inspector">
@@ -443,14 +481,14 @@ export function StyleInspector({
           <h2>{selectedLayer.name}</h2>
           <p className="inspector-subtitle">
             {featureCount.toLocaleString()} features
-            {selectedLayer.kind === 'roads'
+            {selectedLayer.kind === "roads"
               ? ` · ${selectedLayer.roadSubLayers.length} types`
               : ` · ${LAYER_KIND_META[selectedLayer.kind].displayName}`}
           </p>
         </div>
       </header>
 
-      {selectedLayer.kind === 'roads' && (
+      {selectedLayer.kind === "roads" && (
         <div className="road-chips-block">
           <div className="road-chips-header">
             <span className="chips-overline">EDITING</span>
@@ -462,12 +500,14 @@ export function StyleInspector({
                   onEditLayer(selectedLayer.id, (layer) => ({
                     ...layer,
                     roadSubLayers: layer.roadSubLayers.map((sub) =>
-                      sub.id === activeSub.id ? { ...sub, isVisible: !sub.isVisible } : sub,
+                      sub.id === activeSub.id
+                        ? { ...sub, isVisible: !sub.isVisible }
+                        : sub,
                     ),
                   }))
                 }
               >
-                {activeSub.isVisible ? 'Visible' : 'Hidden'}
+                {activeSub.isVisible ? "Visible" : "Hidden"}
               </button>
             )}
           </div>
@@ -476,28 +516,32 @@ export function StyleInspector({
               type="button"
               role="tab"
               aria-selected={activeSubId === null}
-              className={`road-chip${activeSubId === null ? ' active' : ''}`}
+              className={`road-chip${activeSubId === null ? " active" : ""}`}
               onClick={() => setActiveSubId(null)}
             >
               All roads
             </button>
             {selectedLayer.roadSubLayers.map((sub) => {
               const hasOverride =
-                (sub.lineOverrides?.size ?? 0) > 0 || (sub.labelOverrides?.size ?? 0) > 0;
+                (sub.lineOverrides?.size ?? 0) > 0 ||
+                (sub.labelOverrides?.size ?? 0) > 0;
               return (
                 <button
                   key={sub.id}
                   type="button"
                   role="tab"
                   aria-selected={activeSubId === sub.id}
-                  className={`road-chip${activeSubId === sub.id ? ' active' : ''}${
-                    !sub.isVisible ? ' is-hidden' : ''
+                  className={`road-chip${activeSubId === sub.id ? " active" : ""}${
+                    !sub.isVisible ? " is-hidden" : ""
                   }`}
                   onClick={() => setActiveSubId(sub.id)}
                 >
                   <span>{sub.name}</span>
                   {hasOverride && (
-                    <span className="chip-override-dot" title={`${sub.name} has custom values`} />
+                    <span
+                      className="chip-override-dot"
+                      title={`${sub.name} has custom values`}
+                    />
                   )}
                 </button>
               );
@@ -506,43 +550,59 @@ export function StyleInspector({
         </div>
       )}
 
-      <div className="inspector-tabs" role="tablist" aria-label="Inspector mode">
+      <div
+        className="inspector-tabs"
+        role="tablist"
+        aria-label="Inspector mode"
+      >
         <button
           type="button"
           role="tab"
-          aria-selected={activeTab === 'style'}
-          className={`inspector-tab${activeTab === 'style' ? ' active' : ''}`}
-          onClick={() => setActiveTab('style')}
+          aria-selected={activeTab === "style"}
+          className={`inspector-tab${activeTab === "style" ? " active" : ""}`}
+          onClick={() => setActiveTab("style")}
         >
           {styleTabTitle}
         </button>
         <button
           type="button"
           role="tab"
-          aria-selected={activeTab === 'labels'}
-          className={`inspector-tab${activeTab === 'labels' ? ' active' : ''}`}
-          onClick={() => setActiveTab('labels')}
+          aria-selected={activeTab === "labels"}
+          className={`inspector-tab${activeTab === "labels" ? " active" : ""}`}
+          onClick={() => setActiveTab("labels")}
         >
           Labels
         </button>
       </div>
 
       <div className="inspector-scroll">
-        {activeTab === 'style' ? (
+        {activeTab === "style" ? (
           <>
-            {selectedLayer.kind === 'roads' && activeSub && lineOverrides.size > 0 && (
-              <div className="override-banner" data-testid="line-override-banner">
-                <span>
-                  <span className="override-dot" /> {lineOverrides.size}{' '}
-                  {lineOverrides.size === 1 ? 'value differs' : 'values differ'} from All roads
-                </span>
-                <button type="button" className="link-button" onClick={() => resetLine()}>
-                  Reset all
-                </button>
-              </div>
-            )}
+            {selectedLayer.kind === "roads" &&
+              activeSub &&
+              lineOverrides.size > 0 && (
+                <div
+                  className="override-banner"
+                  data-testid="line-override-banner"
+                >
+                  <span>
+                    <span className="override-dot" /> {lineOverrides.size}{" "}
+                    {lineOverrides.size === 1
+                      ? "value differs"
+                      : "values differ"}{" "}
+                    from All roads
+                  </span>
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => resetLine()}
+                  >
+                    Reset all
+                  </button>
+                </div>
+              )}
 
-            {fKind === 'line' && (
+            {fKind === "line" && (
               <>
                 <CollapsibleSection title="Stroke" defaultOpen={true}>
                   <ColorRow
@@ -550,10 +610,14 @@ export function StyleInspector({
                     color={roadStyle.color}
                     opacity={roadStyle.opacity}
                     library={colorLibrary}
-                    overridden={lineOverrides.has('color') || lineOverrides.has('opacity')}
-                    onReset={() => resetLine(['color', 'opacity'])}
-                    onChange={(color) => editLine({ color }, 'color')}
-                    onOpacityChange={(opacity) => editLine({ opacity }, 'opacity')}
+                    overridden={
+                      lineOverrides.has("color") || lineOverrides.has("opacity")
+                    }
+                    onReset={() => resetLine(["color", "opacity"])}
+                    onChange={(color) => editLine({ color }, "color")}
+                    onOpacityChange={(opacity) =>
+                      editLine({ opacity }, "opacity")
+                    }
                   />
                   <SliderNumberRow
                     label="Width"
@@ -564,21 +628,21 @@ export function StyleInspector({
                     hardMax={200}
                     step={0.1}
                     digits={1}
-                    overridden={lineOverrides.has('width')}
-                    onReset={() => resetLine(['width'])}
-                    onChange={(width) => editLine({ width }, 'width')}
+                    overridden={lineOverrides.has("width")}
+                    onReset={() => resetLine(["width"])}
+                    onChange={(width) => editLine({ width }, "width")}
                   />
                   <PropRow
                     label="Caps"
-                    overridden={lineOverrides.has('lineCap')}
-                    onReset={() => resetLine(['lineCap'])}
+                    overridden={lineOverrides.has("lineCap")}
+                    onReset={() => resetLine(["lineCap"])}
                   >
                     <SegmentedControl
                       value={roadStyle.lineCap}
                       options={[
-                        { value: 'butt', label: 'Butt' },
-                        { value: 'round', label: 'Round' },
-                        { value: 'square', label: 'Square' },
+                        { value: "butt", label: "Butt" },
+                        { value: "round", label: "Round" },
+                        { value: "square", label: "Square" },
                       ]}
                       onChange={(lineCap) => editLine({ lineCap })}
                       ariaLabel="Line caps"
@@ -586,15 +650,15 @@ export function StyleInspector({
                   </PropRow>
                   <PropRow
                     label="Joins"
-                    overridden={lineOverrides.has('lineJoin')}
-                    onReset={() => resetLine(['lineJoin'])}
+                    overridden={lineOverrides.has("lineJoin")}
+                    onReset={() => resetLine(["lineJoin"])}
                   >
                     <SegmentedControl
                       value={roadStyle.lineJoin}
                       options={[
-                        { value: 'miter', label: 'Miter' },
-                        { value: 'round', label: 'Round' },
-                        { value: 'bevel', label: 'Bevel' },
+                        { value: "miter", label: "Miter" },
+                        { value: "round", label: "Round" },
+                        { value: "bevel", label: "Bevel" },
                       ]}
                       onChange={(lineJoin) => editLine({ lineJoin })}
                       ariaLabel="Line joins"
@@ -619,9 +683,11 @@ export function StyleInspector({
                         label="Color"
                         color={roadStyle.casingColor}
                         library={colorLibrary}
-                        overridden={lineOverrides.has('casingColor')}
-                        onReset={() => resetLine(['casingColor'])}
-                        onChange={(casingColor) => editLine({ casingColor }, 'casingColor')}
+                        overridden={lineOverrides.has("casingColor")}
+                        onReset={() => resetLine(["casingColor"])}
+                        onChange={(casingColor) =>
+                          editLine({ casingColor }, "casingColor")
+                        }
                       />
                       <SliderNumberRow
                         label="Width"
@@ -632,9 +698,11 @@ export function StyleInspector({
                         hardMax={200}
                         step={0.1}
                         digits={1}
-                        overridden={lineOverrides.has('casingWidth')}
-                        onReset={() => resetLine(['casingWidth'])}
-                        onChange={(casingWidth) => editLine({ casingWidth }, 'casingWidth')}
+                        overridden={lineOverrides.has("casingWidth")}
+                        onReset={() => resetLine(["casingWidth"])}
+                        onChange={(casingWidth) =>
+                          editLine({ casingWidth }, "casingWidth")
+                        }
                       />
                     </>
                   )}
@@ -642,7 +710,7 @@ export function StyleInspector({
               </>
             )}
 
-            {fKind === 'polygon' && (
+            {fKind === "polygon" && (
               <>
                 <CollapsibleSection title="Fill" defaultOpen={true}>
                   <ColorRow
@@ -650,8 +718,12 @@ export function StyleInspector({
                     color={selectedLayer.areaStyle.fillColor}
                     opacity={selectedLayer.areaStyle.fillOpacity}
                     library={colorLibrary}
-                    onChange={(fillColor) => editArea({ fillColor }, 'fillColor')}
-                    onOpacityChange={(fillOpacity) => editArea({ fillOpacity }, 'fillOpacity')}
+                    onChange={(fillColor) =>
+                      editArea({ fillColor }, "fillColor")
+                    }
+                    onOpacityChange={(fillOpacity) =>
+                      editArea({ fillOpacity }, "fillOpacity")
+                    }
                   />
                 </CollapsibleSection>
                 <CollapsibleSection
@@ -671,7 +743,9 @@ export function StyleInspector({
                         label="Color"
                         color={selectedLayer.areaStyle.strokeColor}
                         library={colorLibrary}
-                        onChange={(strokeColor) => editArea({ strokeColor }, 'strokeColor')}
+                        onChange={(strokeColor) =>
+                          editArea({ strokeColor }, "strokeColor")
+                        }
                       />
                       <SliderNumberRow
                         label="Width"
@@ -682,7 +756,9 @@ export function StyleInspector({
                         hardMax={100}
                         step={0.1}
                         digits={1}
-                        onChange={(strokeWidth) => editArea({ strokeWidth }, 'strokeWidth')}
+                        onChange={(strokeWidth) =>
+                          editArea({ strokeWidth }, "strokeWidth")
+                        }
                       />
                     </>
                   )}
@@ -690,15 +766,15 @@ export function StyleInspector({
               </>
             )}
 
-            {fKind === 'point' && (
+            {fKind === "point" && (
               <CollapsibleSection title="Marker" defaultOpen={true}>
                 <PropRow label="Shape">
                   <SegmentedControl
                     value={selectedLayer.poiStyle.shape}
                     options={[
-                      { value: 'circle', label: 'Circle' },
-                      { value: 'square', label: 'Square' },
-                      { value: 'diamond', label: 'Diamond' },
+                      { value: "circle", label: "Circle" },
+                      { value: "square", label: "Square" },
+                      { value: "diamond", label: "Diamond" },
                     ]}
                     onChange={(shape) => editPoi({ shape })}
                     ariaLabel="Marker shape"
@@ -713,19 +789,21 @@ export function StyleInspector({
                   hardMax={200}
                   step={0.5}
                   digits={1}
-                  onChange={(size) => editPoi({ size }, 'size')}
+                  onChange={(size) => editPoi({ size }, "size")}
                 />
                 <ColorRow
                   label="Fill"
                   color={selectedLayer.poiStyle.fillColor}
                   library={colorLibrary}
-                  onChange={(fillColor) => editPoi({ fillColor }, 'fillColor')}
+                  onChange={(fillColor) => editPoi({ fillColor }, "fillColor")}
                 />
                 <ColorRow
                   label="Stroke"
                   color={selectedLayer.poiStyle.strokeColor}
                   library={colorLibrary}
-                  onChange={(strokeColor) => editPoi({ strokeColor }, 'strokeColor')}
+                  onChange={(strokeColor) =>
+                    editPoi({ strokeColor }, "strokeColor")
+                  }
                 />
                 <SliderNumberRow
                   label="Stroke w"
@@ -736,7 +814,9 @@ export function StyleInspector({
                   hardMax={50}
                   step={0.1}
                   digits={1}
-                  onChange={(strokeWidth) => editPoi({ strokeWidth }, 'strokeWidth')}
+                  onChange={(strokeWidth) =>
+                    editPoi({ strokeWidth }, "strokeWidth")
+                  }
                 />
               </CollapsibleSection>
             )}
@@ -750,7 +830,9 @@ export function StyleInspector({
                   type="button"
                   className="secondary-btn"
                   onClick={() =>
-                    onEditLayer(selectedLayer.id, (layer) => resetManualEdits(layer))
+                    onEditLayer(selectedLayer.id, (layer) =>
+                      resetManualEdits(layer),
+                    )
                   }
                 >
                   <Icon name="rotate-ccw" size={14} /> Reset to layer settings
@@ -762,10 +844,14 @@ export function StyleInspector({
           /* Labels tab ---------------------------------------------------- */
           <>
             <div className="label-enable-bar">
-              <span>{activeSub ? `Label ${activeSub.name}` : 'Show labels'}</span>
+              <span>
+                {activeSub ? `Label ${activeSub.name}` : "Show labels"}
+              </span>
               <SwitchToggle
                 checked={labelStyle.enabled}
-                ariaLabel={activeSub ? `Label ${activeSub.name}` : 'Show labels'}
+                ariaLabel={
+                  activeSub ? `Label ${activeSub.name}` : "Show labels"
+                }
                 onChange={(enabled) => {
                   if (!activeSub) {
                     editLabel({ enabled });
@@ -778,13 +864,14 @@ export function StyleInspector({
 
             {selectedLayer.labelStyle.enabled && fit && fit.totalNames > 0 && (
               <div
-                className={`fit-banner${fit.placedNames < fit.totalNames ? ' warn' : ' ok'}`}
+                className={`fit-banner${fit.placedNames < fit.totalNames ? " warn" : " ok"}`}
                 data-testid="label-fit-banner"
               >
                 {fit.placedNames < fit.totalNames ? (
                   <>
                     <strong>
-                      <Icon name="triangle-alert" size={14} /> {fit.placedNames} of {fit.totalNames} names fit on the map
+                      <Icon name="triangle-alert" size={14} /> {fit.placedNames}{" "}
+                      of {fit.totalNames} names fit on the map
                     </strong>
                     <span>Reduce the margin, or move this layer up.</span>
                   </>
@@ -796,29 +883,43 @@ export function StyleInspector({
               </div>
             )}
 
-            {selectedLayer.kind === 'roads' && activeSub && labelOverrides.size > 0 && (
-              <div className="override-banner" data-testid="label-override-banner">
-                <span>
-                  <span className="override-dot" /> {labelOverrides.size}{' '}
-                  {labelOverrides.size === 1 ? 'value differs' : 'values differ'} from All roads
-                </span>
-                <button type="button" className="link-button" onClick={() => resetLabel()}>
-                  Reset all
-                </button>
-              </div>
-            )}
+            {selectedLayer.kind === "roads" &&
+              activeSub &&
+              labelOverrides.size > 0 && (
+                <div
+                  className="override-banner"
+                  data-testid="label-override-banner"
+                >
+                  <span>
+                    <span className="override-dot" /> {labelOverrides.size}{" "}
+                    {labelOverrides.size === 1
+                      ? "value differs"
+                      : "values differ"}{" "}
+                    from All roads
+                  </span>
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => resetLabel()}
+                  >
+                    Reset all
+                  </button>
+                </div>
+              )}
 
             <CollapsibleSection title="Text" defaultOpen={true}>
               <PropRow
                 label="Font"
-                overridden={labelOverrides.has('fontName')}
-                onReset={() => resetLabel(['fontName'])}
+                overridden={labelOverrides.has("fontName")}
+                onReset={() => resetLabel(["fontName"])}
               >
                 <select
                   className="prop-select"
                   aria-label="Font"
                   value={labelStyle.fontName}
-                  onChange={(event) => editLabel({ fontName: event.target.value })}
+                  onChange={(event) =>
+                    editLabel({ fontName: event.target.value })
+                  }
                 >
                   {fontFamilies.map((family) => (
                     <option key={family} value={family}>
@@ -830,14 +931,16 @@ export function StyleInspector({
 
               <PropRow
                 label="Style"
-                overridden={labelOverrides.has('fontWeight')}
-                onReset={() => resetLabel(['fontWeight'])}
+                overridden={labelOverrides.has("fontWeight")}
+                onReset={() => resetLabel(["fontWeight"])}
               >
                 <select
                   className="prop-select"
                   aria-label="Style"
                   value={labelStyle.fontWeight}
-                  onChange={(event) => editLabel({ fontWeight: event.target.value })}
+                  onChange={(event) =>
+                    editLabel({ fontWeight: event.target.value })
+                  }
                 >
                   {fontWeights.map((weight) => (
                     <option key={weight} value={weight}>
@@ -856,9 +959,9 @@ export function StyleInspector({
                 hardMax={400}
                 step={0.5}
                 digits={1}
-                overridden={labelOverrides.has('fontSize')}
-                onReset={() => resetLabel(['fontSize'])}
-                onChange={(fontSize) => editLabel({ fontSize }, 'fontSize')}
+                overridden={labelOverrides.has("fontSize")}
+                onReset={() => resetLabel(["fontSize"])}
+                onChange={(fontSize) => editLabel({ fontSize }, "fontSize")}
               />
 
               <ColorRow
@@ -866,23 +969,27 @@ export function StyleInspector({
                 color={labelStyle.color}
                 opacity={labelStyle.opacity}
                 library={colorLibrary}
-                overridden={labelOverrides.has('color') || labelOverrides.has('opacity')}
-                onReset={() => resetLabel(['color', 'opacity'])}
-                onChange={(color) => editLabel({ color }, 'color')}
-                onOpacityChange={(opacity) => editLabel({ opacity }, 'opacity')}
+                overridden={
+                  labelOverrides.has("color") || labelOverrides.has("opacity")
+                }
+                onReset={() => resetLabel(["color", "opacity"])}
+                onChange={(color) => editLabel({ color }, "color")}
+                onOpacityChange={(opacity) => editLabel({ opacity }, "opacity")}
               />
 
               <PropRow
                 label="Case"
-                overridden={labelOverrides.has('typeCase')}
-                onReset={() => resetLabel(['typeCase'])}
+                overridden={labelOverrides.has("typeCase")}
+                onReset={() => resetLabel(["typeCase"])}
               >
                 <select
                   className="prop-select"
                   aria-label="Case"
                   value={labelStyle.typeCase}
                   onChange={(event) =>
-                    editLabel({ typeCase: event.target.value as LabelStyle['typeCase'] })
+                    editLabel({
+                      typeCase: event.target.value as LabelStyle["typeCase"],
+                    })
                   }
                 >
                   <option value="as_stored">As stored</option>
@@ -901,9 +1008,9 @@ export function StyleInspector({
                 hardMin={-200}
                 hardMax={2000}
                 step={5}
-                overridden={labelOverrides.has('tracking')}
-                onReset={() => resetLabel(['tracking'])}
-                onChange={(tracking) => editLabel({ tracking }, 'tracking')}
+                overridden={labelOverrides.has("tracking")}
+                onReset={() => resetLabel(["tracking"])}
+                onChange={(tracking) => editLabel({ tracking }, "tracking")}
               />
 
               <SliderNumberRow
@@ -914,9 +1021,11 @@ export function StyleInspector({
                 hardMin={-500}
                 hardMax={5000}
                 step={10}
-                overridden={labelOverrides.has('wordSpacing')}
-                onReset={() => resetLabel(['wordSpacing'])}
-                onChange={(wordSpacing) => editLabel({ wordSpacing }, 'wordSpacing')}
+                overridden={labelOverrides.has("wordSpacing")}
+                onReset={() => resetLabel(["wordSpacing"])}
+                onChange={(wordSpacing) =>
+                  editLabel({ wordSpacing }, "wordSpacing")
+                }
               />
 
               {!activeSub && (
@@ -924,10 +1033,12 @@ export function StyleInspector({
                   <select
                     className="prop-select"
                     aria-label="Text style preset"
-                    value={labelStyle.textStyleId ?? ''}
+                    value={labelStyle.textStyleId ?? ""}
                     onChange={(event) => {
                       const id = event.target.value;
-                      const preset = project.textStyles.find((ts) => ts.id === id);
+                      const preset = project.textStyles.find(
+                        (ts) => ts.id === id,
+                      );
                       if (preset) {
                         onEditLayer(selectedLayer.id, (layer) =>
                           updateRoadLabelStyle(
@@ -954,7 +1065,9 @@ export function StyleInspector({
                       placeholder="Save preset as…"
                       aria-label="Text style name"
                       value={newTextStyleName}
-                      onChange={(event) => setNewTextStyleName(event.target.value)}
+                      onChange={(event) =>
+                        setNewTextStyleName(event.target.value)
+                      }
                     />
                     <button
                       type="button"
@@ -962,7 +1075,7 @@ export function StyleInspector({
                         const trimmed = newTextStyleName.trim();
                         if (!trimmed) return;
                         onSaveTextStyle(selectedLayer.id, trimmed);
-                        setNewTextStyleName('');
+                        setNewTextStyleName("");
                       }}
                     >
                       Save
@@ -974,13 +1087,17 @@ export function StyleInspector({
 
             {hasLines && (
               <CollapsibleSection
-                title={selectedLayer.kind === 'roads' ? 'Along the road' : 'Along the line'}
+                title={
+                  selectedLayer.kind === "roads"
+                    ? "Along the road"
+                    : "Along the line"
+                }
                 defaultOpen={true}
               >
                 <PropRow
                   label="Mode"
-                  overridden={labelOverrides.has('lineLabelMode')}
-                  onReset={() => resetLabel(['lineLabelMode'])}
+                  overridden={labelOverrides.has("lineLabelMode")}
+                  onReset={() => resetLabel(["lineLabelMode"])}
                 >
                   <select
                     className="prop-select"
@@ -988,7 +1105,8 @@ export function StyleInspector({
                     value={labelStyle.lineLabelMode}
                     onChange={(event) =>
                       editLabel({
-                        lineLabelMode: event.target.value as LabelStyle['lineLabelMode'],
+                        lineLabelMode: event.target
+                          .value as LabelStyle["lineLabelMode"],
                       })
                     }
                   >
@@ -998,18 +1116,18 @@ export function StyleInspector({
                   </select>
                 </PropRow>
 
-                {labelStyle.lineLabelMode !== 'horizontal' && (
+                {labelStyle.lineLabelMode !== "horizontal" && (
                   <PropRow
                     label="Position"
-                    overridden={labelOverrides.has('linePosition')}
-                    onReset={() => resetLabel(['linePosition'])}
+                    overridden={labelOverrides.has("linePosition")}
+                    onReset={() => resetLabel(["linePosition"])}
                   >
                     <SegmentedControl
                       value={labelStyle.linePosition}
                       options={[
-                        { value: 'above', label: 'Above' },
-                        { value: 'on', label: 'On' },
-                        { value: 'below', label: 'Below' },
+                        { value: "above", label: "Above" },
+                        { value: "on", label: "On" },
+                        { value: "below", label: "Below" },
                       ]}
                       onChange={(linePosition) => editLabel({ linePosition })}
                       ariaLabel="Line position"
@@ -1017,8 +1135,8 @@ export function StyleInspector({
                   </PropRow>
                 )}
 
-                {(labelStyle.linePosition !== 'on' ||
-                  labelStyle.lineLabelMode === 'horizontal') && (
+                {(labelStyle.linePosition !== "on" ||
+                  labelStyle.lineLabelMode === "horizontal") && (
                   <SliderNumberRow
                     label="Distance"
                     value={labelStyle.distanceFromLine}
@@ -1028,15 +1146,15 @@ export function StyleInspector({
                     hardMax={200}
                     step={0.5}
                     digits={1}
-                    overridden={labelOverrides.has('distanceFromLine')}
-                    onReset={() => resetLabel(['distanceFromLine'])}
+                    overridden={labelOverrides.has("distanceFromLine")}
+                    onReset={() => resetLabel(["distanceFromLine"])}
                     onChange={(distanceFromLine) =>
-                      editLabel({ distanceFromLine }, 'distanceFromLine')
+                      editLabel({ distanceFromLine }, "distanceFromLine")
                     }
                   />
                 )}
 
-                {labelStyle.lineLabelMode === 'curved' && (
+                {labelStyle.lineLabelMode === "curved" && (
                   <SliderNumberRow
                     label="Max bend"
                     value={labelStyle.maxCharAngle}
@@ -1046,9 +1164,11 @@ export function StyleInspector({
                     hardMax={180}
                     step={1}
                     unit="°"
-                    overridden={labelOverrides.has('maxCharAngle')}
-                    onReset={() => resetLabel(['maxCharAngle'])}
-                    onChange={(maxCharAngle) => editLabel({ maxCharAngle }, 'maxCharAngle')}
+                    overridden={labelOverrides.has("maxCharAngle")}
+                    onReset={() => resetLabel(["maxCharAngle"])}
+                    onChange={(maxCharAngle) =>
+                      editLabel({ maxCharAngle }, "maxCharAngle")
+                    }
                   />
                 )}
 
@@ -1060,22 +1180,24 @@ export function StyleInspector({
                   hardMin={1}
                   hardMax={20000}
                   step={10}
-                  overridden={labelOverrides.has('repeatInterval')}
-                  onReset={() => resetLabel(['repeatInterval'])}
-                  onChange={(repeatInterval) => editLabel({ repeatInterval }, 'repeatInterval')}
+                  overridden={labelOverrides.has("repeatInterval")}
+                  onReset={() => resetLabel(["repeatInterval"])}
+                  onChange={(repeatInterval) =>
+                    editLabel({ repeatInterval }, "repeatInterval")
+                  }
                 />
               </CollapsibleSection>
             )}
 
             {hasSpots && (
               <CollapsibleSection
-                title={hasLines ? 'Area and point names' : 'Placement'}
+                title={hasLines ? "Area and point names" : "Placement"}
                 defaultOpen={true}
               >
                 <PropRow
                   label="Anchor"
-                  overridden={labelOverrides.has('placement')}
-                  onReset={() => resetLabel(['placement'])}
+                  overridden={labelOverrides.has("placement")}
+                  onReset={() => resetLabel(["placement"])}
                 >
                   <AnchorGrid
                     value={labelStyle.placement}
@@ -1084,8 +1206,11 @@ export function StyleInspector({
                 </PropRow>
                 <PropRow
                   label="Offset"
-                  overridden={labelOverrides.has('offsetX') || labelOverrides.has('offsetY')}
-                  onReset={() => resetLabel(['offsetX', 'offsetY'])}
+                  overridden={
+                    labelOverrides.has("offsetX") ||
+                    labelOverrides.has("offsetY")
+                  }
+                  onReset={() => resetLabel(["offsetX", "offsetY"])}
                 >
                   <NumberInput
                     prefix="X"
@@ -1094,7 +1219,7 @@ export function StyleInspector({
                     max={500}
                     step={0.5}
                     digits={1}
-                    onChange={(offsetX) => editLabel({ offsetX }, 'offsetX')}
+                    onChange={(offsetX) => editLabel({ offsetX }, "offsetX")}
                   />
                   <NumberInput
                     prefix="Y"
@@ -1103,7 +1228,7 @@ export function StyleInspector({
                     max={500}
                     step={0.5}
                     digits={1}
-                    onChange={(offsetY) => editLabel({ offsetY }, 'offsetY')}
+                    onChange={(offsetY) => editLabel({ offsetY }, "offsetY")}
                   />
                 </PropRow>
               </CollapsibleSection>
@@ -1112,8 +1237,8 @@ export function StyleInspector({
             <CollapsibleSection title="Overlap" defaultOpen={false}>
               <PropRow
                 label="When tight"
-                overridden={labelOverrides.has('overlapMode')}
-                onReset={() => resetLabel(['overlapMode'])}
+                overridden={labelOverrides.has("overlapMode")}
+                onReset={() => resetLabel(["overlapMode"])}
               >
                 <select
                   className="prop-select"
@@ -1121,7 +1246,8 @@ export function StyleInspector({
                   value={labelStyle.overlapMode}
                   onChange={(event) =>
                     editLabel({
-                      overlapMode: event.target.value as LabelStyle['overlapMode'],
+                      overlapMode: event.target
+                        .value as LabelStyle["overlapMode"],
                     })
                   }
                 >
@@ -1130,7 +1256,7 @@ export function StyleInspector({
                   <option value="allow">Allow</option>
                 </select>
               </PropRow>
-              {labelStyle.overlapMode === 'never' && (
+              {labelStyle.overlapMode === "never" && (
                 <SliderNumberRow
                   label="Margin"
                   value={labelStyle.minSpacing}
@@ -1139,12 +1265,16 @@ export function StyleInspector({
                   hardMin={0}
                   hardMax={1000}
                   step={1}
-                  overridden={labelOverrides.has('minSpacing')}
-                  onReset={() => resetLabel(['minSpacing'])}
-                  onChange={(minSpacing) => editLabel({ minSpacing }, 'minSpacing')}
+                  overridden={labelOverrides.has("minSpacing")}
+                  onReset={() => resetLabel(["minSpacing"])}
+                  onChange={(minSpacing) =>
+                    editLabel({ minSpacing }, "minSpacing")
+                  }
                 />
               )}
-              <p className="hint">Labels of higher rows in the layer list win the space.</p>
+              <p className="hint">
+                Labels of higher rows in the layer list win the space.
+              </p>
             </CollapsibleSection>
 
             <CollapsibleSection
@@ -1164,11 +1294,14 @@ export function StyleInspector({
                 opacity={labelStyle.bufferOpacity}
                 library={colorLibrary}
                 overridden={
-                  labelOverrides.has('haloColor') || labelOverrides.has('bufferOpacity')
+                  labelOverrides.has("haloColor") ||
+                  labelOverrides.has("bufferOpacity")
                 }
-                onReset={() => resetLabel(['haloColor', 'bufferOpacity'])}
-                onChange={(haloColor) => editLabel({ haloColor }, 'haloColor')}
-                onOpacityChange={(bufferOpacity) => editLabel({ bufferOpacity }, 'bufferOpacity')}
+                onReset={() => resetLabel(["haloColor", "bufferOpacity"])}
+                onChange={(haloColor) => editLabel({ haloColor }, "haloColor")}
+                onOpacityChange={(bufferOpacity) =>
+                  editLabel({ bufferOpacity }, "bufferOpacity")
+                }
               />
               <SliderNumberRow
                 label="Size"
@@ -1179,21 +1312,21 @@ export function StyleInspector({
                 hardMax={100}
                 step={0.1}
                 digits={1}
-                overridden={labelOverrides.has('haloWidth')}
-                onReset={() => resetLabel(['haloWidth'])}
-                onChange={(haloWidth) => editLabel({ haloWidth }, 'haloWidth')}
+                overridden={labelOverrides.has("haloWidth")}
+                onReset={() => resetLabel(["haloWidth"])}
+                onChange={(haloWidth) => editLabel({ haloWidth }, "haloWidth")}
               />
               <PropRow
                 label="Joins"
-                overridden={labelOverrides.has('bufferJoinStyle')}
-                onReset={() => resetLabel(['bufferJoinStyle'])}
+                overridden={labelOverrides.has("bufferJoinStyle")}
+                onReset={() => resetLabel(["bufferJoinStyle"])}
               >
                 <SegmentedControl
                   value={labelStyle.bufferJoinStyle}
                   options={[
-                    { value: 'miter', label: 'Miter' },
-                    { value: 'round', label: 'Round' },
-                    { value: 'bevel', label: 'Bevel' },
+                    { value: "miter", label: "Miter" },
+                    { value: "round", label: "Round" },
+                    { value: "bevel", label: "Bevel" },
                   ]}
                   onChange={(bufferJoinStyle) => editLabel({ bufferJoinStyle })}
                   ariaLabel="Halo joins"
@@ -1218,11 +1351,16 @@ export function StyleInspector({
                 opacity={labelStyle.shadowOpacity}
                 library={colorLibrary}
                 overridden={
-                  labelOverrides.has('shadowColor') || labelOverrides.has('shadowOpacity')
+                  labelOverrides.has("shadowColor") ||
+                  labelOverrides.has("shadowOpacity")
                 }
-                onReset={() => resetLabel(['shadowColor', 'shadowOpacity'])}
-                onChange={(shadowColor) => editLabel({ shadowColor }, 'shadowColor')}
-                onOpacityChange={(shadowOpacity) => editLabel({ shadowOpacity }, 'shadowOpacity')}
+                onReset={() => resetLabel(["shadowColor", "shadowOpacity"])}
+                onChange={(shadowColor) =>
+                  editLabel({ shadowColor }, "shadowColor")
+                }
+                onOpacityChange={(shadowOpacity) =>
+                  editLabel({ shadowOpacity }, "shadowOpacity")
+                }
               />
               <SliderNumberRow
                 label="Blur"
@@ -1233,16 +1371,19 @@ export function StyleInspector({
                 hardMax={200}
                 step={0.5}
                 digits={1}
-                overridden={labelOverrides.has('shadowBlur')}
-                onReset={() => resetLabel(['shadowBlur'])}
-                onChange={(shadowBlur) => editLabel({ shadowBlur }, 'shadowBlur')}
+                overridden={labelOverrides.has("shadowBlur")}
+                onReset={() => resetLabel(["shadowBlur"])}
+                onChange={(shadowBlur) =>
+                  editLabel({ shadowBlur }, "shadowBlur")
+                }
               />
               <PropRow
                 label="Offset"
                 overridden={
-                  labelOverrides.has('shadowOffsetX') || labelOverrides.has('shadowOffsetY')
+                  labelOverrides.has("shadowOffsetX") ||
+                  labelOverrides.has("shadowOffsetY")
                 }
-                onReset={() => resetLabel(['shadowOffsetX', 'shadowOffsetY'])}
+                onReset={() => resetLabel(["shadowOffsetX", "shadowOffsetY"])}
               >
                 <NumberInput
                   prefix="X"
@@ -1251,7 +1392,9 @@ export function StyleInspector({
                   max={200}
                   step={0.5}
                   digits={1}
-                  onChange={(shadowOffsetX) => editLabel({ shadowOffsetX }, 'shadowOffsetX')}
+                  onChange={(shadowOffsetX) =>
+                    editLabel({ shadowOffsetX }, "shadowOffsetX")
+                  }
                 />
                 <NumberInput
                   prefix="Y"
@@ -1260,7 +1403,9 @@ export function StyleInspector({
                   max={200}
                   step={0.5}
                   digits={1}
-                  onChange={(shadowOffsetY) => editLabel({ shadowOffsetY }, 'shadowOffsetY')}
+                  onChange={(shadowOffsetY) =>
+                    editLabel({ shadowOffsetY }, "shadowOffsetY")
+                  }
                 />
               </PropRow>
             </CollapsibleSection>
@@ -1273,14 +1418,16 @@ export function StyleInspector({
                   <SwitchToggle
                     checked={labelStyle.calloutsEnabled}
                     ariaLabel="Enable callouts"
-                    onChange={(calloutsEnabled) => editLabel({ calloutsEnabled })}
+                    onChange={(calloutsEnabled) =>
+                      editLabel({ calloutsEnabled })
+                    }
                   />
                 }
               >
                 <PropRow
                   label="Style"
-                  overridden={labelOverrides.has('calloutStyle')}
-                  onReset={() => resetLabel(['calloutStyle'])}
+                  overridden={labelOverrides.has("calloutStyle")}
+                  onReset={() => resetLabel(["calloutStyle"])}
                 >
                   <select
                     className="prop-select"
@@ -1288,7 +1435,8 @@ export function StyleInspector({
                     value={labelStyle.calloutStyle}
                     onChange={(event) =>
                       editLabel({
-                        calloutStyle: event.target.value as LabelStyle['calloutStyle'],
+                        calloutStyle: event.target
+                          .value as LabelStyle["calloutStyle"],
                       })
                     }
                   >
@@ -1302,9 +1450,11 @@ export function StyleInspector({
                   label="Color"
                   color={labelStyle.calloutColor}
                   library={colorLibrary}
-                  overridden={labelOverrides.has('calloutColor')}
-                  onReset={() => resetLabel(['calloutColor'])}
-                  onChange={(calloutColor) => editLabel({ calloutColor }, 'calloutColor')}
+                  overridden={labelOverrides.has("calloutColor")}
+                  onReset={() => resetLabel(["calloutColor"])}
+                  onChange={(calloutColor) =>
+                    editLabel({ calloutColor }, "calloutColor")
+                  }
                 />
                 <SliderNumberRow
                   label="Width"
@@ -1315,9 +1465,11 @@ export function StyleInspector({
                   hardMax={50}
                   step={0.1}
                   digits={1}
-                  overridden={labelOverrides.has('calloutWidth')}
-                  onReset={() => resetLabel(['calloutWidth'])}
-                  onChange={(calloutWidth) => editLabel({ calloutWidth }, 'calloutWidth')}
+                  overridden={labelOverrides.has("calloutWidth")}
+                  onReset={() => resetLabel(["calloutWidth"])}
+                  onChange={(calloutWidth) =>
+                    editLabel({ calloutWidth }, "calloutWidth")
+                  }
                 />
                 <SliderNumberRow
                   label="Min dist"
@@ -1327,10 +1479,10 @@ export function StyleInspector({
                   hardMin={0}
                   hardMax={500}
                   step={1}
-                  overridden={labelOverrides.has('calloutMinDistance')}
-                  onReset={() => resetLabel(['calloutMinDistance'])}
+                  overridden={labelOverrides.has("calloutMinDistance")}
+                  onReset={() => resetLabel(["calloutMinDistance"])}
                   onChange={(calloutMinDistance) =>
-                    editLabel({ calloutMinDistance }, 'calloutMinDistance')
+                    editLabel({ calloutMinDistance }, "calloutMinDistance")
                   }
                 />
               </CollapsibleSection>
@@ -1339,14 +1491,16 @@ export function StyleInspector({
             <CollapsibleSection title="Text source" defaultOpen={false}>
               <PropRow
                 label="OSM tag"
-                overridden={labelOverrides.has('tagKey')}
-                onReset={() => resetLabel(['tagKey'])}
+                overridden={labelOverrides.has("tagKey")}
+                onReset={() => resetLabel(["tagKey"])}
               >
                 <select
                   className="prop-select"
                   aria-label="OSM tag"
                   value={labelStyle.tagKey}
-                  onChange={(event) => editLabel({ tagKey: event.target.value })}
+                  onChange={(event) =>
+                    editLabel({ tagKey: event.target.value })
+                  }
                 >
                   {AVAILABLE_TAGS.map((tag) => (
                     <option key={tag} value={tag}>
@@ -1357,14 +1511,16 @@ export function StyleInspector({
               </PropRow>
               <PropRow
                 label="Fallback"
-                overridden={labelOverrides.has('fallbackTagKey')}
-                onReset={() => resetLabel(['fallbackTagKey'])}
+                overridden={labelOverrides.has("fallbackTagKey")}
+                onReset={() => resetLabel(["fallbackTagKey"])}
               >
                 <select
                   className="prop-select"
                   aria-label="Fallback tag"
                   value={labelStyle.fallbackTagKey}
-                  onChange={(event) => editLabel({ fallbackTagKey: event.target.value })}
+                  onChange={(event) =>
+                    editLabel({ fallbackTagKey: event.target.value })
+                  }
                 >
                   {AVAILABLE_TAGS.map((tag) => (
                     <option key={tag} value={tag}>

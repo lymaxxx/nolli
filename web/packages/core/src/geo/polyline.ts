@@ -29,7 +29,8 @@ export class Polyline {
 
   constructor(points: readonly Point[]) {
     const cleaned = dropDuplicates(points);
-    if (cleaned.length < 2) throw new Error('A polyline needs at least two distinct points');
+    if (cleaned.length < 2)
+      throw new Error("A polyline needs at least two distinct points");
     this.points = cleaned;
     const cumulative = [0];
     let total = 0;
@@ -57,16 +58,22 @@ export class Polyline {
     const segment = this.segmentIndexAt(distance);
     const a = this.points[segment]!;
     const b = this.points[segment + 1]!;
-    const segmentLength = this.cumulative[segment + 1]! - this.cumulative[segment]!;
+    const segmentLength =
+      this.cumulative[segment + 1]! - this.cumulative[segment]!;
     const dx = b.x - a.x;
     const dy = b.y - a.y;
-    const t = segmentLength === 0 ? 0 : (distance - this.cumulative[segment]!) / segmentLength;
+    const t =
+      segmentLength === 0
+        ? 0
+        : (distance - this.cumulative[segment]!) / segmentLength;
     return { x: a.x + dx * t, y: a.y + dy * t, angle: Math.atan2(dy, dx) };
   }
 
   /** The point at `distance`, clamped to the line. */
   pointAt(distance: number): Point {
-    const { x, y } = this.sampleAt(Math.max(0, Math.min(distance, this.length)));
+    const { x, y } = this.sampleAt(
+      Math.max(0, Math.min(distance, this.length)),
+    );
     return { x, y };
   }
 
@@ -101,7 +108,13 @@ export class Polyline {
       const lengthSquared = abx * abx + aby * aby;
       const t =
         lengthSquared > 0
-          ? Math.max(0, Math.min(1, ((p.x - a.x) * abx + (p.y - a.y) * aby) / lengthSquared))
+          ? Math.max(
+              0,
+              Math.min(
+                1,
+                ((p.x - a.x) * abx + (p.y - a.y) * aby) / lengthSquared,
+              ),
+            )
           : 0;
       const qx = a.x + abx * t;
       const qy = a.y + aby * t;
@@ -148,7 +161,9 @@ export class Polyline {
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const length = Math.hypot(dx, dy);
-      normals.push(length > 0 ? { x: dy / length, y: -dx / length } : { x: 0, y: 0 });
+      normals.push(
+        length > 0 ? { x: dy / length, y: -dx / length } : { x: 0, y: 0 },
+      );
     }
     const out: Point[] = [];
     for (let i = 0; i < count; i++) {
@@ -194,7 +209,11 @@ function dropDuplicates(points: readonly Point[]): Point[] {
   const cleaned: Point[] = [];
   for (const p of points) {
     const last = cleaned[cleaned.length - 1];
-    if (last && Math.abs(p.x - last.x) < DUPLICATE_EPSILON && Math.abs(p.y - last.y) < DUPLICATE_EPSILON) {
+    if (
+      last &&
+      Math.abs(p.x - last.x) < DUPLICATE_EPSILON &&
+      Math.abs(p.y - last.y) < DUPLICATE_EPSILON
+    ) {
       continue;
     }
     cleaned.push(p);

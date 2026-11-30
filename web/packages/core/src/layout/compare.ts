@@ -1,4 +1,4 @@
-import type { MapLabelLayout } from './labels';
+import type { MapLabelLayout } from "./labels";
 
 /*
  * Compares the web app's label layout with a dump written by the macOS app
@@ -37,7 +37,7 @@ export interface LayoutDump {
 }
 
 export interface Difference {
-  kind: 'line-label' | 'point-label' | 'icon';
+  kind: "line-label" | "point-label" | "icon";
   key: string;
   /** What differs, in words. */
   detail: string;
@@ -76,7 +76,8 @@ export function compareLayouts(
   let matched = 0;
 
   const norm = (id: string) => id.toLowerCase();
-  const distance = (a: readonly number[], b: { x: number; y: number }) => Math.hypot(a[0]! - b.x, a[1]! - b.y);
+  const distance = (a: readonly number[], b: { x: number; y: number }) =>
+    Math.hypot(a[0]! - b.x, a[1]! - b.y);
 
   const group = <T>(items: T[], key: (item: T) => string): Map<string, T[]> => {
     const map = new Map<string, T[]>();
@@ -90,35 +91,60 @@ export function compareLayouts(
   };
 
   // Road names: also compare where along the street, and how wide.
-  const webLines = group(layout.lineLabels, (l) => `${norm(l.layerId)}|${l.featureId}|${l.text}`);
-  const dumpLines = group(dump.lineLabels, (l) => `${norm(l.layerId)}|${l.featureId}|${l.text}`);
+  const webLines = group(
+    layout.lineLabels,
+    (l) => `${norm(l.layerId)}|${l.featureId}|${l.text}`,
+  );
+  const dumpLines = group(
+    dump.lineLabels,
+    (l) => `${norm(l.layerId)}|${l.featureId}|${l.text}`,
+  );
   for (const key of new Set([...dumpLines.keys(), ...webLines.keys()])) {
-    const expected = [...(dumpLines.get(key) ?? [])].sort((a, b) => a.centerDist - b.centerDist);
-    const actual = [...(webLines.get(key) ?? [])].sort((a, b) => a.centerDist - b.centerDist);
+    const expected = [...(dumpLines.get(key) ?? [])].sort(
+      (a, b) => a.centerDist - b.centerDist,
+    );
+    const actual = [...(webLines.get(key) ?? [])].sort(
+      (a, b) => a.centerDist - b.centerDist,
+    );
     const common = Math.min(expected.length, actual.length);
     for (let i = 0; i < common; i++) {
       const off = Math.abs(expected[i]!.centerDist - actual[i]!.centerDist);
       if (off > tolerance) {
         moved.push({
-          kind: 'line-label',
+          kind: "line-label",
           key,
           detail: `centre differs by ${off.toFixed(1)} px (macOS ${expected[i]!.centerDist.toFixed(1)}, web ${actual[i]!.centerDist.toFixed(1)})`,
         });
       } else matched++;
     }
     for (const e of expected.slice(common)) {
-      missing.push({ kind: 'line-label', key, detail: `at ${e.centerDist.toFixed(1)} px` });
+      missing.push({
+        kind: "line-label",
+        key,
+        detail: `at ${e.centerDist.toFixed(1)} px`,
+      });
     }
     for (const a of actual.slice(common)) {
-      extra.push({ kind: 'line-label', key, detail: `at ${a.centerDist.toFixed(1)} px` });
+      extra.push({
+        kind: "line-label",
+        key,
+        detail: `at ${a.centerDist.toFixed(1)} px`,
+      });
     }
   }
 
-  const compareAnchors = <A extends { layerId: string; featureId: number }, B extends { layerId: string; featureId: number }>(
-    kind: Difference['kind'],
+  const compareAnchors = <
+    A extends { layerId: string; featureId: number },
+    B extends { layerId: string; featureId: number },
+  >(
+    kind: Difference["kind"],
     expected: A[],
     actual: B[],
-    keyOf: (item: { layerId: string; featureId: number; text?: string }) => string,
+    keyOf: (item: {
+      layerId: string;
+      featureId: number;
+      text?: string;
+    }) => string,
     positions: (a: A, b: B) => number,
   ) => {
     const webMap = group(actual, keyOf);
@@ -129,23 +155,30 @@ export function compareLayouts(
       const common = Math.min(e.length, a.length);
       for (let i = 0; i < common; i++) {
         const off = positions(e[i]!, a[i]!);
-        if (off > tolerance) moved.push({ kind, key, detail: `position differs by ${off.toFixed(1)} px` });
+        if (off > tolerance)
+          moved.push({
+            kind,
+            key,
+            detail: `position differs by ${off.toFixed(1)} px`,
+          });
         else matched++;
       }
-      for (let i = common; i < e.length; i++) missing.push({ kind, key, detail: 'not placed by the web app' });
-      for (let i = common; i < a.length; i++) extra.push({ kind, key, detail: 'not in the macOS layout' });
+      for (let i = common; i < e.length; i++)
+        missing.push({ kind, key, detail: "not placed by the web app" });
+      for (let i = common; i < a.length; i++)
+        extra.push({ kind, key, detail: "not in the macOS layout" });
     }
   };
 
   compareAnchors(
-    'point-label',
+    "point-label",
     dump.pointLabels,
     layout.pointLabels,
-    (item) => `${norm(item.layerId)}|${item.featureId}|${item.text ?? ''}`,
+    (item) => `${norm(item.layerId)}|${item.featureId}|${item.text ?? ""}`,
     (e, a) => distance(e.anchor, a.anchor),
   );
   compareAnchors(
-    'icon',
+    "icon",
     dump.icons,
     layout.icons,
     (item) => `${norm(item.layerId)}|${item.featureId}`,
