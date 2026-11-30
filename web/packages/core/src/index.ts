@@ -197,6 +197,25 @@ export {
   fitHeightToArea,
   type SvgExportOptions,
 } from './export/svg';
+export {
+  buildExportScene,
+  outlineSubpaths,
+  scenePaths,
+  type ExportScene,
+  type SceneDrawable,
+  type SceneIcon,
+  type SceneLayer,
+  type ScenePath as ExportScenePath,
+  type SceneSegment,
+  type SceneSubpath,
+} from './export/exportScene';
+export { exportPdf, type PdfExportOptions, type PdfExportResult } from './export/pdf';
+export {
+  exportIllustratorScript,
+  type IllustratorExportOptions,
+  type IllustratorExportResult,
+  type IllustratorIconFile,
+} from './export/jsx';
 export { fmt as formatSvgNumber, transformPathData } from './export/pathData';
 export {
   assembleRings,
