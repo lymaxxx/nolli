@@ -1,4 +1,4 @@
-export { Polyline, type Point, type PathSample } from "./geo/polyline";
+export { Polyline, type Point, type PathSample } from './geo/polyline';
 export {
   type Affine,
   apply as applyAffine,
@@ -6,7 +6,7 @@ export {
   invert as invertAffine,
   multiply as multiplyAffine,
   toCssMatrix,
-} from "./geometry/affine";
+} from './geometry/affine';
 export {
   artworkTransform,
   fromScreen,
@@ -24,7 +24,7 @@ export {
   type CameraPose,
   type Projection,
   type Viewport,
-} from "./projection/projection";
+} from './projection/projection';
 export {
   cameraForProject,
   clampCamera,
@@ -42,7 +42,7 @@ export {
   rotateBy,
   sameCamera,
   zoomAround,
-} from "./camera/camera";
+} from './camera/camera';
 export {
   ancestorTile,
   tileCoverage,
@@ -55,7 +55,7 @@ export {
   type TileCoverage,
   type TileLookup,
   type TilePlacement,
-} from "./tiles/tiles";
+} from './tiles/tiles';
 export {
   cellIntersects,
   compileScene,
@@ -69,46 +69,37 @@ export {
   type SceneMarker,
   type SceneMarkerBatch,
   type ScenePath,
-} from "./render/scene";
-export { LoadedFont } from "./text/font";
+} from './render/scene';
+export { LoadedFont } from './text/font';
 export {
   shapeLine,
   type ShapedGlyph,
   type ShapedUnit,
   type ShapedLine,
   type ShapeOptions,
-} from "./text/shape";
+} from './text/shape';
 export {
   placeOnPath,
   angleDifference,
   type PlacedUnit,
   type PathTextOptions,
   type PathTextResult,
-} from "./text/pathText";
-export {
-  OSM_STANDARD,
-  tileUrl,
-  type TileSource,
-  type RasterXYZSource,
-} from "./tiles/TileSource";
-export * from "./model/styles";
-export * from "./model/layers";
-export * from "./model/categories";
-export * from "./model/project";
-export { flattenInt64Dictionary } from "./model/int64Dictionary";
-export {
-  loadProject,
-  serializeProject,
-  upgradeProject,
-} from "./project/project";
-export { vertexMean, areaCentroid, visualCenter } from "./geo/polygonCenter";
+} from './text/pathText';
+export { OSM_STANDARD, tileUrl, type TileSource, type RasterXYZSource } from './tiles/TileSource';
+export * from './model/styles';
+export * from './model/layers';
+export * from './model/categories';
+export * from './model/project';
+export { flattenInt64Dictionary } from './model/int64Dictionary';
+export { loadProject, serializeProject, upgradeProject } from './project/project';
+export { vertexMean, areaCentroid, visualCenter } from './geo/polygonCenter';
 export {
   TextMeasurer,
   type FontProvider,
   type MeasureStyle,
   type MetricUnit,
   type TextMetrics,
-} from "./text/metrics";
+} from './text/metrics';
 export {
   computeLabelLayout,
   glyphAnglesOK,
@@ -124,7 +115,7 @@ export {
   type PlacedIcon,
   type PlacedLineLabel,
   type PlacedPointLabel,
-} from "./layout/labels";
+} from './layout/labels';
 export {
   baselineShift,
   buildLineLabel,
@@ -132,13 +123,13 @@ export {
   type GlyphInstance,
   type LabelGeometry,
   type LabelRun,
-} from "./render/labelGeometry";
+} from './render/labelGeometry';
 export {
   compareLayouts,
   type Difference,
   type LayoutComparison,
   type LayoutDump,
-} from "./layout/compare";
+} from './layout/compare';
 export {
   FontRegistry,
   fontsUsed,
@@ -147,7 +138,7 @@ export {
   weightValue,
   type FontMatch,
   type FontRequest,
-} from "./text/registry";
+} from './text/registry';
 export {
   applyColorScheme,
   captureColorScheme,
@@ -159,7 +150,7 @@ export {
   rgbToCmyk,
   rgbToHsb,
   sameColor,
-} from "./model/color";
+} from './model/color';
 export {
   applyTextStyleToLabel,
   captureTextStyleFromLabel,
@@ -180,7 +171,7 @@ export {
   updateRoadLineStyle,
   type LayerKindMeta,
   type LayerLabelFit,
-} from "./model/inheritance";
+} from './model/inheritance';
 export {
   addProjectLayer,
   applyDocumentEdit,
@@ -194,15 +185,15 @@ export {
   updateProjectLayer,
   type DocumentHistory,
   type EditOptions,
-} from "./store/documentStore";
+} from './store/documentStore';
 export {
   exportPixelSize,
   exportProjection,
   exportSVG,
   fitHeightToArea,
   type SvgExportOptions,
-} from "./export/svg";
-export { fmt as formatSvgNumber, transformPathData } from "./export/pathData";
+} from './export/svg';
+export { fmt as formatSvgNumber, transformPathData } from './export/pathData';
 export {
   assembleRings,
   buildOverpassQuery,
@@ -214,17 +205,12 @@ export {
   type FetchResult,
   type HttpFetch,
   type HttpResponse,
-} from "./data/overpass";
-export {
-  parseGeocode,
-  searchPlaces,
-  type GeocodeResult,
-  type SearchOptions,
-} from "./data/geocode";
+} from './data/overpass';
+export { parseGeocode, searchPlaces, type GeocodeResult, type SearchOptions } from './data/geocode';
 export {
   applyFetchedLayer,
   createEmptyProject,
   FETCH_KINDS,
   setProjectArea,
   type InitialView,
-} from "./project/newProject";
+} from './project/newProject';

@@ -1,4 +1,4 @@
-import * as hb from "harfbuzzjs";
+import * as hb from 'harfbuzzjs';
 
 /**
  * A font parsed from its file bytes. All measurements are in font units; divide

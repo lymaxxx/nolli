@@ -1,5 +1,5 @@
-import type { BoundingBox, ProjectSnapshot } from "../model/project";
-import type { Point } from "../geometry/affine";
+import type { BoundingBox, ProjectSnapshot } from '../model/project';
+import type { Point } from '../geometry/affine';
 import {
   fromScreen,
   fromScreenWorld,
@@ -9,7 +9,7 @@ import {
   type CameraPose,
   type Projection,
   type Viewport,
-} from "../projection/projection";
+} from '../projection/projection';
 
 export const MIN_ZOOM = 2;
 export const MAX_ZOOM = 22;
@@ -63,12 +63,7 @@ function withAnchoredView(
   anchor: Point,
   next: { zoom: number; rotation: number },
 ): CameraPose {
-  const before = fromScreenWorld(
-    projection(camera, viewport),
-    anchor.x,
-    anchor.y,
-    0,
-  );
+  const before = fromScreenWorld(projection(camera, viewport), anchor.x, anchor.y, 0);
   const after = fromScreenWorld(
     projection({ ...camera, ...next }, viewport),
     anchor.x,
@@ -116,11 +111,7 @@ export function panBy(
     viewport.width / 2 - deltaX,
     viewport.height / 2 - deltaY,
   );
-  return clampCamera({
-    ...camera,
-    centerLat: center.lat,
-    centerLon: center.lon,
-  });
+  return clampCamera({ ...camera, centerLat: center.lat, centerLon: center.lon });
 }
 
 export function rotateAround(
@@ -191,12 +182,8 @@ export function fitBounds(
 export function cameraForProject(project: ProjectSnapshot): CameraPose {
   const box = project.boundingBox;
   return clampCamera({
-    centerLat:
-      project.cameraLat ??
-      (box ? (box.minLat + box.maxLat) / 2 : DEFAULT_CAMERA.centerLat),
-    centerLon:
-      project.cameraLon ??
-      (box ? (box.minLon + box.maxLon) / 2 : DEFAULT_CAMERA.centerLon),
+    centerLat: project.cameraLat ?? (box ? (box.minLat + box.maxLat) / 2 : DEFAULT_CAMERA.centerLat),
+    centerLon: project.cameraLon ?? (box ? (box.minLon + box.maxLon) / 2 : DEFAULT_CAMERA.centerLon),
     zoom: project.cameraZoom ?? project.baseZoom ?? DEFAULT_CAMERA.zoom,
     rotation: project.artboardRotation ?? DEFAULT_CAMERA.rotation,
   });

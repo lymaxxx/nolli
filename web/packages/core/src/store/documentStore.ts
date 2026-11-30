@@ -1,6 +1,6 @@
-import { createLayer, materializeProject } from "../model/inheritance";
-import type { LayerKind, LayerSnapshot } from "../model/layers";
-import type { ProjectSnapshot } from "../model/project";
+import { createLayer, materializeProject } from '../model/inheritance';
+import type { LayerKind, LayerSnapshot } from '../model/layers';
+import type { ProjectSnapshot } from '../model/project';
 
 const MAX_UNDO_STEPS = 100;
 const COALESCE_WINDOW_MS = 400;
@@ -24,9 +24,7 @@ export interface EditOptions {
 }
 
 /** Creates a fresh undo/redo history for a loaded project, materializing subtype styles. */
-export function createDocumentHistory(
-  project: ProjectSnapshot,
-): DocumentHistory {
+export function createDocumentHistory(project: ProjectSnapshot): DocumentHistory {
   return {
     present: materializeProject(project),
     undoStack: [],
@@ -148,17 +146,11 @@ export function removeProjectLayer(
   layerId: string,
 ): ProjectSnapshot {
   const layers = project.layers.filter((layer) => layer.id !== layerId);
-  return layers.length === project.layers.length
-    ? project
-    : { ...project, layers };
+  return layers.length === project.layers.length ? project : { ...project, layers };
 }
 
 /** Moves an item from `fromIndex` to `toIndex` within an array. */
-export function moveItem<T>(
-  items: readonly T[],
-  fromIndex: number,
-  toIndex: number,
-): T[] {
+export function moveItem<T>(items: readonly T[], fromIndex: number, toIndex: number): T[] {
   if (
     fromIndex < 0 ||
     fromIndex >= items.length ||

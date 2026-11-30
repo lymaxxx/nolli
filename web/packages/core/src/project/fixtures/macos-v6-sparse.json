@@ -28,8 +28,14 @@
       "lineFeatures": [
         {
           "coordinates": [
-            [-2.751, 54.664],
-            [-2.75, 54.665]
+            [
+              -2.751,
+              54.664
+            ],
+            [
+              -2.75,
+              54.665
+            ]
           ],
           "id": 65410291,
           "tags": {
@@ -47,7 +53,9 @@
         {
           "id": "00000000-0000-4000-8000-000000000008",
           "name": "Primary",
-          "roadTypes": ["primary"],
+          "roadTypes": [
+            "primary"
+          ],
           "customStyle": {
             "width": 4
           },

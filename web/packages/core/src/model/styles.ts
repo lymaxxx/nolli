@@ -1,5 +1,5 @@
-import { z } from "zod";
-import { optionalSchema } from "./validation";
+import { z } from 'zod';
+import { optionalSchema } from './validation';
 
 export const CodableColorSchema = z.looseObject({
   r: z.number(),
@@ -9,58 +9,40 @@ export const CodableColorSchema = z.looseObject({
 });
 export type CodableColor = z.infer<typeof CodableColorSchema>;
 
-export const LineCapSchema = z.enum(["butt", "round", "square"]);
-export const LineJoinSchema = z.enum(["miter", "round", "bevel"]);
-export const MarkerShapeSchema = z.enum(["circle", "square", "diamond"]);
+export const LineCapSchema = z.enum(['butt', 'round', 'square']);
+export const LineJoinSchema = z.enum(['miter', 'round', 'bevel']);
+export const MarkerShapeSchema = z.enum(['circle', 'square', 'diamond']);
 export const LabelPlacementSchema = z.enum([
-  "along_path",
-  "center",
-  "top_left",
-  "top",
-  "top_right",
-  "left",
-  "right",
-  "bottom_left",
-  "bottom",
-  "bottom_right",
-  "above",
-  "below",
+  'along_path',
+  'center',
+  'top_left',
+  'top',
+  'top_right',
+  'left',
+  'right',
+  'bottom_left',
+  'bottom',
+  'bottom_right',
+  'above',
+  'below',
 ]);
 export const LabelTypeCaseSchema = z.enum([
-  "as_stored",
-  "uppercase",
-  "title_case",
-  "lowercase",
-  "sentence_case",
+  'as_stored',
+  'uppercase',
+  'title_case',
+  'lowercase',
+  'sentence_case',
 ]);
-export const LineLabelModeSchema = z.enum(["curved", "horizontal", "parallel"]);
-export const LinePositionSchema = z.enum(["above", "on", "below"]);
-export const LabelOverlapModeSchema = z.enum([
-  "never",
-  "allow_if_required",
-  "allow",
-]);
-export const CalloutStyleSchema = z.enum([
-  "simple_line",
-  "manhattan",
-  "curved",
-  "balloon",
-]);
-export const SymbolAnchorSchema = z.enum([
-  "geometric_center",
-  "visual_center",
-  "centroid",
-]);
-export const LabelLayoutSchema = z.enum([
-  "icon_left",
-  "icon_right",
-  "icon_above",
-  "icon_below",
-]);
+export const LineLabelModeSchema = z.enum(['curved', 'horizontal', 'parallel']);
+export const LinePositionSchema = z.enum(['above', 'on', 'below']);
+export const LabelOverlapModeSchema = z.enum(['never', 'allow_if_required', 'allow']);
+export const CalloutStyleSchema = z.enum(['simple_line', 'manhattan', 'curved', 'balloon']);
+export const SymbolAnchorSchema = z.enum(['geometric_center', 'visual_center', 'centroid']);
+export const LabelLayoutSchema = z.enum(['icon_left', 'icon_right', 'icon_above', 'icon_below']);
 export const LabelTextAlignmentSchema = z.enum([
-  "vertical_center",
-  "align_top",
-  "align_bottom",
+  'vertical_center',
+  'align_top',
+  'align_bottom',
 ]);
 
 export const RoadStyleSchema = z.looseObject({
@@ -169,8 +151,8 @@ export const DEFAULT_ROAD_STYLE: RoadStyle = {
   color: DARK_GRAY,
   width: 2,
   opacity: 1,
-  lineCap: "round",
-  lineJoin: "round",
+  lineCap: 'round',
+  lineJoin: 'round',
   dashEnabled: false,
   casingEnabled: false,
   casingColor: WHITE,
@@ -186,7 +168,7 @@ export const DEFAULT_AREA_STYLE: AreaStyle = {
 };
 
 export const DEFAULT_POI_STYLE: POIStyle = {
-  shape: "circle",
+  shape: 'circle',
   size: 8,
   fillColor: { r: 0.898, g: 0.224, b: 0.208, a: 1 },
   strokeColor: WHITE,
@@ -196,33 +178,33 @@ export const DEFAULT_POI_STYLE: POIStyle = {
 export const DEFAULT_LABEL_STYLE: LabelStyle = {
   enabled: false,
   isVisible: true,
-  tagKey: "name",
-  fallbackTagKey: "name:en",
-  fontName: "Helvetica Neue",
-  fontWeight: "Regular",
+  tagKey: 'name',
+  fallbackTagKey: 'name:en',
+  fontName: 'Helvetica Neue',
+  fontWeight: 'Regular',
   fontSize: 9,
   opacity: 1,
   color: DARK_GRAY,
   haloColor: WHITE,
   haloWidth: 1.5,
-  typeCase: "as_stored",
+  typeCase: 'as_stored',
   tracking: 20,
   wordSpacing: 0,
-  placement: "center",
+  placement: 'center',
   offsetX: 0,
   offsetY: 0,
-  lineLabelMode: "curved",
-  linePosition: "above",
+  lineLabelMode: 'curved',
+  linePosition: 'above',
   distanceFromLine: 2,
   repeatInterval: 200,
   minSpacing: 6,
   maxCharAngle: 25,
-  overlapMode: "never",
+  overlapMode: 'never',
   showAllLabels: false,
   priority: 5,
   bufferEnabled: false,
   bufferOpacity: 1,
-  bufferJoinStyle: "round",
+  bufferJoinStyle: 'round',
   shadowEnabled: false,
   shadowColor: { r: 0, g: 0, b: 0, a: 1 },
   shadowOpacity: 0.3,
@@ -230,7 +212,7 @@ export const DEFAULT_LABEL_STYLE: LabelStyle = {
   shadowOffsetX: 1,
   shadowOffsetY: 1,
   calloutsEnabled: false,
-  calloutStyle: "simple_line",
+  calloutStyle: 'simple_line',
   calloutColor: { r: 0.533, g: 0.533, b: 0.533, a: 1 },
   calloutWidth: 0.5,
   calloutMinDistance: 4,
@@ -245,14 +227,14 @@ export const DEFAULT_SYMBOL_STYLE: SymbolStyle = {
   lockAspect: true,
   rotation: 0,
   opacity: 1,
-  blendMode: "normal",
-  anchorPoint: "geometric_center",
+  blendMode: 'normal',
+  anchorPoint: 'geometric_center',
   collisionMargin: 8,
   allowOverlapWithOtherLayers: false,
   bindToLabels: false,
-  labelLayout: "icon_left",
+  labelLayout: 'icon_left',
   iconTextGap: 4,
-  textAlignment: "vertical_center",
+  textAlignment: 'vertical_center',
 };
 
 export const TextStyleSchema = z.looseObject({

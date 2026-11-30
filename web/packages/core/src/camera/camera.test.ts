@@ -1,11 +1,7 @@
-import { describe, expect, it } from "vitest";
-import {
-  DEFAULT_PROJECT_FIELDS,
-  type BoundingBox,
-  type ProjectSnapshot,
-} from "../model/project";
-import { fromScreen, projectionOf, toScreen } from "../projection/projection";
-import type { CameraPose } from "../projection/projection";
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_PROJECT_FIELDS, type BoundingBox, type ProjectSnapshot } from '../model/project';
+import { fromScreen, projectionOf, toScreen } from '../projection/projection';
+import type { CameraPose } from '../projection/projection';
 import {
   cameraForProject,
   clampCamera,
@@ -20,7 +16,7 @@ import {
   rotateBy,
   sameCamera,
   zoomAround,
-} from "./camera";
+} from './camera';
 
 const viewport = { width: 1000, height: 700 };
 const anchor = { x: 730, y: 190 };
@@ -39,14 +35,10 @@ function project(partial: Partial<ProjectSnapshot> = {}): ProjectSnapshot {
   return { ...DEFAULT_PROJECT_FIELDS, ...partial };
 }
 
-describe("camera", () => {
-  it("zooms around an anchor without moving the point under it", () => {
+describe('camera', () => {
+  it('zooms around an anchor without moving the point under it', () => {
     const camera = pose({ rotation: 19 });
-    const before = fromScreen(
-      projectionOf(camera, viewport),
-      anchor.x,
-      anchor.y,
-    );
+    const before = fromScreen(projectionOf(camera, viewport), anchor.x, anchor.y);
     const next = zoomAround(camera, camera.zoom + 2.25, anchor, viewport);
     const after = fromScreen(projectionOf(next, viewport), anchor.x, anchor.y);
 
@@ -55,52 +47,31 @@ describe("camera", () => {
     expect(after.lon).toBeCloseTo(before.lon, 9);
   });
 
-  it("does not accumulate latitude drift over many zoom steps", () => {
+  it('does not accumulate latitude drift over many zoom steps', () => {
     let camera = pose({ rotation: -33 });
-    const before = fromScreen(
-      projectionOf(camera, viewport),
-      anchor.x,
-      anchor.y,
-    );
+    const before = fromScreen(projectionOf(camera, viewport), anchor.x, anchor.y);
     for (let step = 0; step < 60; step += 1) {
-      camera = zoomAround(
-        camera,
-        camera.zoom + (step % 2 === 0 ? 0.35 : -0.35),
-        anchor,
-        viewport,
-      );
+      camera = zoomAround(camera, camera.zoom + (step % 2 === 0 ? 0.35 : -0.35), anchor, viewport);
     }
-    const after = fromScreen(
-      projectionOf(camera, viewport),
-      anchor.x,
-      anchor.y,
-    );
+    const after = fromScreen(projectionOf(camera, viewport), anchor.x, anchor.y);
     expect(after.lat).toBeCloseTo(before.lat, 8);
     expect(after.lon).toBeCloseTo(before.lon, 8);
   });
 
-  it("pans content with the pointer", () => {
+  it('pans content with the pointer', () => {
     const camera = pose({ rotation: 28 });
     const projection = projectionOf(camera, viewport);
     const geographic = fromScreen(projection, 240, 320);
     const next = panBy(camera, 45, -30, viewport);
-    const screen = toScreen(
-      projectionOf(next, viewport),
-      geographic.lat,
-      geographic.lon,
-    );
+    const screen = toScreen(projectionOf(next, viewport), geographic.lat, geographic.lon);
 
     expect(screen.x).toBeCloseTo(285, 8);
     expect(screen.y).toBeCloseTo(290, 8);
   });
 
-  it("rotates around an anchor without moving the point under it", () => {
+  it('rotates around an anchor without moving the point under it', () => {
     const camera = pose({ rotation: 10, zoom: 17 });
-    const before = fromScreen(
-      projectionOf(camera, viewport),
-      anchor.x,
-      anchor.y,
-    );
+    const before = fromScreen(projectionOf(camera, viewport), anchor.x, anchor.y);
     const next = rotateAround(camera, 37, anchor, viewport);
     const after = fromScreen(projectionOf(next, viewport), anchor.x, anchor.y);
 
@@ -109,7 +80,7 @@ describe("camera", () => {
     expect(after.lon).toBeCloseTo(before.lon, 9);
   });
 
-  it("normalises rotation and clamps zoom and latitude", () => {
+  it('normalises rotation and clamps zoom and latitude', () => {
     expect(normalizedRotation(190)).toBe(-170);
     expect(normalizedRotation(-190)).toBe(170);
     expect(normalizedRotation(180)).toBe(180);
@@ -129,7 +100,7 @@ describe("camera", () => {
     expect(clampCamera({ ...camera, zoom: -4 }).zoom).toBe(MIN_ZOOM);
   });
 
-  it("fits a bounding box inside the viewport at the current rotation", () => {
+  it('fits a bounding box inside the viewport at the current rotation', () => {
     const bounds: BoundingBox = {
       minLat: 54.655,
       minLon: -2.762,
@@ -153,7 +124,7 @@ describe("camera", () => {
     }
   });
 
-  it("opens a project with its saved camera, then the bounding box, then defaults", () => {
+  it('opens a project with its saved camera, then the bounding box, then defaults', () => {
     const bounds: BoundingBox = {
       minLat: 10,
       minLon: 20,
@@ -185,14 +156,12 @@ describe("camera", () => {
     expect(legacy.zoom).toBe(16);
     expect(legacy.rotation).toBe(-7);
 
-    const empty = cameraForProject(
-      project({ baseZoom: 15, artboardRotation: 0 }),
-    );
+    const empty = cameraForProject(project({ baseZoom: 15, artboardRotation: 0 }));
     expect(empty.centerLat).toBe(51.505);
     expect(empty.centerLon).toBe(-0.09);
   });
 
-  it("compares cameras for render-frame bookkeeping", () => {
+  it('compares cameras for render-frame bookkeeping', () => {
     expect(sameCamera(pose(), pose())).toBe(true);
     expect(sameCamera(pose(), pose({ zoom: 16.0001 }))).toBe(false);
     expect(sameCamera(pose(), rotateBy(pose(), 0))).toBe(true);

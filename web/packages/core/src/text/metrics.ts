@@ -1,5 +1,5 @@
-import type { LoadedFont } from "./font";
-import { shapeLine, type ShapedLine, type ShapedUnit } from "./shape";
+import type { LoadedFont } from './font';
+import { shapeLine, type ShapedLine, type ShapedUnit } from './shape';
 
 /** Where fonts come from. The core never loads fonts itself; the app supplies them. */
 export interface FontProvider {
@@ -57,14 +57,9 @@ export class TextMeasurer {
   constructor(private readonly provider: FontProvider) {}
 
   measure(text: string, style: MeasureStyle): TextMetrics {
-    const key = [
-      text,
-      style.fontName,
-      style.fontWeight,
-      style.fontSize,
-      style.tracking,
-      style.wordSpacing,
-    ].join("|");
+    const key = [text, style.fontName, style.fontWeight, style.fontSize, style.tracking, style.wordSpacing].join(
+      '|',
+    );
     const hit = this.cache.get(key);
     if (hit) return hit;
 
@@ -84,20 +79,12 @@ export class TextMeasurer {
 
     let ascent = 0;
     let descent = 0;
-    const used = new Set<number>(
-      line.units.flatMap((unit) => unit.glyphs.map((glyph) => glyph.fontIndex)),
-    );
+    const used = new Set<number>(line.units.flatMap((unit) => unit.glyphs.map((glyph) => glyph.fontIndex)));
     if (used.size === 0) used.add(0);
     for (const index of used) {
       const font = fonts[index]!;
-      ascent = Math.max(
-        ascent,
-        (Math.abs(font.ascender) / font.unitsPerEm) * style.fontSize,
-      );
-      descent = Math.max(
-        descent,
-        (Math.abs(font.descender) / font.unitsPerEm) * style.fontSize,
-      );
+      ascent = Math.max(ascent, (Math.abs(font.ascender) / font.unitsPerEm) * style.fontSize);
+      descent = Math.max(descent, (Math.abs(font.descender) / font.unitsPerEm) * style.fontSize);
     }
 
     const metrics: TextMetrics = {

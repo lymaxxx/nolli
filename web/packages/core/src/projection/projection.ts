@@ -6,7 +6,7 @@ import {
   translation,
   type Affine,
   type Point,
-} from "../geometry/affine";
+} from '../geometry/affine';
 
 /** Edge length of one tile, and of the world, at zoom 0. */
 export const TILE_SIZE = 256;
@@ -32,10 +32,7 @@ export interface Projection extends CameraPose {
   viewport: Viewport;
 }
 
-export function projectionOf(
-  camera: CameraPose,
-  viewport: Viewport,
-): Projection {
+export function projectionOf(camera: CameraPose, viewport: Viewport): Projection {
   return {
     centerLat: camera.centerLat,
     centerLon: camera.centerLon,
@@ -48,10 +45,7 @@ export function projectionOf(
 /** Absolute Web Mercator world pixel for a geographic point at any zoom. */
 export function worldPoint(lat: number, lon: number, zoom: number): Point {
   const size = TILE_SIZE * 2 ** zoom;
-  const clampedLat = Math.max(
-    -MAX_MERCATOR_LAT,
-    Math.min(MAX_MERCATOR_LAT, lat),
-  );
+  const clampedLat = Math.max(-MAX_MERCATOR_LAT, Math.min(MAX_MERCATOR_LAT, lat));
   const phi = (clampedLat * Math.PI) / 180;
   const sinPhi = Math.sin(phi);
   return {
@@ -61,16 +55,11 @@ export function worldPoint(lat: number, lon: number, zoom: number): Point {
 }
 
 /** Inverse of `worldPoint`. */
-export function latLonAt(
-  point: Point,
-  zoom: number,
-): { lat: number; lon: number } {
+export function latLonAt(point: Point, zoom: number): { lat: number; lon: number } {
   const size = TILE_SIZE * 2 ** zoom;
   return {
     lat:
-      ((2 * Math.atan(Math.exp((0.5 - point.y / size) * 2 * Math.PI)) -
-        Math.PI / 2) *
-        180) /
+      ((2 * Math.atan(Math.exp((0.5 - point.y / size) * 2 * Math.PI)) - Math.PI / 2) * 180) /
       Math.PI,
     lon: (point.x / size) * 360 - 180,
   };
@@ -95,11 +84,7 @@ export function fromScreenWorld(
   }
 
   const factor = 2 ** (projection.zoom - worldZoom);
-  const center = worldPoint(
-    projection.centerLat,
-    projection.centerLon,
-    projection.zoom,
-  );
+  const center = worldPoint(projection.centerLat, projection.centerLon, projection.zoom);
   return { x: (center.x + dx) / factor, y: (center.y + dy) / factor };
 }
 
@@ -110,11 +95,7 @@ export function toScreenWorld(
   worldZoom: number,
 ): Point {
   const factor = 2 ** (projection.zoom - worldZoom);
-  const center = worldPoint(
-    projection.centerLat,
-    projection.centerLon,
-    projection.zoom,
-  );
+  const center = worldPoint(projection.centerLat, projection.centerLon, projection.zoom);
   let dx = world.x * factor - center.x;
   let dy = world.y * factor - center.y;
 
@@ -131,11 +112,7 @@ export function toScreenWorld(
   };
 }
 
-export function toScreen(
-  projection: Projection,
-  lat: number,
-  lon: number,
-): Point {
+export function toScreen(projection: Projection, lat: number, lon: number): Point {
   return toScreenWorld(
     projection,
     worldPoint(lat, lon, projection.zoom),
@@ -148,10 +125,7 @@ export function fromScreen(
   x: number,
   y: number,
 ): { lat: number; lon: number } {
-  return latLonAt(
-    fromScreenWorld(projection, x, y, projection.zoom),
-    projection.zoom,
-  );
+  return latLonAt(fromScreenWorld(projection, x, y, projection.zoom), projection.zoom);
 }
 
 /**
@@ -159,15 +133,8 @@ export function fromScreen(
  * similarity every layer is drawn through: tiles use it at their own tile zoom
  * and vectors use it at the project's artwork zoom.
  */
-export function screenTransform(
-  projection: Projection,
-  worldZoom: number,
-): Affine {
-  const center = worldPoint(
-    projection.centerLat,
-    projection.centerLon,
-    worldZoom,
-  );
+export function screenTransform(projection: Projection, worldZoom: number): Affine {
+  const center = worldPoint(projection.centerLat, projection.centerLon, worldZoom);
   const factor = 2 ** (projection.zoom - worldZoom);
   const radians = (projection.rotation * Math.PI) / 180;
   return multiply(

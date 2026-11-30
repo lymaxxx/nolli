@@ -1,34 +1,24 @@
-import {
-  multiply,
-  rotation,
-  translation,
-  type Affine,
-} from "../geometry/affine";
-import { Polyline, type Point } from "../geo/polyline";
+import { multiply, rotation, translation, type Affine } from '../geometry/affine';
+import { Polyline, type Point } from '../geo/polyline';
 import type {
   PlacedLineLabel,
   PlacedPointLabel,
   MapLabelLayout,
-} from "../layout/labels";
-import type { LayerSnapshot, RoadSubLayer } from "../model/layers";
-import type { ProjectSnapshot } from "../model/project";
-import type { CodableColor, LabelStyle, RoadStyle } from "../model/styles";
+} from '../layout/labels';
+import type { LayerSnapshot, RoadSubLayer } from '../model/layers';
+import type { ProjectSnapshot } from '../model/project';
+import type { CodableColor, LabelStyle, RoadStyle } from '../model/styles';
 import {
   projectionOf,
   screenTransform,
   toScreen,
   toScreenWorld,
   type Projection,
-} from "../projection/projection";
-import {
-  baselineShift,
-  buildLineLabel,
-  buildPointLabel,
-  type LabelGeometry,
-} from "../render/labelGeometry";
-import { featureKind } from "../render/scene";
-import type { TextMeasurer } from "../text/metrics";
-import { fmt, transformPathData } from "./pathData";
+} from '../projection/projection';
+import { baselineShift, buildLineLabel, buildPointLabel, type LabelGeometry } from '../render/labelGeometry';
+import { featureKind } from '../render/scene';
+import type { TextMeasurer } from '../text/metrics';
+import { fmt, transformPathData } from './pathData';
 
 /*
  * SVG export, ported from `SVGExporter` in macos/Nolli/Services/SVGExporter.swift.
@@ -51,15 +41,13 @@ export interface SvgExportOptions {
    *   has, so they need the project's fonts installed, and Illustrator
    *   flattens `textPath` on import.
    */
-  text: "outlines" | "live";
+  text: 'outlines' | 'live';
   /** Adds a comment holding the geographic bounds. */
   embedBBoxMeta?: boolean;
 }
 
 /** Pixel size of the export for a physical size and resolution. */
-export function exportPixelSize(
-  options: Pick<SvgExportOptions, "widthMM" | "heightMM" | "dpi">,
-): {
+export function exportPixelSize(options: Pick<SvgExportOptions, 'widthMM' | 'heightMM' | 'dpi'>): {
   width: number;
   height: number;
 } {
@@ -78,8 +66,7 @@ export function fitHeightToArea(
   bbox: { minLat: number; maxLat: number; minLon: number; maxLon: number },
   widthMM: number,
 ): number {
-  const mercatorY = (lat: number) =>
-    Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  const mercatorY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
   const width = ((bbox.maxLon - bbox.minLon) * Math.PI) / 180;
   const height = mercatorY(bbox.maxLat) - mercatorY(bbox.minLat);
   return width > 0 ? (widthMM * height) / width : widthMM;
@@ -88,11 +75,10 @@ export function fitHeightToArea(
 /** The projection the exporter draws through: the project's area fitted to the artboard width. */
 export function exportProjection(
   project: ProjectSnapshot,
-  options: Pick<SvgExportOptions, "widthMM" | "heightMM" | "dpi">,
+  options: Pick<SvgExportOptions, 'widthMM' | 'heightMM' | 'dpi'>,
 ): { projection: Projection; scale: number } {
   const bbox = project.boundingBox;
-  if (!bbox)
-    throw new Error("The project has no area to export. Set one first.");
+  if (!bbox) throw new Error('The project has no area to export. Set one first.');
   const { width, height } = exportPixelSize(options);
   // The zoom that makes the area span exactly the artboard width, so the artwork
   // is a uniform scale of the base-zoom design.
@@ -112,66 +98,53 @@ export function exportProjection(
 
 /** `#RRGGBB` the way the macOS app writes it: each channel truncated, not rounded. */
 function hex(color: CodableColor): string {
-  const byte = (v: number) =>
-    Math.trunc(Math.max(0, Math.min(1, v)) * 255)
-      .toString(16)
-      .toUpperCase()
-      .padStart(2, "0");
+  const byte = (v: number) => Math.trunc(Math.max(0, Math.min(1, v)) * 255).toString(16).toUpperCase().padStart(2, '0');
   return `#${byte(color.r)}${byte(color.g)}${byte(color.b)}`;
 }
 
 function sanitizeId(text: string): string {
-  return Array.from(text, (c) => (/[\p{L}\p{N}_-]/u.test(c) ? c : "-")).join(
-    "",
-  );
+  return Array.from(text, (c) => (/[\p{L}\p{N}_-]/u.test(c) ? c : '-')).join('');
 }
 
 function xmlEscape(text: string): string {
-  return text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
 function pathD(points: readonly Point[]): string {
-  if (points.length < 2) return "";
-  return points
-    .map((p, i) => `${i === 0 ? "M" : "L"} ${fmt(p.x)} ${fmt(p.y)}`)
-    .join(" ");
+  if (points.length < 2) return '';
+  return points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${fmt(p.x)} ${fmt(p.y)}`).join(' ');
 }
 
 function resolvedLineStyle(master: RoadStyle, sub: RoadSubLayer): RoadStyle {
-  if (sub.lineOverrides !== undefined && sub.lineOverrides !== null)
-    return sub.customStyle;
+  if (sub.lineOverrides !== undefined && sub.lineOverrides !== null) return sub.customStyle;
   return sub.useCustomStyle ? sub.customStyle : master;
 }
 
 function cssWeight(name: string): number {
   switch (name.toLowerCase()) {
-    case "ultralight":
-    case "ultra light":
-    case "extralight":
-    case "extra light":
+    case 'ultralight':
+    case 'ultra light':
+    case 'extralight':
+    case 'extra light':
       return 200;
-    case "thin":
+    case 'thin':
       return 100;
-    case "light":
+    case 'light':
       return 300;
-    case "medium":
+    case 'medium':
       return 500;
-    case "semibold":
-    case "semi bold":
-    case "demibold":
-    case "demi":
+    case 'semibold':
+    case 'semi bold':
+    case 'demibold':
+    case 'demi':
       return 600;
-    case "bold":
+    case 'bold':
       return 700;
-    case "heavy":
-    case "extrabold":
-    case "extra bold":
+    case 'heavy':
+    case 'extrabold':
+    case 'extra bold':
       return 800;
-    case "black":
+    case 'black':
       return 900;
     default:
       return 400;
@@ -192,29 +165,22 @@ export function exportSVG(
   const defs: string[] = [];
   let guideCount = 0;
 
-  const toScreenPoint = (world: Point): Point =>
-    toScreenWorld(projection, world, baseZoom);
+  const toScreenPoint = (world: Point): Point => toScreenWorld(projection, world, baseZoom);
 
   // ── Geometry ──────────────────────────────────────────────────────────────
   const lineGroup = (layer: LayerSnapshot): string => {
-    let out = "";
-    const emit = (
-      features: LayerSnapshot["lineFeatures"],
-      style: RoadStyle,
-      subId: string,
-    ) => {
+    let out = '';
+    const emit = (features: LayerSnapshot['lineFeatures'], style: RoadStyle, subId: string) => {
       if (features.length === 0) return;
       const ids: string[] = [];
       for (const feature of features) {
-        const d = pathD(
-          feature.coordinates.map((c) => toScreen(projection, c[1]!, c[0]!)),
-        );
-        if (d === "") continue;
+        const d = pathD(feature.coordinates.map((c) => toScreen(projection, c[1]!, c[0]!)));
+        if (d === '') continue;
         const id = sanitizeId(`p${feature.id}${subId.slice(-4)}`);
         defs.push(`  <path id="${id}" d="${d}" fill="none"/>\n`);
         ids.push(id);
       }
-      let inner = "";
+      let inner = '';
       if (style.casingEnabled && style.casingWidth > 0) {
         for (const id of ids) {
           inner += `  <use href="#${id}" stroke="${hex(style.casingColor)}" stroke-width="${fmt(style.casingWidth * scale)}" stroke-linecap="${style.lineCap}" stroke-linejoin="${style.lineJoin}" fill="none"/>\n`;
@@ -226,45 +192,35 @@ export function exportSVG(
       out += `<g id="${sanitizeId(subId)}">\n${inner}</g>\n`;
     };
 
-    if (layer.kind === "roads") {
+    if (layer.kind === 'roads') {
       // The top road type draws last, so it lands on top, as on screen.
       for (const sub of [...layer.roadSubLayers].reverse()) {
         if (!sub.isVisible) continue;
         const types = new Set(sub.roadTypes);
         const features = layer.lineFeatures.filter((f) => {
-          const highway = Object.hasOwn(f.tags, "highway")
-            ? f.tags["highway"]
-            : undefined;
+          const highway = Object.hasOwn(f.tags, 'highway') ? f.tags['highway'] : undefined;
           return highway !== undefined && types.has(highway);
         });
-        emit(
-          features,
-          resolvedLineStyle(layer.roadStyle, sub),
-          `roads-${sub.name.toLowerCase()}-${sub.id.slice(0, 6)}`,
-        );
+        emit(features, resolvedLineStyle(layer.roadStyle, sub), `roads-${sub.name.toLowerCase()}-${sub.id.slice(0, 6)}`);
       }
     } else {
-      emit(
-        layer.lineFeatures,
-        layer.roadStyle,
-        `lines-${layer.id.slice(0, 6)}`,
-      );
+      emit(layer.lineFeatures, layer.roadStyle, `lines-${layer.id.slice(0, 6)}`);
     }
     return out;
   };
 
   const polygonGroup = (layer: LayerSnapshot): string => {
     const style = layer.areaStyle;
-    let out = "";
+    let out = '';
     for (const feature of layer.polygonFeatures) {
       if (!feature.rings[0] || feature.rings[0].length === 0) continue;
-      let d = "";
+      let d = '';
       for (const ring of feature.rings) {
         const points = ring.map((c) => toScreen(projection, c[1]!, c[0]!));
         if (points.length < 3) continue;
         d += `${pathD(points)} Z `;
       }
-      if (d === "") continue;
+      if (d === '') continue;
       const stroke =
         style.strokeEnabled && style.strokeWidth > 0
           ? `stroke="${hex(style.strokeColor)}" stroke-width="${fmt(style.strokeWidth * scale)}"`
@@ -273,10 +229,8 @@ export function exportSVG(
     }
     // Unclosed ways in area layers (rivers, canals) draw as lines, as on screen.
     for (const feature of layer.lineFeatures) {
-      const d = pathD(
-        feature.coordinates.map((c) => toScreen(projection, c[1]!, c[0]!)),
-      );
-      if (d === "") continue;
+      const d = pathD(feature.coordinates.map((c) => toScreen(projection, c[1]!, c[0]!)));
+      if (d === '') continue;
       out += `  <path d="${d}" fill="none" stroke="${hex(style.fillColor)}" stroke-opacity="${fmt(style.fillColor.a * style.fillOpacity)}" stroke-width="${fmt(Math.max(style.strokeWidth, 2) * scale)}" stroke-linejoin="round" stroke-linecap="round"/>\n`;
     }
     return out;
@@ -285,18 +239,14 @@ export function exportSVG(
   const pointGroup = (layer: LayerSnapshot): string => {
     const style = layer.poiStyle;
     const r = (style.size / 2) * scale;
-    let out = "";
+    let out = '';
     for (const feature of layer.pointFeatures) {
       if (feature.coordinate.length < 2) continue;
-      const p = toScreen(
-        projection,
-        feature.coordinate[1]!,
-        feature.coordinate[0]!,
-      );
+      const p = toScreen(projection, feature.coordinate[1]!, feature.coordinate[0]!);
       const common = `fill="${hex(style.fillColor)}" stroke="${hex(style.strokeColor)}" stroke-width="${fmt(style.strokeWidth * scale)}"`;
-      if (style.shape === "circle") {
+      if (style.shape === 'circle') {
         out += `  <circle cx="${fmt(p.x)}" cy="${fmt(p.y)}" r="${fmt(r)}" ${common}/>\n`;
-      } else if (style.shape === "square") {
+      } else if (style.shape === 'square') {
         out += `  <rect x="${fmt(p.x - r)}" y="${fmt(p.y - r)}" width="${fmt(r * 2)}" height="${fmt(r * 2)}" ${common}/>\n`;
       } else {
         const d = `M ${fmt(p.x)} ${fmt(p.y - r)} L ${fmt(p.x + r)} ${fmt(p.y)} L ${fmt(p.x)} ${fmt(p.y + r)} L ${fmt(p.x - r)} ${fmt(p.y)} Z`;
@@ -309,33 +259,25 @@ export function exportSVG(
   const layerGroup = (layer: LayerSnapshot): string => {
     const id = sanitizeId(`layer-${layer.kind}-${layer.id.slice(0, 8)}`);
     const kind = featureKind(layer.kind);
-    const inner =
-      kind === "line"
-        ? lineGroup(layer)
-        : kind === "polygon"
-          ? polygonGroup(layer)
-          : pointGroup(layer);
-    return inner === "" ? "" : `<g id="${id}">\n${inner}</g>\n`;
+    const inner = kind === 'line' ? lineGroup(layer) : kind === 'polygon' ? polygonGroup(layer) : pointGroup(layer);
+    return inner === '' ? '' : `<g id="${id}">\n${inner}</g>\n`;
   };
 
   const iconGroup = (layer: LayerSnapshot): string => {
     const symbol = layer.symbolStyle;
-    if (!symbol.enabled || !symbol.isVisible) return "";
+    if (!symbol.enabled || !symbol.isVisible) return '';
     const data =
-      symbol.inlineSVGData ??
-      project.iconLibrary.find((icon) => icon.id === symbol.iconId)?.svgData ??
-      undefined;
-    if (!data) return "";
+      symbol.inlineSVGData ?? project.iconLibrary.find((icon) => icon.id === symbol.iconId)?.svgData ?? undefined;
+    if (!data) return '';
     const w = symbol.width * scale;
     const h = symbol.height * scale;
-    if (!(w > 0) || !(h > 0)) return "";
-    let out = "";
+    if (!(w > 0) || !(h > 0)) return '';
+    let out = '';
     for (const icon of layout.icons) {
       if (icon.layerId !== layer.id) continue;
       const p = toScreenPoint(icon.point);
       let transform = `translate(${fmt(p.x)} ${fmt(p.y)})`;
-      if (symbol.rotation !== 0)
-        transform += ` rotate(${fmt(symbol.rotation)})`;
+      if (symbol.rotation !== 0) transform += ` rotate(${fmt(symbol.rotation)})`;
       out += `  <image href="data:image/svg+xml;base64,${data}" x="${fmt(-w / 2)}" y="${fmt(-h / 2)}" width="${fmt(w)}" height="${fmt(h)}" opacity="${fmt(symbol.opacity)}" transform="${transform}"/>\n`;
     }
     return out;
@@ -355,8 +297,7 @@ export function exportSVG(
       attrs += ` stroke="${hex(style.haloColor)}" stroke-width="${fmt(style.haloWidth * 2 * scale)}"`;
       const strokeOpacity = style.haloColor.a * style.bufferOpacity;
       if (strokeOpacity < 1) attrs += ` stroke-opacity="${fmt(strokeOpacity)}"`;
-      attrs +=
-        ' stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"';
+      attrs += ' stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"';
     }
     return attrs;
   };
@@ -366,23 +307,17 @@ export function exportSVG(
     let prefix: Affine = worldToScreen;
     if (geometry.upright) {
       // Upright labels are drawn around their anchor and counter-rotate the view.
-      prefix = multiply(
-        worldToScreen,
-        multiply(
-          translation(geometry.anchor.x, geometry.anchor.y),
-          rotation(viewRotation),
-        ),
-      );
+      prefix = multiply(worldToScreen, multiply(translation(geometry.anchor.x, geometry.anchor.y), rotation(viewRotation)));
     } else if (Math.cos(geometry.chord - viewRotation) < 0) {
       run = geometry.reverse ?? geometry.forward;
     }
-    let d = "";
+    let d = '';
     for (const glyph of run.glyphs) {
       const outline = glyph.font.glyphOutline(glyph.glyphId);
-      if (outline === "") continue;
+      if (outline === '') continue;
       d += transformPathData(outline, multiply(prefix, glyph.matrix), 1);
     }
-    if (d === "") return "";
+    if (d === '') return '';
     return `    <path d="${d}" ${paintAttrs(geometry.style)}><title>${xmlEscape(text)}</title></path>\n`;
   };
 
@@ -396,14 +331,12 @@ export function exportSVG(
     const fillOpacity = style.color.a * style.opacity;
     if (fillOpacity < 1) attrs += ` fill-opacity="${fmt(fillOpacity)}"`;
     if (letterSpacing !== 0) attrs += ` letter-spacing="${fmt(letterSpacing)}"`;
-    if (style.wordSpacing !== 0)
-      attrs += ` word-spacing="${fmt((style.wordSpacing / 1000) * fontSize)}"`;
+    if (style.wordSpacing !== 0) attrs += ` word-spacing="${fmt((style.wordSpacing / 1000) * fontSize)}"`;
     if (style.bufferEnabled && style.haloWidth > 0) {
       attrs += ` stroke="${hex(style.haloColor)}" stroke-width="${fmt(style.haloWidth * 2 * scale)}"`;
       const strokeOpacity = style.haloColor.a * style.bufferOpacity;
       if (strokeOpacity < 1) attrs += ` stroke-opacity="${fmt(strokeOpacity)}"`;
-      attrs +=
-        ' stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"';
+      attrs += ' stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"';
     }
     return attrs;
   };
@@ -415,7 +348,7 @@ export function exportSVG(
     const style = label.style;
     const screenPoints = label.line.points.map(toScreenPoint);
     let line = Polyline.tryCreate(screenPoints);
-    if (!line || !(line.length > 1) || !(label.line.length > 0)) return "";
+    if (!line || !(line.length > 1) || !(label.line.length > 0)) return '';
 
     let center = line.length * (label.centerDist / label.line.length);
     const metrics = scaledMetrics(label.text, style);
@@ -425,31 +358,21 @@ export function exportSVG(
       line = line.reversed();
       center = line.length - center;
     }
-    const shift = baselineShift(
-      { ...style, distanceFromLine: style.distanceFromLine * scale },
-      metrics,
-    );
-    const dir = /[֐-ࣿ]/.test(label.text) ? ' direction="rtl"' : "";
+    const shift = baselineShift({ ...style, distanceFromLine: style.distanceFromLine * scale }, metrics);
+    const dir = /[֐-ࣿ]/.test(label.text) ? ' direction="rtl"' : '';
 
-    if (style.lineLabelMode === "curved") {
+    if (style.lineLabelMode === 'curved') {
       const guide = shift !== 0 ? line.offset(shift) : line;
-      const centerOnGuide =
-        guide.length > 0 ? center * (guide.length / line.length) : center;
+      const centerOnGuide = guide.length > 0 ? center * (guide.length / line.length) : center;
       const startOffset = Math.max(centerOnGuide - halfWidth, 0);
       guideCount += 1;
       const id = `lblguide${guideCount}`;
-      defs.push(
-        `  <path id="${id}" d="${pathD(guide.points)}" fill="none"/>\n`,
-      );
+      defs.push(`  <path id="${id}" d="${pathD(guide.points)}" fill="none"/>\n`);
       return `    <text ${textAttrs(style)}${dir}><textPath href="#${id}" xlink:href="#${id}" startOffset="${fmt(startOffset)}">${xmlEscape(label.text)}</textPath></text>\n`;
     }
 
     const p = line.pointAt(center);
-    const angle =
-      style.lineLabelMode === "parallel"
-        ? (line.chordAngle(center - halfWidth, center + halfWidth) * 180) /
-          Math.PI
-        : 0;
+    const angle = style.lineLabelMode === 'parallel' ? (line.chordAngle(center - halfWidth, center + halfWidth) * 180) / Math.PI : 0;
     let transform = `translate(${fmt(p.x)} ${fmt(p.y)})`;
     if (angle !== 0) transform += ` rotate(${fmt(angle)})`;
     return `    <text ${textAttrs(style)}${dir} text-anchor="middle" x="0" y="${fmt(-shift)}" transform="${transform}">${xmlEscape(label.text)}</text>\n`;
@@ -460,14 +383,14 @@ export function exportSVG(
     const p = toScreenPoint(label.anchor);
     const metrics = scaledMetrics(label.text, style);
     const baselineY = p.y + (metrics.ascent - metrics.descent) / 2;
-    let callout = "";
+    let callout = '';
     if (style.calloutsEnabled) {
       const f = toScreenPoint(label.featurePoint);
       if (Math.hypot(f.x - p.x, f.y - p.y) > style.calloutMinDistance * scale) {
         callout = `    <path d="M ${fmt(f.x)} ${fmt(f.y)} L ${fmt(p.x)} ${fmt(p.y)}" fill="none" stroke="${hex(style.calloutColor)}" stroke-width="${fmt(style.calloutWidth * scale)}"/>\n`;
       }
     }
-    const dir = /[֐-ࣿ]/.test(label.text) ? ' direction="rtl"' : "";
+    const dir = /[֐-ࣿ]/.test(label.text) ? ' direction="rtl"' : '';
     return `${callout}    <text ${textAttrs(style)}${dir} text-anchor="middle" x="${fmt(p.x)}" y="${fmt(baselineY)}">${xmlEscape(label.text)}</text>\n`;
   };
 
@@ -476,7 +399,7 @@ export function exportSVG(
 
   const outlinedPoint = (label: PlacedPointLabel): string => {
     const style = label.style;
-    let callout = "";
+    let callout = '';
     if (style.calloutsEnabled) {
       const f = toScreenPoint(label.featurePoint);
       const p = toScreenPoint(label.anchor);
@@ -490,11 +413,8 @@ export function exportSVG(
   const labelGroups = (layer: LayerSnapshot): string => {
     const lines = layout.lineLabels.filter((l) => l.layerId === layer.id);
     const points = layout.pointLabels.filter((l) => l.layerId === layer.id);
-    const emitLine =
-      options.text === "live"
-        ? liveLine
-        : (l: PlacedLineLabel, i: number) => outlinedLine(l, i);
-    const emitPoint = options.text === "live" ? livePoint : outlinedPoint;
+    const emitLine = options.text === 'live' ? liveLine : (l: PlacedLineLabel, i: number) => outlinedLine(l, i);
+    const emitPoint = options.text === 'live' ? livePoint : outlinedPoint;
 
     // An index per street keeps repeated labels of one street distinct, as on screen.
     const streetIndex = new Map<string, number>();
@@ -505,53 +425,46 @@ export function exportSVG(
       return i;
     };
 
-    if (layer.kind === "roads") {
-      let out = "";
+    if (layer.kind === 'roads') {
+      let out = '';
       for (const sub of layer.roadSubLayers) {
-        let inner = "";
-        for (const l of lines.filter((candidate) => candidate.subId === sub.id))
-          inner += emitLine(l, indexOf(l));
-        if (inner === "") continue;
+        let inner = '';
+        for (const l of lines.filter((candidate) => candidate.subId === sub.id)) inner += emitLine(l, indexOf(l));
+        if (inner === '') continue;
         out += `  <g id="${sanitizeId(`labels-${layer.name}-${sub.name}`)}">\n${inner}  </g>\n`;
       }
       return out;
     }
-    let inner = "";
+    let inner = '';
     for (const l of lines) inner += emitLine(l, indexOf(l));
     for (const l of points) inner += emitPoint(l);
-    return inner === ""
-      ? ""
-      : `  <g id="${sanitizeId(`labels-${layer.name}`)}">\n${inner}  </g>\n`;
+    return inner === '' ? '' : `  <g id="${sanitizeId(`labels-${layer.name}`)}">\n${inner}  </g>\n`;
   };
 
   // ── Assemble: bottom to top, layer 0 is the top row ───────────────────────
-  const visible = [...project.layers]
-    .reverse()
-    .filter((layer) => layer.isVisible);
+  const visible = [...project.layers].reverse().filter((layer) => layer.isVisible);
   const background =
     project.artboardBackgroundEnabled && project.artboardBackground
       ? `<rect x="0" y="0" width="${fmt(width)}" height="${fmt(height)}" fill="${hex(project.artboardBackground)}"/>\n`
-      : "";
-  const geometry = visible.map(layerGroup).join("");
+      : '';
+  const geometry = visible.map(layerGroup).join('');
   const icons = visible
     .map((layer) => {
       const inner = iconGroup(layer);
-      return inner === ""
-        ? ""
-        : `  <g id="${sanitizeId(`icons-${layer.name}`)}">\n${inner}  </g>\n`;
+      return inner === '' ? '' : `  <g id="${sanitizeId(`icons-${layer.name}`)}">\n${inner}  </g>\n`;
     })
-    .join("");
-  const labels = visible.map(labelGroups).join("");
+    .join('');
+  const labels = visible.map(labelGroups).join('');
   const meta = options.embedBBoxMeta
     ? `<!-- bbox: ${bbox.minLat},${bbox.minLon},${bbox.maxLat},${bbox.maxLon} -->\n`
-    : "";
+    : '';
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      width="${fmt(width)}" height="${fmt(height)}"
      viewBox="0 0 ${fmt(width)} ${fmt(height)}">
   ${meta}<defs>
-${defs.join("")}  </defs>
+${defs.join('')}  </defs>
 ${background}${geometry}<g id="icons">
 ${icons}</g>
 <g id="labels">

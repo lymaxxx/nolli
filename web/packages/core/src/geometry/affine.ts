@@ -39,7 +39,7 @@ export function multiply(first: Affine, second: Affine): Affine {
 export function invert(transform: Affine): Affine {
   const determinant = transform.a * transform.d - transform.b * transform.c;
   if (!Number.isFinite(determinant) || determinant === 0) {
-    throw new RangeError("Affine transform is not invertible");
+    throw new RangeError('Affine transform is not invertible');
   }
   const a = transform.d / determinant;
   const b = -transform.b / determinant;

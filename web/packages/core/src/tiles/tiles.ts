@@ -1,10 +1,10 @@
-import { apply, invert, type Point } from "../geometry/affine";
+import { apply, invert, type Point } from '../geometry/affine';
 import {
   screenTransform,
   TILE_SIZE,
   type Projection,
-} from "../projection/projection";
-import type { RasterXYZSource } from "./TileSource";
+} from '../projection/projection';
+import type { RasterXYZSource } from './TileSource';
 
 export interface TilePlacement {
   z: number;
@@ -69,11 +69,8 @@ export function tileCoverage(
     { x: width, y: height },
   ].map((point) => apply(inverse, point));
 
-  const minX = Math.floor(
-    Math.min(...corners.map((point) => point.x)) / TILE_SIZE,
-  );
-  const maxX =
-    Math.ceil(Math.max(...corners.map((point) => point.x)) / TILE_SIZE) - 1;
+  const minX = Math.floor(Math.min(...corners.map((point) => point.x)) / TILE_SIZE);
+  const maxX = Math.ceil(Math.max(...corners.map((point) => point.x)) / TILE_SIZE) - 1;
   const minY = Math.max(
     0,
     Math.floor(Math.min(...corners.map((point) => point.y)) / TILE_SIZE),
@@ -157,8 +154,7 @@ export class TileCache<T> {
     readonly maxEntries = 1024,
     private readonly onEvict?: (value: T) => void,
   ) {
-    if (maxEntries < 1)
-      throw new RangeError("Tile cache needs at least one entry");
+    if (maxEntries < 1) throw new RangeError('Tile cache needs at least one entry');
   }
 
   get size(): number {
@@ -227,10 +223,7 @@ export class TileCache<T> {
       if (!parent) break;
       const image = this.get(parent.z, parent.x, parent.y);
       if (image !== undefined) {
-        return {
-          image,
-          source: { sx: parent.sx, sy: parent.sy, size: parent.size },
-        };
+        return { image, source: { sx: parent.sx, sy: parent.sy, size: parent.size } };
       }
     }
     return null;

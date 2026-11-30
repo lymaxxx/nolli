@@ -1,6 +1,6 @@
-import type { LabelStyle } from "@nolli/core";
-import { useState, type ReactNode } from "react";
-import { Icon } from "./Icon";
+import type { LabelStyle } from '@nolli/core';
+import { useState, type ReactNode } from 'react';
+import { Icon } from './Icon';
 
 export function CollapsibleSection({
   title,
@@ -24,7 +24,7 @@ export function CollapsibleSection({
           onClick={() => setOpen((current) => !current)}
         >
           <span className="section-chevron" aria-hidden="true">
-            <Icon name={open ? "chevron-down" : "chevron-right"} size={14} />
+            <Icon name={open ? 'chevron-down' : 'chevron-right'} size={14} />
           </span>
           <span className="section-title">{title}</span>
         </button>
@@ -47,7 +47,7 @@ export function PropRow({
   children: ReactNode;
 }) {
   return (
-    <div className={`prop-row${overridden ? " is-overridden" : ""}`}>
+    <div className={`prop-row${overridden ? ' is-overridden' : ''}`}>
       <div className="prop-label-wrap">
         {overridden && onReset ? (
           <button
@@ -106,13 +106,11 @@ export function NumberInput({
           if (Number.isFinite(parsed)) onChange(clamp(parsed));
         }}
         onKeyDown={(event) => {
-          if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+          if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
             event.preventDefault();
-            const dir = event.key === "ArrowUp" ? 1 : -1;
+            const dir = event.key === 'ArrowUp' ? 1 : -1;
             const mult = event.shiftKey ? 10 : 1;
-            const next = clamp(
-              Number((value + dir * step * mult).toFixed(Math.max(digits, 4))),
-            );
+            const next = clamp(Number((value + dir * step * mult).toFixed(Math.max(digits, 4))));
             onChange(next);
           }
         }}
@@ -193,7 +191,7 @@ export function SegmentedControl<T extends string>({
         <button
           key={option.value}
           type="button"
-          className={`segment-btn${value === option.value ? " active" : ""}`}
+          className={`segment-btn${value === option.value ? ' active' : ''}`}
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
         >
@@ -219,7 +217,7 @@ export function SwitchToggle({
       role="switch"
       aria-checked={checked}
       aria-label={ariaLabel}
-      className={`switch-toggle${checked ? " is-on" : ""}`}
+      className={`switch-toggle${checked ? ' is-on' : ''}`}
       onClick={(event) => {
         event.stopPropagation();
         onChange(!checked);
@@ -230,30 +228,26 @@ export function SwitchToggle({
   );
 }
 
-const ANCHOR_CELLS: readonly {
-  value: LabelStyle["placement"];
-  label: string;
-}[] = [
-  { value: "top_left", label: "Top left" },
-  { value: "top", label: "Top" },
-  { value: "top_right", label: "Top right" },
-  { value: "left", label: "Left" },
-  { value: "center", label: "Center" },
-  { value: "right", label: "Right" },
-  { value: "bottom_left", label: "Bottom left" },
-  { value: "bottom", label: "Bottom" },
-  { value: "bottom_right", label: "Bottom right" },
+const ANCHOR_CELLS: readonly { value: LabelStyle['placement']; label: string }[] = [
+  { value: 'top_left', label: 'Top left' },
+  { value: 'top', label: 'Top' },
+  { value: 'top_right', label: 'Top right' },
+  { value: 'left', label: 'Left' },
+  { value: 'center', label: 'Center' },
+  { value: 'right', label: 'Right' },
+  { value: 'bottom_left', label: 'Bottom left' },
+  { value: 'bottom', label: 'Bottom' },
+  { value: 'bottom_right', label: 'Bottom right' },
 ];
 
 export function AnchorGrid({
   value,
   onChange,
 }: {
-  value: LabelStyle["placement"];
-  onChange: (next: LabelStyle["placement"]) => void;
+  value: LabelStyle['placement'];
+  onChange: (next: LabelStyle['placement']) => void;
 }) {
-  const normalized =
-    value === "above" ? "top" : value === "below" ? "bottom" : value;
+  const normalized = value === 'above' ? 'top' : value === 'below' ? 'bottom' : value;
   return (
     <div className="anchor-grid" role="radiogroup" aria-label="Label anchor">
       {ANCHOR_CELLS.map((cell) => {
@@ -266,7 +260,7 @@ export function AnchorGrid({
             aria-checked={active}
             aria-label={cell.label}
             title={cell.label}
-            className={`anchor-cell${active ? " active" : ""}`}
+            className={`anchor-cell${active ? ' active' : ''}`}
             onClick={() => onChange(cell.value)}
           >
             <span className="anchor-dot" />

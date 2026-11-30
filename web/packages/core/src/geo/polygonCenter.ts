@@ -74,8 +74,7 @@ function pointInside(px: number, py: number, ring: Ring): boolean {
     const yi = ring[i]![1]!;
     const xj = ring[j]![0]!;
     const yj = ring[j]![1]!;
-    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi)
-      inside = !inside;
+    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) inside = !inside;
   }
   return inside;
 }
@@ -86,10 +85,7 @@ function minEdgeDistance(px: number, py: number, ring: Ring): number {
   for (let i = 0; i < n; i++) {
     const a = ring[i]!;
     const b = ring[(i + 1) % n]!;
-    best = Math.min(
-      best,
-      pointSegmentDistance(px, py, a[0]!, a[1]!, b[0]!, b[1]!),
-    );
+    best = Math.min(best, pointSegmentDistance(px, py, a[0]!, a[1]!, b[0]!, b[1]!));
   }
   return best;
 }
@@ -106,9 +102,6 @@ function pointSegmentDistance(
   const dy = by - ay;
   const lengthSquared = dx * dx + dy * dy;
   if (lengthSquared <= 0) return Math.hypot(px - ax, py - ay);
-  const t = Math.max(
-    0,
-    Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSquared),
-  );
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSquared));
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }

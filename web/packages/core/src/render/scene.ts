@@ -1,16 +1,16 @@
-import { apply, invert, type Point } from "../geometry/affine";
+import { apply, invert, type Point } from '../geometry/affine';
 import type {
   LayerKind,
   LayerSnapshot,
   LineFeature,
   PolygonFeature,
-} from "../model/layers";
-import type { CodableColor, POIStyle, RoadStyle } from "../model/styles";
+} from '../model/layers';
+import type { CodableColor, POIStyle, RoadStyle } from '../model/styles';
 import {
   artworkTransform,
   worldPoint,
   type Projection,
-} from "../projection/projection";
+} from '../projection/projection';
 
 export interface Rect {
   x: number;
@@ -20,8 +20,8 @@ export interface Rect {
 }
 
 export type ScenePath =
-  | { kind: "polyline"; points: number[] }
-  | { kind: "polygon"; rings: number[][] };
+  | { kind: 'polyline'; points: number[] }
+  | { kind: 'polygon'; rings: number[][] };
 
 export interface SceneCell {
   bounds: Rect;
@@ -36,8 +36,8 @@ export interface SceneBatch {
   evenOdd?: boolean;
   stroke?: string;
   lineWidth: number;
-  cap: RoadStyle["lineCap"];
-  join: RoadStyle["lineJoin"];
+  cap: RoadStyle['lineCap'];
+  join: RoadStyle['lineJoin'];
   /** Position in the native layer order; markers and batches interleave by it. */
   sequence: number;
 }
@@ -51,7 +51,7 @@ export interface SceneMarker {
 export interface SceneMarkerBatch {
   layerId: string;
   markers: SceneMarker[];
-  shape: POIStyle["shape"];
+  shape: POIStyle['shape'];
   size: number;
   fill: string;
   stroke?: string;
@@ -68,49 +68,49 @@ export interface Scene {
 }
 
 const POLYGON_KINDS: ReadonlySet<LayerKind> = new Set([
-  "background",
-  "parking",
-  "parks",
-  "water",
-  "buildings",
-  "pedestrian_zones",
-  "plazas",
+  'background',
+  'parking',
+  'parks',
+  'water',
+  'buildings',
+  'pedestrian_zones',
+  'plazas',
 ]);
 
 const POINT_KINDS: ReadonlySet<LayerKind> = new Set([
-  "landmarks",
-  "transport",
-  "dining",
-  "accommodation",
-  "healthcare",
-  "shopping",
-  "education",
-  "toilets",
-  "atms",
-  "banks",
-  "post_offices",
-  "police",
-  "drinking_water",
-  "information",
-  "bus_stops",
-  "bicycle_parking",
-  "fuel",
-  "ev_charging",
-  "playgrounds",
-  "sports",
-  "cinemas",
-  "theatres",
-  "museums",
-  "libraries",
-  "viewpoints",
-  "cafes",
-  "bars",
+  'landmarks',
+  'transport',
+  'dining',
+  'accommodation',
+  'healthcare',
+  'shopping',
+  'education',
+  'toilets',
+  'atms',
+  'banks',
+  'post_offices',
+  'police',
+  'drinking_water',
+  'information',
+  'bus_stops',
+  'bicycle_parking',
+  'fuel',
+  'ev_charging',
+  'playgrounds',
+  'sports',
+  'cinemas',
+  'theatres',
+  'museums',
+  'libraries',
+  'viewpoints',
+  'cafes',
+  'bars',
 ]);
 
-export function featureKind(kind: LayerKind): "line" | "polygon" | "point" {
-  if (POLYGON_KINDS.has(kind)) return "polygon";
-  if (POINT_KINDS.has(kind)) return "point";
-  return "line";
+export function featureKind(kind: LayerKind): 'line' | 'polygon' | 'point' {
+  if (POLYGON_KINDS.has(kind)) return 'polygon';
+  if (POINT_KINDS.has(kind)) return 'point';
+  return 'line';
 }
 
 function clampUnit(value: number): number {
@@ -204,7 +204,7 @@ function linePath(
   }
   if (points.length < 4) return null;
   return {
-    paths: [{ kind: "polyline", points }],
+    paths: [{ kind: 'polyline', points }],
     bounds: boundsOfPoints(points),
   };
 }
@@ -228,7 +228,7 @@ function polygonPath(
     bounds = bounds ? unionBounds(bounds, ringBounds) : ringBounds;
   }
   if (!bounds || rings.length === 0) return null;
-  return { paths: [{ kind: "polygon", rings }], bounds };
+  return { paths: [{ kind: 'polygon', rings }], bounds };
 }
 
 interface LineGeometry {
@@ -244,7 +244,7 @@ function lineGeometries(
   const lines: LineGeometry[] = [];
   for (const feature of features) {
     const path = linePath(feature.coordinates, baseZoom, origin);
-    if (path) lines.push({ path, highway: feature.tags["highway"] });
+    if (path) lines.push({ path, highway: feature.tags['highway'] });
   }
   return lines;
 }
@@ -254,10 +254,7 @@ function visibleLayers(layers: readonly LayerSnapshot[]): LayerSnapshot[] {
   return layers.filter((layer) => layer.isVisible).reverse();
 }
 
-function sceneOrigin(
-  layers: readonly LayerSnapshot[],
-  baseZoom: number,
-): Point {
+function sceneOrigin(layers: readonly LayerSnapshot[], baseZoom: number): Point {
   for (const layer of layers) {
     const line = layer.lineFeatures[0]?.coordinates[0];
     if (line && line.length >= 2) {
@@ -278,10 +275,7 @@ function sceneOrigin(
   return { x: 0, y: 0 };
 }
 
-function resolvedLineStyle(
-  master: RoadStyle,
-  sub: LayerSnapshot["roadSubLayers"][number],
-): RoadStyle {
+function resolvedLineStyle(master: RoadStyle, sub: LayerSnapshot['roadSubLayers'][number]): RoadStyle {
   // A non-nil override set (even empty) means the subtype owns its style.
   if (sub.lineOverrides !== undefined) return sub.customStyle;
   return sub.useCustomStyle ? sub.customStyle : master;
@@ -328,16 +322,14 @@ function compileLines(
   nextSequence: () => number,
 ): number {
   const lines = lineGeometries(layer.lineFeatures, baseZoom, origin);
-  if (layer.kind === "roads") {
+  if (layer.kind === 'roads') {
     // Sublayer 0 renders on top, so paint the list in reverse.
     for (const sub of [...layer.roadSubLayers].reverse()) {
       if (!sub.isVisible) continue;
       const types = new Set(sub.roadTypes);
       const cells = groupCells(
         lines
-          .filter(
-            (line) => line.highway !== undefined && types.has(line.highway),
-          )
+          .filter((line) => line.highway !== undefined && types.has(line.highway))
           .map((line) => line.path),
       );
       addLineBatch(
@@ -379,9 +371,7 @@ function compilePolygons(
   const style = layer.areaStyle;
   const fill = cssColor(style.fillColor, style.fillOpacity);
   const stroke =
-    style.strokeEnabled && style.strokeWidth > 0
-      ? cssColor(style.strokeColor)
-      : undefined;
+    style.strokeEnabled && style.strokeWidth > 0 ? cssColor(style.strokeColor) : undefined;
 
   const singleCells = groupCells(single);
   if (singleCells.length > 0) {
@@ -391,8 +381,8 @@ function compilePolygons(
       fill,
       stroke,
       lineWidth: style.strokeWidth,
-      cap: "round",
-      join: "round",
+      cap: 'round',
+      join: 'round',
       sequence: nextSequence(),
     });
   }
@@ -405,8 +395,8 @@ function compilePolygons(
       evenOdd: true,
       stroke,
       lineWidth: style.strokeWidth,
-      cap: "round",
-      join: "round",
+      cap: 'round',
+      join: 'round',
       sequence: nextSequence(),
     });
   }
@@ -420,8 +410,8 @@ function compilePolygons(
       cells: strayCells,
       stroke: fill,
       lineWidth: Math.max(style.strokeWidth, 2),
-      cap: "round",
-      join: "round",
+      cap: 'round',
+      join: 'round',
       sequence: nextSequence(),
     });
   }
@@ -479,32 +469,14 @@ export function compileScene(
 
   for (const layer of visibleLayers(layers)) {
     switch (featureKind(layer.kind)) {
-      case "line":
-        featureCount += compileLines(
-          layer,
-          baseZoom,
-          origin,
-          batches,
-          nextSequence,
-        );
+      case 'line':
+        featureCount += compileLines(layer, baseZoom, origin, batches, nextSequence);
         break;
-      case "polygon":
-        featureCount += compilePolygons(
-          layer,
-          baseZoom,
-          origin,
-          batches,
-          nextSequence,
-        );
+      case 'polygon':
+        featureCount += compilePolygons(layer, baseZoom, origin, batches, nextSequence);
         break;
-      case "point":
-        featureCount += compilePoints(
-          layer,
-          baseZoom,
-          origin,
-          markers,
-          nextSequence,
-        );
+      case 'point':
+        featureCount += compilePoints(layer, baseZoom, origin, markers, nextSequence);
         break;
     }
   }
@@ -519,16 +491,9 @@ export function compileScene(
 export function sceneCullRect(
   scene: Scene,
   projection: Projection,
-  screen: Rect = {
-    x: 0,
-    y: 0,
-    width: projection.viewport.width,
-    height: projection.viewport.height,
-  },
+  screen: Rect = { x: 0, y: 0, width: projection.viewport.width, height: projection.viewport.height },
 ): Rect {
-  const inverse = invert(
-    artworkTransform(projection, scene.baseZoom, scene.origin),
-  );
+  const inverse = invert(artworkTransform(projection, scene.baseZoom, scene.origin));
   const corners = [
     { x: screen.x, y: screen.y },
     { x: screen.x + screen.width, y: screen.y },
@@ -547,11 +512,7 @@ export function sceneCullRect(
   };
 }
 
-export function cellIntersects(
-  cell: SceneCell,
-  cull: Rect,
-  padding = 0,
-): boolean {
+export function cellIntersects(cell: SceneCell, cull: Rect, padding = 0): boolean {
   const bounds = cell.bounds;
   return !(
     bounds.x + bounds.width + padding < cull.x ||

@@ -1,20 +1,16 @@
-import { z } from "zod";
-import { LayerSnapshotSchema } from "./layers";
-import {
-  CodableColorSchema,
-  MapColorSchemeSchema,
-  TextStyleSchema,
-} from "./styles";
-import { optionalSchema } from "./validation";
+import { z } from 'zod';
+import { LayerSnapshotSchema } from './layers';
+import { CodableColorSchema, MapColorSchemeSchema, TextStyleSchema } from './styles';
+import { optionalSchema } from './validation';
 
 export const CURRENT_PROJECT_VERSION = 7;
 
-export const ExportFormatSchema = z.enum(["SVG", "PDF", "Illustrator"]);
+export const ExportFormatSchema = z.enum(['SVG', 'PDF', 'Illustrator']);
 export const NorthArrowPositionSchema = z.enum([
-  "top_left",
-  "top_right",
-  "bottom_left",
-  "bottom_right",
+  'top_left',
+  'top_right',
+  'bottom_left',
+  'bottom_right',
 ]);
 
 export const BoundingBoxSchema = z.looseObject({
@@ -40,12 +36,12 @@ export type AppSettings = z.infer<typeof AppSettingsSchema>;
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   cacheDurationDays: 7,
-  defaultExportFormat: "SVG",
+  defaultExportFormat: 'SVG',
   defaultWidthMM: 400,
   defaultHeightMM: 400,
   defaultDPI: 300,
-  defaultFont: "Helvetica Neue",
-  overpassEndpoint: "https://overpass.openstreetmap.fr/api/interpreter",
+  defaultFont: 'Helvetica Neue',
+  overpassEndpoint: 'https://overpass.openstreetmap.fr/api/interpreter',
   showTileBackground: true,
   tileOpacity: 1,
 };
@@ -83,7 +79,7 @@ export type SignOutput = z.infer<typeof SignOutputSchema>;
 export function signOutputDefaults(id: string): SignOutput {
   return {
     id,
-    name: "Sign",
+    name: 'Sign',
     lat: 0,
     lon: 0,
     rotation: 0,
@@ -131,7 +127,7 @@ export const DEFAULT_PROJECT_FIELDS: ProjectSnapshot = {
   textStyles: [],
   artboardRotation: 0,
   showNorthArrow: false,
-  northArrowPosition: "top_right",
+  northArrowPosition: 'top_right',
   baseZoom: 15,
   signArtworkScale: 1,
 };

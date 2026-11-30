@@ -1,6 +1,6 @@
-import bidiFactory from "bidi-js";
-import * as hb from "harfbuzzjs";
-import type { LoadedFont } from "./font";
+import bidiFactory from 'bidi-js';
+import * as hb from 'harfbuzzjs';
+import type { LoadedFont } from './font';
 
 const bidi = bidiFactory();
 
@@ -76,12 +76,12 @@ export function shapeLine(
   fonts: readonly LoadedFont[],
   options: ShapeOptions = {},
 ): ShapedLine {
-  if (fonts.length === 0) throw new Error("shapeLine needs at least one font");
+  if (fonts.length === 0) throw new Error('shapeLine needs at least one font');
   const tracking = options.tracking ?? 0;
   const wordSpacing = options.wordSpacing ?? 0;
   if (text.length === 0) return { units: [], advance: 0, rtl: false };
 
-  const embedding = bidi.getEmbeddingLevels(text, "auto");
+  const embedding = bidi.getEmbeddingLevels(text, 'auto');
   const baseLevel = embedding.paragraphs[0]?.level ?? 0;
   const runs = visualOrder(splitRuns(text, embedding.levels, fonts));
 
@@ -101,11 +101,7 @@ export function shapeLine(
 }
 
 /** Split the text wherever the direction level or the chosen font changes. */
-function splitRuns(
-  text: string,
-  levels: Uint8Array,
-  fonts: readonly LoadedFont[],
-): Run[] {
+function splitRuns(text: string, levels: Uint8Array, fonts: readonly LoadedFont[]): Run[] {
   const runs: Run[] = [];
   let previousFont = 0;
   for (let index = 0; index < text.length; ) {
@@ -125,15 +121,10 @@ function splitRuns(
   return runs;
 }
 
-function chooseFont(
-  codePoint: number,
-  fonts: readonly LoadedFont[],
-  previous: number,
-): number {
+function chooseFont(codePoint: number, fonts: readonly LoadedFont[], previous: number): number {
   // Spaces, marks and joiners stay with the font of the text before them, so a
   // fallback font is never switched in for a single space or combining accent.
-  if (isNeutralForFontChoice(codePoint) && fonts[previous]!.covers(codePoint))
-    return previous;
+  if (isNeutralForFontChoice(codePoint) && fonts[previous]!.covers(codePoint)) return previous;
   if (isInvisibleFormatting(codePoint)) return previous;
   const found = fonts.findIndex((font) => font.covers(codePoint));
   return found === -1 ? 0 : found;
@@ -152,9 +143,7 @@ function isInvisibleFormatting(codePoint: number): boolean {
 function visualOrder(runs: Run[]): Run[] {
   const ordered = runs.slice();
   const highest = Math.max(0, ...ordered.map((run) => run.level));
-  const lowestOdd = Math.min(
-    ...ordered.filter((run) => run.level & 1).map((run) => run.level),
-  );
+  const lowestOdd = Math.min(...ordered.filter((run) => run.level & 1).map((run) => run.level));
   if (!Number.isFinite(lowestOdd)) return ordered;
   for (let level = highest; level >= lowestOdd; level--) {
     for (let start = 0; start < ordered.length; ) {
@@ -199,9 +188,7 @@ function shapeRun(text: string, run: Run, font: LoadedFont): ShapedUnit[] {
   const cursive = isCursive(text.slice(run.start, run.end));
 
   // Cluster boundaries in the source text, so each unit knows what it covers.
-  const clusterStarts = [...new Set(infos.map((info) => info.cluster))].sort(
-    (a, b) => a - b,
-  );
+  const clusterStarts = [...new Set(infos.map((info) => info.cluster))].sort((a, b) => a - b);
   const clusterEnd = (cluster: number): number => {
     const next = clusterStarts[clusterStarts.indexOf(cluster) + 1];
     return next ?? run.end;
@@ -217,19 +204,10 @@ function shapeRun(text: string, run: Run, font: LoadedFont): ShapedUnit[] {
     const end = clusterEnd(info.cluster);
     const isSpace = text.slice(start, end).trim().length === 0;
 
-    const sameCluster =
-      current !== undefined && info.cluster === currentCluster;
-    const sameWord =
-      cursive && current !== undefined && !current.isSpace && !isSpace;
+    const sameCluster = current !== undefined && info.cluster === currentCluster;
+    const sameWord = cursive && current !== undefined && !current.isSpace && !isSpace;
     if (!current || !(sameCluster || sameWord)) {
-      current = {
-        glyphs: [],
-        advance: 0,
-        start,
-        end,
-        isSpace,
-        rigid: cursive && !isSpace,
-      };
+      current = { glyphs: [], advance: 0, start, end, isSpace, rigid: cursive && !isSpace };
       units.push(current);
     }
     currentCluster = info.cluster;
