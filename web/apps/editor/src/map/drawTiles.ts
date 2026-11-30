@@ -45,12 +45,17 @@ export function drawTiles(
     Math.abs(coverage.scale - 1) > 1e-3 || projection.rotation !== 0;
   ctx.imageSmoothingQuality = 'medium';
 
-  for (const tile of coverage.tiles) {
+  // Tiles are sorted farthest first, so a later index is nearer the view centre.
+  loader.beginFrame();
+  for (const [index, tile] of coverage.tiles.entries()) {
     const x = tile.x * TILE_SIZE;
     const y = tile.y * TILE_SIZE;
     const found = loader.lookup(tile.z, tile.wrappedX, tile.y);
+    // A stretched ancestor is only a placeholder: the exact tile is still wanted.
+    if (!found || found.source) {
+      loader.request(tile.z, tile.wrappedX, tile.y, coverage.tiles.length - 1 - index);
+    }
     if (!found) {
-      loader.request(tile.z, tile.wrappedX, tile.y);
       missingTiles += 1;
       continue;
     }
