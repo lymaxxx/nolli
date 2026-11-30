@@ -203,3 +203,15 @@ Not done or not verified in M10: **no build is signed with a developer identity*
 - Tiles at the exact zoom are now requested even when a stretched parent is cached (before, nothing past the first loaded level was ever requested). Failed tiles back off; the IndexedDB copy expires after 7 days.
 - Base zoom moves in 0.1 steps. A 1:1 preview panel shows a sample building, street and point at base zoom. It draws a neutral marker, not the layer icon, because icons are not drawn on the map yet.
 - Checked in Chromium with mocked tiles (one colour per zoom level): tiles requested at z14-z18, preview toggles and updates. Not checked: live OSM, a GPU, Safari/Firefox, macOS Electron, frame pacing.
+
+## Road types and download categories (after the UI audit)
+
+- **Road type list** (`apps/editor/src/style/RoadTypeList.tsx`):
+  - Shows only the types present in the area, with counts.
+  - Drag or Alt+↑/↓ changes the stacking order (array order, index 0 on top).
+  - The eye hides a type.
+  - Shift and Ctrl/⌘ select several types, and edits apply to all of them.
+  - An "All roads" edit now sets the value on every type. Before, each type's own default width blocked it.
+- **Point categories:** 20 point kinds were added (web-only, see `PROJECT_FORMAT.md`) and grouped in `core/src/model/categories.ts`.
+- **Area phase:** the "Layers to download" list is grouped, with a tri-state checkbox per group. Counts come from one Overpass `out count` request per area, and kinds with nothing in the area are listed under "Not in this area".
+- **Checked:** in Chromium against mocked Overpass and Nominatim only. Real `out count` answers, live queries, the new kinds in the Mac app and POI icons on the map (still markers) have not been checked.
