@@ -2023,3 +2023,266 @@ select {
     transition: none;
   }
 }
+
+/* ── Export sheet (modal) ─────────────────────────────────────────────────
+   Follows docs/design/handover/screens/export-macos.png. Rendered in a portal on
+   document.body, so the .app-shell button rules do not apply here. */
+.export-sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.32);
+  animation: export-sheet-fade 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.export-sheet {
+  box-sizing: border-box;
+  width: var(--nolli-sheet-w);
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 24px 24px 20px;
+  border-radius: var(--nolli-radius-sheet);
+  background: var(--nolli-panel);
+  color: var(--nolli-text);
+  font-family: var(--nolli-font);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28), 0 0 0 1px var(--nolli-hairline);
+  animation: export-sheet-in 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.export-sheet-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.export-sheet-subtitle {
+  margin: 6px 0 20px;
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-row);
+  line-height: 1.35;
+}
+
+.export-sheet-caption {
+  margin: 0 0 8px;
+  color: var(--nolli-text-3);
+  font-size: var(--nolli-fs-caption);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.export-sheet-formats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.export-sheet-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 12px;
+  border: 1px solid var(--nolli-border);
+  border-radius: var(--nolli-radius-row);
+  background: var(--nolli-panel);
+  cursor: pointer;
+}
+
+.export-sheet-card.is-selected {
+  padding: 8px 11px;
+  border: 2px solid var(--nolli-accent);
+  background: var(--nolli-accent-soft);
+}
+
+.export-sheet-card.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.export-sheet-card.is-disabled .export-sheet-card-note {
+  font-size: var(--nolli-fs-caption);
+  white-space: nowrap;
+}
+
+.export-sheet-card-title {
+  font-size: var(--nolli-fs-row);
+  font-weight: 600;
+}
+
+.export-sheet-card-note {
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-body);
+}
+
+.export-sheet-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.export-sheet-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nolli-accent);
+  font: inherit;
+  font-size: var(--nolli-fs-body);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.export-sheet-link:disabled {
+  color: var(--nolli-text-3);
+  cursor: not-allowed;
+}
+
+.export-sheet-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.export-sheet-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  min-width: 0;
+  padding: 0 10px;
+  border-radius: var(--nolli-radius-control);
+  background: var(--nolli-field);
+  cursor: text;
+}
+
+.export-sheet-field:focus-within {
+  outline: 2px solid var(--nolli-accent);
+  outline-offset: 1px;
+}
+
+.export-sheet-field-label {
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-body);
+}
+
+.export-sheet-field input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--nolli-text);
+  font: inherit;
+  font-size: var(--nolli-fs-body);
+  text-align: right;
+}
+
+.export-sheet-hint {
+  margin: 8px 0 0;
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-caption);
+  line-height: 1.4;
+}
+
+.export-sheet-hint.is-warn {
+  color: var(--nolli-warn-fg);
+}
+
+.export-sheet-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.export-sheet-switch-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.export-sheet-switch-text .export-sheet-hint {
+  margin-top: 2px;
+}
+
+.export-sheet-switch-label {
+  font-size: var(--nolli-fs-row);
+  font-weight: 500;
+}
+
+.export-sheet-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 18px -24px 0;
+  padding: 16px 24px 0;
+  border-top: 1px solid var(--nolli-hairline);
+}
+
+.export-sheet-message {
+  flex: 1;
+  min-width: 0;
+}
+
+.export-sheet-message .export-sheet-hint {
+  margin: 0;
+}
+
+.export-sheet-btn {
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--nolli-border);
+  border-radius: var(--nolli-radius-row);
+  background: var(--nolli-panel);
+  color: var(--nolli-text);
+  font: inherit;
+  font-size: var(--nolli-fs-row);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.export-sheet-btn.is-primary {
+  border-color: var(--nolli-accent);
+  background: var(--nolli-accent);
+  color: var(--nolli-on-accent);
+  font-weight: 600;
+}
+
+.export-sheet-btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@keyframes export-sheet-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes export-sheet-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .export-sheet {
+    animation: export-sheet-fade 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}
