@@ -115,7 +115,7 @@ function pathD(points: readonly Point[]): string {
   return points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${fmt(p.x)} ${fmt(p.y)}`).join(' ');
 }
 
-function resolvedLineStyle(master: RoadStyle, sub: RoadSubLayer): RoadStyle {
+export function resolvedLineStyle(master: RoadStyle, sub: RoadSubLayer): RoadStyle {
   if (sub.lineOverrides !== undefined && sub.lineOverrides !== null) return sub.customStyle;
   return sub.useCustomStyle ? sub.customStyle : master;
 }

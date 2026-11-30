@@ -1,21 +1,30 @@
 import type { LabelStyle } from '@nolli/core';
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Icon } from './Icon';
 
 export function CollapsibleSection({
   title,
   defaultOpen = true,
   trailing,
+  variant,
+  className,
   children,
 }: {
   title: string;
   defaultOpen?: boolean;
   trailing?: ReactNode;
+  /** `area`: the Area phase's section header (12px chevron, 13px title). */
+  variant?: 'area';
+  className?: string;
   children?: ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <section className="inspector-section">
+    <section
+      className={`inspector-section${variant === 'area' ? ' area-section' : ''}${
+        open && children ? '' : ' is-collapsed'
+      }${className ? ` ${className}` : ''}`}
+    >
       <div className="section-header">
         <button
           type="button"
@@ -24,7 +33,7 @@ export function CollapsibleSection({
           onClick={() => setOpen((current) => !current)}
         >
           <span className="section-chevron" aria-hidden="true">
-            <Icon name={open ? 'chevron-down' : 'chevron-right'} size={14} />
+            <Icon name={open ? 'chevron-down' : 'chevron-right'} size={variant === 'area' ? 12 : 14} />
           </span>
           <span className="section-title">{title}</span>
         </button>
@@ -95,7 +104,7 @@ export function NumberInput({
   const formatted = Number.isFinite(value) ? Number(value.toFixed(digits)) : 0;
 
   return (
-    <label className="number-field">
+    <label className={`number-field${unit && unit.length > 1 ? ' long-unit' : ''}`}>
       {prefix && <span className="number-prefix">{prefix}</span>}
       <input
         type="number"
@@ -154,11 +163,13 @@ export function SliderNumberRow({
   onReset?: () => void;
 }) {
   const sliderValue = Math.max(min, Math.min(max, value));
+  const fill = max > min ? ((sliderValue - min) / (max - min)) * 100 : 0;
   return (
     <PropRow label={label} overridden={overridden} onReset={onReset}>
       <input
         type="range"
         className="prop-slider"
+        style={{ '--fill': `${fill}%` } as CSSProperties}
         aria-label={label}
         min={min}
         max={max}

@@ -182,7 +182,7 @@ export function RoadTypeList({
                 aria-hidden="true"
                 title="Drag to reorder. With a row focused, press Alt and an arrow key."
               >
-                <Icon name="grip-vertical" size={14} />
+                <Icon name="grip-vertical" size={12} />
               </span>
               <span className="road-type-name">{sub.name}</span>
               {hasUserOverride(sub) && (
