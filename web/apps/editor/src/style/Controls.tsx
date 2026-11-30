@@ -224,15 +224,18 @@ export function SwitchToggle({
   checked,
   onChange,
   ariaLabel,
+  disabled = false,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   ariaLabel: string;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       role="switch"
+      disabled={disabled}
       aria-checked={checked}
       aria-label={ariaLabel}
       className={`switch-toggle${checked ? ' is-on' : ''}`}

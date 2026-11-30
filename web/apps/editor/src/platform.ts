@@ -129,8 +129,8 @@ export async function openProjectFile(): Promise<OpenedProjectFile | null> {
 }
 
 /** Offers `content` to the user as a file download, in the browser or the desktop app. */
-export function downloadFile(name: string, content: string, mimeType: string): void {
-  const url = URL.createObjectURL(new Blob([content], { type: mimeType }));
+export function downloadFile(name: string, content: string | Uint8Array, mimeType: string): void {
+  const url = URL.createObjectURL(new Blob([content as BlobPart], { type: mimeType }));
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = name;

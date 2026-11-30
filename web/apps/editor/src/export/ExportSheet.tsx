@@ -22,8 +22,8 @@ type FormatId = 'svg' | 'pdf' | 'illustrator';
 
 const FORMATS: readonly { id: FormatId; title: string; note: string; available: boolean; action: string }[] = [
   { id: 'svg', title: 'SVG', note: 'Web & Figma', available: true, action: 'Export SVG…' },
-  { id: 'pdf', title: 'PDF', note: 'Print-ready', available: false, action: 'Export PDF…' },
-  { id: 'illustrator', title: 'Illustrator', note: 'Script (.jsx)', available: false, action: 'Export script…' },
+  { id: 'pdf', title: 'PDF', note: 'Print-ready', available: true, action: 'Export PDF…' },
+  { id: 'illustrator', title: 'Illustrator', note: 'Script (.jsx)', available: true, action: 'Export script…' },
 ];
 
 type Status = { kind: 'idle' } | { kind: 'working' } | { kind: 'ok'; text: string } | { kind: 'error'; text: string };
@@ -124,6 +124,7 @@ export function ExportSheet({ project, fonts, onClose, rotation, fileName }: Pro
       project: { ...project, artboardRotation: rotation ?? project.artboardRotation },
       fonts: fonts.map((font) => ({ family: font.family, style: font.style, data: font.data.slice(0) })),
       options,
+      format,
     };
     const worker = new Worker(new URL('./export.worker.ts', import.meta.url), { type: 'module' });
     workerRef.current = worker;
@@ -144,8 +145,9 @@ export function ExportSheet({ project, fonts, onClose, rotation, fileName }: Pro
       }
       try {
         const base = (fileName ?? 'Nolli map').replace(/\.[^.]*$/, '');
-        downloadFile(`${base}.svg`, reply.svg, 'image/svg+xml');
-        finish({ kind: 'ok', text: `Exported ${base}.svg.` });
+        const name = `${base}.${reply.extension}`;
+        downloadFile(name, reply.data, reply.mimeType);
+        finish({ kind: 'ok', text: [`Exported ${name}.`, ...reply.notes].join(' ') });
       } catch (error) {
         finish({ kind: 'error', text: error instanceof Error ? error.message : String(error) });
       }
@@ -242,11 +244,12 @@ export function ExportSheet({ project, fonts, onClose, rotation, fileName }: Pro
               Live type for curved road names
             </span>
             <span className="export-sheet-hint">
-              Keeps names editable in Illustrator.
-              {liveText ? ' They use the viewer’s fonts, so install the project fonts first.' : ''}
+              {format === 'svg'
+                ? `Keeps names editable in Illustrator.${liveText ? ' They use the viewer’s fonts, so install the project fonts first.' : ''}`
+                : 'Only SVG has live type for now; this format writes names as outlines.'}
             </span>
           </div>
-          <SwitchToggle checked={liveText} onChange={setLiveText} ariaLabel="Live type for curved road names" />
+          <SwitchToggle checked={liveText && format === 'svg'} onChange={setLiveText} disabled={format !== 'svg'} ariaLabel="Live type for curved road names" />
         </div>
 
         <div className="export-sheet-footer">

@@ -2711,3 +2711,8 @@ select {
     animation: export-sheet-fade 180ms cubic-bezier(0.2, 0, 0, 1);
   }
 }
+
+.switch-toggle:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
