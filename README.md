@@ -46,6 +46,10 @@ What has **not** been checked in the macOS app:
 
 The macOS app has no automated tests.
 
+What has **not** been checked in the web core's exporters (`web/packages/core/src/export`):
+- The PDF has been rasterised with `pdftoppm` and matches the SVG, but has not been opened in Acrobat or Preview.
+- The Illustrator script (`jsx.ts`) has parsed as ES3-style JavaScript and run against a fake Illustrator object model in tests, but has never run in Illustrator. Live type on a path is not written; names are outlines.
+
 The web app has 13 extra point layer kinds (toilets, ATMs, bus stops and so on) that the Mac app lacks. They are web-only for now: a project that uses one will not open in the current Mac app until its `LayerKind` enum is updated (see `docs/PROJECT_FORMAT.md`). Their Overpass queries and icons have not been checked against live data or on a real map.
 
 The web rebuild has completed milestones M0–M6. The Electron shell and browser editor open `.nolli` and legacy `.mapcraft` projects, save `.nolli`, draw the project and its curved road, area and point labels over OpenStreetMap tiles through one camera transform, and implement the redesigned Style phase: layer list, Map inspector, road type chips with per-field overrides, collapsible style and label inspectors, colour panel (HEX/RGB/HSB/CMYK, swatches, whole-map colour schemes), Fonts library and undo/redo. Label placement has been verified against native macOS `LabelLayoutEngine` dumps and in Electron on the real 3,275-feature project. There is a dark theme and the interface passes an automated accessibility check; desktop installers build in CI but are unsigned (`web/apps/desktop/README.md`). The Export tab writes an SVG (outlined or live text, any artboard size); it has been checked in a browser but not opened in Illustrator, and it is not compared with a macOS-written SVG. PDF and the Illustrator script (M9), interactive edit mode (M7) and signs (M8) are still ahead. New projects start in the Area phase (place search, current view or drawn rectangle, per-layer Overpass fetch with progress and cancel); this has been checked only against prepared answers, not the live servers.
