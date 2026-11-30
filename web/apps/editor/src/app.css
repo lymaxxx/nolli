@@ -1750,3 +1750,40 @@ select {
   gap: 8px;
   margin-top: 8px;
 }
+
+/* 1:1 style preview: a fixed corner panel; the canvas is drawn at base zoom, scale 1. */
+.sample-preview {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 20;
+  border: 1px solid var(--nolli-border);
+  border-radius: var(--nolli-radius-card);
+  background: var(--nolli-panel);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+  overflow: hidden;
+}
+
+.sample-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 2px 8px;
+  font-size: 11px;
+}
+
+.sample-preview-head .toolbar-icon-btn {
+  width: 20px;
+  height: 20px;
+}
+
+.sample-preview-canvas {
+  display: block;
+}
+
+.sample-preview-error {
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: #d93a3a;
+}

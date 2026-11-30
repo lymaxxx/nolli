@@ -68,6 +68,9 @@ const DEFAULT_BACKGROUND_COLOR: CodableColor = {
   a: 1,
 };
 
+/** Base zoom is kept to one decimal. */
+const roundTenth = (zoom: number): number => Math.round(zoom * 10) / 10;
+
 export function StyleInspector({
   project,
   selectedLayerId,
@@ -257,20 +260,21 @@ export function StyleInspector({
                 value={project.baseZoom}
                 min={1}
                 max={22}
-                step={1}
+                step={0.1}
+                digits={1}
                 ariaLabel="Base zoom"
                 onChange={(baseZoom) =>
-                  onEditProject((p) => ({ ...p, baseZoom: Math.round(baseZoom) }))
+                  onEditProject((p) => ({ ...p, baseZoom: roundTenth(baseZoom) }))
                 }
               />
               <button
                 type="button"
                 className="secondary-btn"
                 onClick={() =>
-                  onEditProject((p) => ({ ...p, baseZoom: Math.round(liveZoom) }))
+                  onEditProject((p) => ({ ...p, baseZoom: roundTenth(liveZoom) }))
                 }
               >
-                Use {Math.round(liveZoom)}
+                Use {roundTenth(liveZoom).toFixed(1)}
               </button>
             </PropRow>
             <p className="hint">

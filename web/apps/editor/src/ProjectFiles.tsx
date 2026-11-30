@@ -59,6 +59,7 @@ import { LayersPanel } from './style/LayersPanel';
 import { ExportInspector } from './export/ExportInspector';
 import { Icon } from './style/Icon';
 import { StyleInspector } from './style/StyleInspector';
+import { SamplePreview } from './map/SamplePreview';
 import { TextSpike } from './TextSpike';
 import { useTheme } from './theme';
 
@@ -84,6 +85,8 @@ export function ProjectFiles() {
   const [notice, setNotice] = useState<Notice>();
   const [busy, setBusy] = useState(false);
   const [showSpike, setShowSpike] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const closePreview = useCallback(() => setShowPreview(false), []);
   const [liveCamera, setLiveCamera] = useState<CameraPose | null>(null);
   const [labelFits, setLabelFits] = useState<Record<string, LayerLabelFit>>({});
   const cameraRef = useRef<CameraPose | null>(null);
@@ -607,6 +610,17 @@ export function ProjectFiles() {
           >
             <Icon name="redo-2" size={16} />
           </button>
+          <button
+            type="button"
+            className="toolbar-icon-btn"
+            disabled={!project}
+            aria-pressed={showPreview && !!project}
+            aria-label="1:1 style preview"
+            title="1:1 style preview (Esc closes)"
+            onClick={() => setShowPreview((current) => !current)}
+          >
+            <Icon name="scan-eye" size={16} />
+          </button>
         </div>
 
         <div className="toolbar-zone toolbar-center">
@@ -728,6 +742,9 @@ export function ProjectFiles() {
                 </button>
               </div>
             </div>
+          )}
+          {showPreview && project && (
+            <SamplePreview project={project} fonts={fontEntries} onClose={closePreview} />
           )}
           {showSpike && (
             <div className="spike-overlay" role="dialog" aria-label="Text-engine sample">
