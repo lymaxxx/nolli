@@ -126,13 +126,16 @@ async function registryFor(fonts: readonly FontEntry[]): Promise<FontRegistry> {
 }
 
 /**
- * Draws the sample onto `canvas` at base zoom with scale 1, so one artwork
- * pixel is one CSS pixel whatever the camera is doing. Glyph outlines only.
+ * Draws the sample onto `canvas` the way the map draws it at `viewZoom`: line
+ * widths, text and the marker are 1:1 at base zoom and scale by 2^(view - base)
+ * from there, so changing the base zoom or the view changes the sample. Glyph
+ * outlines only.
  */
 export async function drawSample(
   canvas: HTMLCanvasElement,
   project: ProjectSnapshot,
   fonts: readonly FontEntry[],
+  viewZoom: number,
   isCurrent: () => boolean,
 ): Promise<void> {
   const registry = await registryFor(fonts);
@@ -164,10 +167,10 @@ export async function drawSample(
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   const viewport = { width: PREVIEW_WIDTH, height: PREVIEW_HEIGHT };
-  // No overscan: the camera sits at base zoom, unrotated, centred on the sample.
+  // No overscan: the camera is unrotated and centred on the sample.
   const metrics = surfaceMetrics(viewport, dpr, 0);
   const projection = projectionOf(
-    { centerLat: CENTER.lat, centerLon: CENTER.lon, zoom, rotation: 0 },
+    { centerLat: CENTER.lat, centerLon: CENTER.lon, zoom: viewZoom, rotation: 0 },
     viewport,
   );
   drawScene(ctx, scene, projection, metrics);
@@ -177,10 +180,13 @@ export async function drawSample(
 export function SamplePreview({
   project,
   fonts,
+  viewZoom,
   onClose,
 }: {
   project: ProjectSnapshot;
   fonts: readonly FontEntry[];
+  /** The map's current zoom; the sample is drawn at the scale the map shows. */
+  viewZoom: number;
   onClose: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -188,6 +194,8 @@ export function SamplePreview({
   const [error, setError] = useState<string>();
   const layers = project.layers;
   const baseZoom = project.baseZoom;
+  const zoomForDrawing = Math.round(viewZoom * 100) / 100;
+  const scale = 2 ** (zoomForDrawing - baseZoom);
   // Only what the sample reads: a change to anything else does not redraw it.
   const source = useMemo(() => ({ layers, baseZoom }) as ProjectSnapshot, [layers, baseZoom]);
 
@@ -207,7 +215,7 @@ export function SamplePreview({
     const canvas = canvasRef.current;
     if (!canvas) return;
     let current = true;
-    drawSample(canvas, source, fonts, () => current).then(
+    drawSample(canvas, source, fonts, zoomForDrawing, () => current).then(
       () => current && setError(undefined),
       (cause: unknown) => {
         if (current) setError(cause instanceof Error ? cause.message : String(cause));
@@ -216,12 +224,14 @@ export function SamplePreview({
     return () => {
       current = false;
     };
-  }, [source, fonts]);
+  }, [source, fonts, zoomForDrawing]);
 
   return (
     <section className="sample-preview" role="region" aria-label="1:1 style preview">
       <header className="sample-preview-head">
-        <span>1:1 preview · Z {baseZoom.toFixed(1)}</span>
+        <span>
+          Preview · base Z {baseZoom.toFixed(1)} · {Math.abs(scale - 1) < 0.005 ? '1:1' : `×${scale.toFixed(2)}`}
+        </span>
         <button
           ref={closeRef}
           type="button"
@@ -238,7 +248,7 @@ export function SamplePreview({
         className="sample-preview-canvas"
         style={{ width: PREVIEW_WIDTH, height: PREVIEW_HEIGHT }}
         role="img"
-        aria-label="Sample building, street and point drawn at base zoom, one artwork pixel per screen pixel"
+        aria-label="Sample building, street and point drawn at the map's current scale"
       />
       {error && <p className="sample-preview-error" role="alert">{error}</p>}
     </section>

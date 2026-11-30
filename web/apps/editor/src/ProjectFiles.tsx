@@ -744,7 +744,12 @@ export function ProjectFiles() {
             </div>
           )}
           {showPreview && project && (
-            <SamplePreview project={project} fonts={fontEntries} onClose={closePreview} />
+            <SamplePreview
+              project={project}
+              fonts={fontEntries}
+              viewZoom={liveCamera?.zoom ?? project.baseZoom}
+              onClose={closePreview}
+            />
           )}
           {showSpike && (
             <div className="spike-overlay" role="dialog" aria-label="Text-engine sample">
