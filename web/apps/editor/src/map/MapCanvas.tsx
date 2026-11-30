@@ -42,8 +42,10 @@ interface PointerPosition {
 /**
  * Milestone M3: the live map. The camera is the only source of truth; the
  * worker draws tiles and vectors through one artwork transform and transfers
- * the finished bitmap back as the OffscreenCanvas itself. During a gesture the
- * bitmap is moved by a CSS matrix until the next frame arrives.
+ * each finished frame back as an ImageBitmap, which the page paints into a
+ * `bitmaprenderer` canvas in the same task that updates the CSS transform.
+ * During a gesture the bitmap is moved by a CSS matrix until the next frame
+ * arrives.
  */
 /** What the rest of the app can ask of the map. */
 export interface MapApi {
@@ -88,6 +90,7 @@ export function MapCanvas({
   const readyRef = useRef<() => void>(() => {});
   const postRef = useRef<(message: MainMessage, transfer?: Transferable[]) => void>(() => {});
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const painterRef = useRef<ImageBitmapRenderingContext | null>(null);
   const projectRef = useRef<ProjectSnapshot | null>(project);
   const sessionRef = useRef<number>(-1);
   const lastArtboardRotationRef = useRef<number | null>(null);
@@ -181,7 +184,9 @@ export function MapCanvas({
 
     let worker: Worker;
     try {
-      const offscreen = canvas.transferControlToOffscreen();
+      const painter = canvas.getContext('bitmaprenderer');
+      if (!painter) throw new Error('no bitmaprenderer');
+      painterRef.current = painter;
       worker = new Worker(new URL('./render.worker.ts', import.meta.url), { type: 'module' });
       workerRef.current = worker;
       let ready = false;
@@ -194,8 +199,6 @@ export function MapCanvas({
         ready = true;
         for (const [message, transfer] of waiting.splice(0)) worker.postMessage(message, transfer ?? []);
       };
-      const init: MainMessage = { type: 'init', canvas: offscreen };
-      postRef.current(init, [offscreen]);
     } catch {
       queueMicrotask(() => setError('This browser cannot create the offscreen map canvas.'));
       canvas.remove();
@@ -223,6 +226,9 @@ export function MapCanvas({
       }
 
       if (message.epoch !== null) inFlightRef.current = false;
+      // Pixels and transform change in this one task, so the browser never
+      // shows a frame of new pixels under the old transform or the reverse.
+      painterRef.current?.transferFromImageBitmap(message.bitmap);
       renderedRef.current = message.camera;
       applyTransform();
       setError(null);
@@ -719,7 +725,7 @@ export function MapCanvas({
             </span>
             <span className="map-perf">
               {status.featureCount.toLocaleString()} features · {status.labelCount.toLocaleString()} labels ·{' '}
-              {status.renderMs.toFixed(0)} ms
+              {status.renderMs.toFixed(0)} ms{status.labelMs > 0 ? ` · labels ${status.labelMs.toFixed(0)} ms` : ''}
               {status.missingTiles > 0 ? ` · ${status.missingTiles} tiles loading` : ''}
             </span>
           </>

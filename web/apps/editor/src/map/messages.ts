@@ -10,7 +10,6 @@ import type {
 
 /** Main thread → render worker. */
 export type MainMessage =
-  | { type: 'init'; canvas: OffscreenCanvas }
   | { type: 'surface'; width: number; height: number; dpr: number }
   | { type: 'project'; layers: LayerSnapshot[]; baseZoom: number }
   | {
@@ -47,6 +46,8 @@ export type WorkerMessage =
   | { type: 'ready' }
   | {
       type: 'drawn';
+      /** The finished frame, covering the overscanned surface; the page paints it with `bitmaprenderer`. */
+      bitmap: ImageBitmap;
       camera: CameraPose;
       /** The request this frame answers, or null for a tile-triggered redraw. */
       epoch: number | null;

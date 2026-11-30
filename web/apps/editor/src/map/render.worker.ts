@@ -15,6 +15,8 @@ import {
   type BoundingBox,
   type CameraPose,
   type LabelGeometry,
+  type LabelRun,
+  type LabelStyle,
   type LayerLabelFit,
   type LayerSnapshot,
   type RasterXYZSource,
@@ -29,7 +31,7 @@ import { applyBaseTransform, surfaceMetrics } from './surface';
 import { TileLoader } from './tileStore';
 
 interface WorkerScope {
-  postMessage(message: WorkerMessage): void;
+  postMessage(message: WorkerMessage, transfer?: Transferable[]): void;
   addEventListener(
     type: 'message',
     listener: (event: MessageEvent<MainMessage>) => void,
@@ -111,8 +113,12 @@ function drawNow(epoch: number | null): void {
   }
   if (areaOutline) drawAreaOutline(ctx, areaOutline, projection, metrics);
 
+  // The page paints this bitmap and moves its CSS transform in one task, so
+  // pixels and transform always belong to the same camera.
+  const bitmap = canvas.transferToImageBitmap();
   scope.postMessage({
     type: 'drawn',
+    bitmap,
     camera,
     epoch,
     renderMs: performance.now() - started,
@@ -122,7 +128,7 @@ function drawNow(epoch: number | null): void {
     tileCount: tiles.tileCount,
     missingTiles: tiles.missingTiles,
     labelFits,
-  });
+  }, [bitmap]);
 }
 
 let fallbackFonts: ReturnType<typeof loadFallbackFonts> | null = null;
@@ -130,17 +136,66 @@ let fontFiles: { family: string; style: string; data: ArrayBuffer }[] = [];
 let layers: LayerSnapshot[] = [];
 let layersBaseZoom = 15;
 
-/** Refreshes paint-only label style fields when placement itself has not changed (`LabelLayoutCache`). */
-function refreshLabelPaintStyles(): void {
+function labelStyleFor(label: LabelGeometry, byLayer: Map<string, LayerSnapshot>): LabelStyle | null {
+  const layer = byLayer.get(label.layerId);
+  if (!layer) return null;
+  return label.subId
+    ? (layer.roadSubLayers.find((sub) => sub.id === label.subId)?.labelStyle ?? layer.labelStyle)
+    : layer.labelStyle;
+}
+
+/** `label` with its glyphs scaled by `k` about its anchor, standing in for a fresh layout. */
+function scaledLabel(label: LabelGeometry, style: LabelStyle, k: number): LabelGeometry {
+  const { x: ax, y: ay } = label.anchor;
+  const scaleRun = (run: LabelRun, about: boolean): LabelRun => ({
+    glyphs: run.glyphs.map((glyph) => {
+      const m = glyph.matrix;
+      // Upright runs are drawn relative to the anchor, so scaling about the origin is scaling about the anchor.
+      const ox = about ? 0 : ax;
+      const oy = about ? 0 : ay;
+      return {
+        ...glyph,
+        matrix: {
+          a: m.a * k,
+          b: m.b * k,
+          c: m.c * k,
+          d: m.d * k,
+          e: (m.e - ox) * k + ox,
+          f: (m.f - oy) * k + oy,
+        },
+      };
+    }),
+  });
+  const b = label.bounds;
+  return {
+    ...label,
+    style,
+    forward: scaleRun(label.forward, label.upright),
+    reverse: label.reverse ? scaleRun(label.reverse, label.upright) : undefined,
+    bounds: {
+      x: ax + (b.x - ax) * k,
+      y: ay + (b.y - ay) * k,
+      width: b.width * k,
+      height: b.height * k,
+    },
+  };
+}
+
+/**
+ * Applies the layers' current label styles to the labels already placed, so a
+ * style change shows on the next frame. Paint fields are copied over, and a
+ * new font size scales the existing glyphs about their anchors. That is only
+ * an approximation of a fresh layout (spacing along a curve does not change),
+ * and the asynchronous layout replaces it as soon as it finishes.
+ */
+function restyleLabels(): void {
   const byLayer = new Map<string, LayerSnapshot>();
   for (const layer of layers) byLayer.set(layer.id, layer);
   labels = labels.map((label) => {
-    const layer = byLayer.get(label.layerId);
-    if (!layer) return label;
-    const style = label.subId
-      ? (layer.roadSubLayers.find((sub) => sub.id === label.subId)?.labelStyle ?? layer.labelStyle)
-      : layer.labelStyle;
-    return { ...label, style };
+    const style = labelStyleFor(label, byLayer);
+    if (!style) return label;
+    const k = label.style.fontSize > 0 ? style.fontSize / label.style.fontSize : 1;
+    return k === 1 || !Number.isFinite(k) || k <= 0 ? { ...label, style } : scaledLabel(label, style, k);
   });
 }
 
@@ -159,35 +214,64 @@ async function currentRegistry(): Promise<FontRegistry> {
 }
 
 /**
- * Places labels for the current project and turns them into glyphs. Runs after
- * the first draw so the map appears at once and the names follow.
+ * The registry once it has been built, so a style change can lay labels out
+ * inside the draw that shows it. Dropped whenever the font files change.
+ */
+let readyRegistry: FontRegistry | null = null;
+
+/** Label layout that takes less than this runs inside the draw that shows a style change. */
+const SYNC_LABEL_BUDGET_MS = 30;
+
+function primeRegistry(): Promise<FontRegistry> {
+  if (readyRegistry) return Promise.resolve(readyRegistry);
+  return currentRegistry().then((registry) => {
+    readyRegistry = registry;
+    return registry;
+  });
+}
+
+/** Places labels for the current layers and turns them into glyph geometry. */
+function layoutLabels(registry: FontRegistry, sceneOrigin: { x: number; y: number }) {
+  const started = performance.now();
+  const layout = computeLabelLayout(layers, layersBaseZoom, 1, new TextMeasurer(registry));
+  const built: LabelGeometry[] = [];
+  const seen = new Map<string, number>();
+  for (const placed of layout.lineLabels) {
+    const streetKey = `${placed.layerId}|${placed.featureId}`;
+    const index = seen.get(streetKey) ?? 0;
+    seen.set(streetKey, index + 1);
+    built.push(buildLineLabel(placed, index, placed.centerDist, sceneOrigin));
+  }
+  for (const placed of layout.pointLabels) built.push(buildPointLabel(placed, sceneOrigin));
+  const fits: Record<string, LayerLabelFit> = {};
+  for (const layer of layers) fits[layer.id] = layerLabelFit(layer, layout);
+  return { built, fits, ms: performance.now() - started };
+}
+
+function adoptLabels(
+  result: ReturnType<typeof layoutLabels>,
+  placementKey: string,
+  sceneOrigin: { x: number; y: number },
+): void {
+  labels = result.built;
+  labelFits = result.fits;
+  lastPlacementKey = placementKey;
+  labelsOrigin = { x: sceneOrigin.x, y: sceneOrigin.y };
+  labelMs = result.ms;
+}
+
+/**
+ * Places labels for the current project in the background, for when the font
+ * registry is not ready yet or the fonts changed.
  */
 async function buildLabels(token: number, placementKey: string): Promise<void> {
   try {
-    const registry = await currentRegistry();
+    const registry = await primeRegistry();
     if (token !== labelToken || !scene) return;
-    const started = performance.now();
-    const layout = computeLabelLayout(layers, layersBaseZoom, 1, new TextMeasurer(registry));
-    const origin = scene.origin;
-    const built: LabelGeometry[] = [];
-    const seen = new Map<string, number>();
-    for (const placed of layout.lineLabels) {
-      const streetKey = `${placed.layerId}|${placed.featureId}`;
-      const index = seen.get(streetKey) ?? 0;
-      seen.set(streetKey, index + 1);
-      built.push(buildLineLabel(placed, index, placed.centerDist, origin));
-    }
-    for (const placed of layout.pointLabels) built.push(buildPointLabel(placed, origin));
-    const fits: Record<string, LayerLabelFit> = {};
-    for (const layer of layers) {
-      fits[layer.id] = layerLabelFit(layer, layout);
-    }
+    const sceneOrigin = scene.origin;
+    const result = layoutLabels(registry, sceneOrigin);
     if (token !== labelToken) return;
-    labels = built;
-    labelFits = fits;
-    lastPlacementKey = placementKey;
-    labelsOrigin = { x: origin.x, y: origin.y };
-    labelMs = performance.now() - started;
+    adoptLabels(result, placementKey, sceneOrigin);
     drawNow(null);
   } catch (error) {
     if (token !== labelToken) return;
@@ -210,21 +294,23 @@ function scheduleRedraw(): void {
 scope.addEventListener('message', (event) => {
   const message = event.data;
   switch (message.type) {
-    case 'init': {
-      canvas = message.canvas;
-      ctx = canvas.getContext('2d');
-      if (!ctx) {
-        scope.postMessage({ type: 'error', message: 'The map canvas could not be created.' });
-      }
-      break;
-    }
     case 'surface': {
       viewport = { width: message.width, height: message.height };
       dpr = message.dpr;
-      if (canvas) {
-        const metrics = surfaceMetrics(viewport, dpr);
-        canvas.width = Math.max(1, Math.round(metrics.cssWidth * dpr));
-        canvas.height = Math.max(1, Math.round(metrics.cssHeight * dpr));
+      const metrics = surfaceMetrics(viewport, dpr);
+      const width = Math.max(1, Math.round(metrics.cssWidth * dpr));
+      const height = Math.max(1, Math.round(metrics.cssHeight * dpr));
+      if (!canvas || !ctx) {
+        // The worker owns its canvas; frames leave it as ImageBitmaps.
+        canvas = new OffscreenCanvas(width, height);
+        ctx = canvas.getContext('2d');
+        if (!ctx) {
+          scope.postMessage({ type: 'error', message: 'The map canvas could not be created.' });
+          break;
+        }
+      } else if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
       }
       drawNow(null);
       break;
@@ -239,12 +325,22 @@ scope.addEventListener('message', (event) => {
         const sameOrigin =
           labelsOrigin !== null && labelsOrigin.x === scene.origin.x && labelsOrigin.y === scene.origin.y;
         if (nextPlacementKey === lastPlacementKey && sameOrigin) {
-          refreshLabelPaintStyles();
+          restyleLabels();
           drawNow(null);
         } else {
           labelToken += 1;
-          drawNow(null);
-          void buildLabels(labelToken, nextPlacementKey);
+          if (readyRegistry && labelMs < SYNC_LABEL_BUDGET_MS) {
+            // Placement is cheap enough to run inside this draw, so label
+            // changes land on the same frame as every other style change.
+            adoptLabels(layoutLabels(readyRegistry, scene.origin), nextPlacementKey, scene.origin);
+            drawNow(null);
+          } else {
+            // Too slow to wait for: show the existing labels restyled now and
+            // swap in the real layout when it is done.
+            if (sameOrigin) restyleLabels();
+            drawNow(null);
+            void buildLabels(labelToken, nextPlacementKey);
+          }
         }
       } catch (error) {
         scene = null;
@@ -267,6 +363,7 @@ scope.addEventListener('message', (event) => {
     }
     case 'fonts': {
       fontFiles = message.fonts;
+      readyRegistry = null;
       lastPlacementKey = null;
       if (scene) {
         // Keep the old labels on screen until the new ones are ready.
