@@ -99,7 +99,10 @@ select {
 }
 
 .dirty-dot.saved {
-  background: var(--nolli-ok);
+  /* hollow ring vs. solid dot: state is not carried by colour alone */
+  box-sizing: border-box;
+  border: 2px solid var(--nolli-ok);
+  background: transparent;
 }
 
 .dirty-dot.edited {
@@ -116,7 +119,7 @@ select {
 
 .toolbar {
   display: grid;
-  grid-template-columns: var(--nolli-left-panel) 1fr var(--nolli-right-panel);
+  grid-template-columns: var(--nolli-left-panel) minmax(0, 1fr) var(--nolli-right-panel);
   align-items: center;
   height: var(--nolli-toolbar-h);
   border-bottom: 1px solid var(--nolli-hairline);
@@ -254,7 +257,7 @@ select {
 
 .workspace {
   display: grid;
-  grid-template-columns: var(--nolli-left-panel) 1fr var(--nolli-right-panel);
+  grid-template-columns: var(--nolli-left-panel) minmax(0, 1fr) var(--nolli-right-panel);
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -1301,6 +1304,7 @@ select {
 }
 
 .map-hud {
+  max-width: calc(100% - 70px); /* leave the zoom buttons free on narrow windows */
   position: absolute;
   top: 10px;
   left: 10px;
@@ -1786,4 +1790,20 @@ select {
   padding: 4px 8px;
   font-size: 11px;
   color: #d93a3a;
+}
+
+/* Narrow windows and browser zoom: keep every toolbar action reachable (A11-3). */
+@media (max-width: 1100px) {
+  .toolbar-right .btn-label {
+    display: none;
+  }
+
+  /* Phase names stay (words beat icons); their icons give way instead. */
+  .phase-tab svg {
+    display: none;
+  }
+
+  .phase-tab {
+    padding: 0 8px;
+  }
 }

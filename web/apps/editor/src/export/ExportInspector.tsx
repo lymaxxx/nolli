@@ -100,7 +100,7 @@ export function ExportInspector({ project, onExport }: Props) {
               ? 'Names become shapes. They look the same everywhere and in every script, but cannot be edited as text.'
               : 'Names stay editable text. They show whatever font the viewer has, so install the project fonts first. Illustrator flattens curved names on import.'}
           </p>
-          <PropRow label="Bounds">
+          <PropRow label="Bounds in file">
             <SwitchToggle checked={embedBBoxMeta} onChange={setEmbedBBoxMeta} ariaLabel="Write the area bounds into the file" />
           </PropRow>
         </CollapsibleSection>

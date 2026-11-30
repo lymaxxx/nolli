@@ -753,7 +753,7 @@ export function StyleInspector({
                     onEditLayer(selectedLayer.id, (layer) => resetManualEdits(layer))
                   }
                 >
-                  <Icon name="rotate-ccw" size={14} /> Reset to Layer Settings
+                  <Icon name="rotate-ccw" size={14} /> Reset to layer settings
                 </button>
               </CollapsibleSection>
             )}

@@ -529,6 +529,8 @@ export function ProjectFiles() {
               {project && (
                 <span
                   className={`dirty-dot${isDirty ? ' edited' : ' saved'}`}
+                  role="img"
+                  aria-label={isDirty ? 'Unsaved changes' : 'All changes saved'}
                   title={isDirty ? 'Edited (unsaved changes)' : 'Saved'}
                   data-testid="project-status-dot"
                 />
@@ -643,7 +645,7 @@ export function ProjectFiles() {
             >
               <Icon name="sliders-horizontal" size={14} /> Style
             </button>
-            <button type="button" className="phase-tab" disabled title="Signs phase (M8)">
+            <button type="button" className="phase-tab" disabled title="Signs are not available yet">
               <Icon name="signpost" size={14} /> Signs
             </button>
             <button
@@ -664,15 +666,17 @@ export function ProjectFiles() {
             className="primary"
             onClick={() => void openProject()}
             disabled={busy}
+            title="Open project…"
           >
-            <Icon name="folder-open" size={14} /> Open project…
+            <Icon name="folder-open" size={14} /> <span className="btn-label">Open project…</span>
           </button>
           <button
             type="button"
             onClick={() => void saveProject()}
             disabled={busy || !project}
+            title="Save as .nolli"
           >
-            <Icon name="save" size={14} /> Save as .nolli
+            <Icon name="save" size={14} /> <span className="btn-label">Save as .nolli</span>
           </button>
         </div>
       </div>
@@ -791,7 +795,7 @@ export function ProjectFiles() {
         <div className="statusbar-left">
           {project && summary ? (
             <span>
-              Zoom {(liveCamera?.zoom ?? project.baseZoom).toFixed(1)} · Version {summary.version} ·{' '}
+              Zoom {(liveCamera?.zoom ?? project.baseZoom).toFixed(1)} ·{' '}
               {summary.layerCount} layers · {summary.featureCount.toLocaleString()} features
               {summary.bounds ? ` · Bounds ${summary.bounds}` : ''}
             </span>
