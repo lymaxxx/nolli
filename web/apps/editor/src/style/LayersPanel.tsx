@@ -134,7 +134,7 @@ export function LayersPanel({
                 <Icon name="map" size={16} />
               </span>
               <span className="layer-name">Map</span>
-              <span className="layer-count">Z {project.baseZoom}</span>
+              <span className="layer-count">Z {project.baseZoom.toFixed(1)}</span>
             </div>
 
             <div className="layers-overline">MAP LAYERS</div>

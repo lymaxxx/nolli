@@ -1,5 +1,5 @@
 import type { LayerKind } from '@nolli/core';
-import { FolderOpen, Monitor, Moon, RotateCcw, Save, Sun, Upload, type LucideIcon } from 'lucide-react';
+import { FolderOpen, Monitor, Moon, RotateCcw, Save, ScanEye, Sun, Upload, type LucideIcon } from 'lucide-react';
 
 export type IconName =
   | 'chevron-down'
@@ -53,7 +53,8 @@ export type IconName =
   | 'folder-open'
   | 'save'
   | 'upload'
-  | 'rotate-ccw';
+  | 'rotate-ccw'
+  | 'scan-eye';
 
 /** Icons drawn by the Lucide package; the rest of the set is drawn by hand below. */
 const LUCIDE: Partial<Record<IconName, LucideIcon>> = {
@@ -64,6 +65,7 @@ const LUCIDE: Partial<Record<IconName, LucideIcon>> = {
   save: Save,
   upload: Upload,
   'rotate-ccw': RotateCcw,
+  'scan-eye': ScanEye,
 };
 
 export function layerKindIcon(kind: LayerKind): IconName {
