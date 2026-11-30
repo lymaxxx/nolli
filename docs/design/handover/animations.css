@@ -1,0 +1,70 @@
+:root {
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 240ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.road-type-row {
+  transition: background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+.road-type-row:hover { background-color: var(--mc-field); }
+.road-type-row[aria-selected="true"] { background-color: var(--mc-accent-soft); }
+.road-type-row[data-enabled="false"] .name { color: var(--mc-text-3); }
+.road-type-row .visibility { transition: opacity var(--motion-fast) var(--ease-out); }
+
+.road-type-row.is-dragging {
+  transform: scale(1.02);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);
+  transition: transform var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+}
+.road-type-row.is-shifting { transition: transform var(--motion-base) var(--ease-out); }
+
+.group-header .chevron { transition: transform var(--motion-slow) var(--ease-out); }
+.group-header[aria-expanded="true"] .chevron { transform: rotate(90deg); }
+.group-body {
+  overflow: hidden;
+  transition: height var(--motion-slow) var(--ease-out),
+    opacity var(--motion-slow) var(--ease-out);
+}
+.group-body[hidden] { height: 0; opacity: 0; }
+
+.checkbox { transition: background-color var(--motion-fast) var(--ease-out),
+  border-color var(--motion-fast) var(--ease-out); }
+.checkbox .mark {
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+.checkbox[data-state="on"] .mark,
+.checkbox[data-state="mixed"] .mark { opacity: 1; transform: scale(1); }
+
+.action-button {
+  transition: background-color var(--motion-fast) var(--ease-out),
+    transform 80ms var(--ease-out);
+}
+.action-button:active { transform: scale(0.98); }
+.action-button.is-loading .icon { animation: spin 800ms linear infinite; }
+
+.mode-tab-underline { transition: transform var(--motion-base) var(--ease-out), width var(--motion-base) var(--ease-out); }
+
+.layer-count { opacity: 0; transition: opacity var(--motion-base) var(--ease-out); }
+.layers-loaded .layer-count { opacity: 1; transition-delay: calc(var(--i, 0) * 20ms); }
+.absent-types { opacity: 0.7; transition: opacity var(--motion-base) var(--ease-out); }
+
+.area-outline { stroke-dasharray: 8 6; animation: march 1.2s linear infinite; }
+.area-outline.is-dragging { animation-play-state: paused; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes march { to { stroke-dashoffset: -14; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transform: none !important;
+    transition-property: opacity, background-color, border-color, color !important;
+  }
+}

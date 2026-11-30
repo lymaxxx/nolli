@@ -1,0 +1,4680 @@
+{
+ "Titlebar/macOS": {
+  "type": "frame",
+  "name": "Titlebar/macOS",
+  "width": "fill_container",
+  "height": 40,
+  "fill": "#EDEDF0",
+  "alignItems": "end",
+  "children": [
+   {
+    "type": "frame",
+    "name": "App cluster",
+    "height": 40,
+    "gap": 10,
+    "padding": [
+     0,
+     10,
+     0,
+     14
+    ],
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "frame",
+      "name": "Window controls",
+      "gap": 8,
+      "padding": [
+       0,
+       6,
+       0,
+       0
+      ],
+      "children": [
+       {
+        "type": "ellipse",
+        "name": "Light",
+        "fill": "#FF5F57",
+        "width": 12,
+        "height": 12
+       },
+       {
+        "type": "ellipse",
+        "name": "Light",
+        "fill": "#FEBC2E",
+        "width": 12,
+        "height": 12
+       },
+       {
+        "type": "ellipse",
+        "name": "Light",
+        "fill": "#28C840",
+        "width": 12,
+        "height": 12
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "App menu",
+      "height": 28,
+      "cornerRadius": 6,
+      "gap": 7,
+      "padding": [
+       0,
+       8,
+       0,
+       4
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "frame",
+        "name": "Nolli mark",
+        "width": 20,
+        "height": 20,
+        "fill": "#2563EB",
+        "cornerRadius": 6,
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "text",
+          "fill": "#FFFFFF",
+          "content": "N",
+          "fontFamily": "Inter",
+          "fontSize": 12,
+          "fontWeight": "700"
+         }
+        ]
+       },
+       {
+        "type": "text",
+        "fill": "#18181B",
+        "content": "Nolli",
+        "fontFamily": "Inter",
+        "fontSize": 13,
+        "fontWeight": "700",
+        "letterSpacing": -0.2
+       },
+       {
+        "type": "icon",
+        "width": 12,
+        "height": 12,
+        "icon": "chevron-down",
+        "library": "lucide",
+        "fill": "#A1A1AA"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Project tabs",
+    "gap": 2,
+    "padding": [
+     0,
+     0,
+     0,
+     2
+    ],
+    "alignItems": "end",
+    "children": [
+     {
+      "type": "frame",
+      "name": "Tab: Penrith",
+      "height": 34,
+      "fill": "#FFFFFF",
+      "cornerRadius": [
+       8,
+       8,
+       0,
+       0
+      ],
+      "gap": 8,
+      "padding": [
+       0,
+       10,
+       0,
+       12
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "map",
+        "library": "lucide",
+        "fill": "#2563EB"
+       },
+       {
+        "type": "text",
+        "fill": "#18181B",
+        "content": "Penrith",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "600"
+       },
+       {
+        "type": "ellipse",
+        "name": "Saved dot",
+        "fill": "#16A34A",
+        "width": 6,
+        "height": 6
+       },
+       {
+        "type": "frame",
+        "name": "Close",
+        "width": 18,
+        "height": 18,
+        "cornerRadius": 4,
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "icon",
+          "width": 12,
+          "height": 12,
+          "icon": "x",
+          "library": "lucide",
+          "fill": "#A1A1AA"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Tab: Harbour district",
+      "height": 34,
+      "fill": "#00000000",
+      "cornerRadius": [
+       8,
+       8,
+       0,
+       0
+      ],
+      "gap": 8,
+      "padding": [
+       0,
+       10,
+       0,
+       12
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "map",
+        "library": "lucide",
+        "fill": "#A1A1AA"
+       },
+       {
+        "type": "text",
+        "fill": "#71717A",
+        "content": "Harbour district",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "500"
+       },
+       {
+        "type": "frame",
+        "name": "Close",
+        "width": 18,
+        "height": 18,
+        "cornerRadius": 4,
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "icon",
+          "width": 12,
+          "height": 12,
+          "icon": "x",
+          "library": "lucide",
+          "fill": "#A1A1AA"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "New project",
+      "width": 30,
+      "height": 34,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "plus",
+        "library": "lucide",
+        "fill": "#71717A"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Drag region",
+    "width": "fill_container",
+    "height": 1
+   },
+   {
+    "type": "frame",
+    "name": "Account cluster",
+    "height": 40,
+    "gap": 6,
+    "padding": [
+     0,
+     12,
+     0,
+     10
+    ],
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "frame",
+      "name": "Help",
+      "width": 28,
+      "height": 28,
+      "cornerRadius": 6,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "circle-question-mark",
+        "library": "lucide",
+        "fill": "#71717A"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Settings",
+      "width": 28,
+      "height": 28,
+      "cornerRadius": 6,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "settings",
+        "library": "lucide",
+        "fill": "#71717A"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Account",
+      "width": 26,
+      "height": 26,
+      "fill": "#EAF1FF",
+      "cornerRadius": 13,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "user",
+        "library": "lucide",
+        "fill": "#2563EB"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "Titlebar/Windows": {
+  "type": "frame",
+  "name": "Titlebar/Windows",
+  "width": "fill_container",
+  "height": 40,
+  "fill": "#EDEDF0",
+  "alignItems": "end",
+  "children": [
+   {
+    "type": "frame",
+    "name": "App cluster",
+    "height": 40,
+    "gap": 10,
+    "padding": [
+     0,
+     10
+    ],
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "frame",
+      "name": "App menu",
+      "height": 28,
+      "cornerRadius": 6,
+      "gap": 7,
+      "padding": [
+       0,
+       8,
+       0,
+       4
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "frame",
+        "name": "Nolli mark",
+        "width": 20,
+        "height": 20,
+        "fill": "#2563EB",
+        "cornerRadius": 6,
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "text",
+          "fill": "#FFFFFF",
+          "content": "N",
+          "fontFamily": "Inter",
+          "fontSize": 12,
+          "fontWeight": "700"
+         }
+        ]
+       },
+       {
+        "type": "text",
+        "fill": "#18181B",
+        "content": "Nolli",
+        "fontFamily": "Inter",
+        "fontSize": 13,
+        "fontWeight": "700",
+        "letterSpacing": -0.2
+       },
+       {
+        "type": "icon",
+        "width": 12,
+        "height": 12,
+        "icon": "chevron-down",
+        "library": "lucide",
+        "fill": "#A1A1AA"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Project tabs",
+    "gap": 2,
+    "padding": [
+     0,
+     0,
+     0,
+     2
+    ],
+    "alignItems": "end",
+    "children": [
+     {
+      "type": "frame",
+      "name": "Tab: Penrith",
+      "height": 34,
+      "fill": "#FFFFFF",
+      "cornerRadius": [
+       8,
+       8,
+       0,
+       0
+      ],
+      "gap": 8,
+      "padding": [
+       0,
+       10,
+       0,
+       12
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "map",
+        "library": "lucide",
+        "fill": "#2563EB"
+       },
+       {
+        "type": "text",
+        "fill": "#18181B",
+        "content": "Penrith",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "600"
+       },
+       {
+        "type": "ellipse",
+        "name": "Saved dot",
+        "fill": "#16A34A",
+        "width": 6,
+        "height": 6
+       },
+       {
+        "type": "frame",
+        "name": "Close",
+        "width": 18,
+        "height": 18,
+        "cornerRadius": 4,
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "icon",
+          "width": 12,
+          "height": 12,
+          "icon": "x",
+          "library": "lucide",
+          "fill": "#A1A1AA"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Tab: Harbour district",
+      "height": 34,
+      "fill": "#00000000",
+      "cornerRadius": [
+       8,
+       8,
+       0,
+       0
+      ],
+      "gap": 8,
+      "padding": [
+       0,
+       10,
+       0,
+       12
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "map",
+        "library": "lucide",
+        "fill": "#A1A1AA"
+       },
+       {
+        "type": "text",
+        "fill": "#71717A",
+        "content": "Harbour district",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "500"
+       },
+       {
+        "type": "frame",
+        "name": "Close",
+        "width": 18,
+        "height": 18,
+        "cornerRadius": 4,
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "icon",
+          "width": 12,
+          "height": 12,
+          "icon": "x",
+          "library": "lucide",
+          "fill": "#A1A1AA"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "New project",
+      "width": 30,
+      "height": 34,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "plus",
+        "library": "lucide",
+        "fill": "#71717A"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Drag region",
+    "width": "fill_container",
+    "height": 1
+   },
+   {
+    "type": "frame",
+    "name": "Account cluster",
+    "height": 40,
+    "padding": [
+     0,
+     0,
+     0,
+     10
+    ],
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "frame",
+      "name": "Help",
+      "width": 28,
+      "height": 28,
+      "cornerRadius": 6,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "circle-question-mark",
+        "library": "lucide",
+        "fill": "#71717A"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Settings",
+      "width": 28,
+      "height": 28,
+      "cornerRadius": 6,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "settings",
+        "library": "lucide",
+        "fill": "#71717A"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Account",
+      "width": 26,
+      "height": 26,
+      "fill": "#EAF1FF",
+      "cornerRadius": 13,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "user",
+        "library": "lucide",
+        "fill": "#2563EB"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Spacer",
+      "width": 6,
+      "height": 1
+     },
+     {
+      "type": "frame",
+      "name": "Win minus",
+      "width": 46,
+      "height": 40,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "minus",
+        "library": "lucide",
+        "fill": "#18181B"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Win square",
+      "width": 46,
+      "height": 40,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 12,
+        "height": 12,
+        "icon": "square",
+        "library": "lucide",
+        "fill": "#18181B"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Win x",
+      "width": 46,
+      "height": 40,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "x",
+        "library": "lucide",
+        "fill": "#18181B"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "Titlebar/Linux": {
+  "type": "frame",
+  "name": "Titlebar/Linux",
+  "width": "fill_container",
+  "height": 40,
+  "fill": "#EDEDF0",
+  "alignItems": "end",
+  "children": [
+   {
+    "type": "frame",
+    "name": "App cluster",
+    "height": 40,
+    "gap": 10,
+    "padding": [
+     0,
+     10
+    ],
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "frame",
+      "name": "App menu",
+      "height": 28,
+      "cornerRadius": 6,
+      "gap": 7,
+      "padding": [
+       0,
+       8,
+       0,
+       4
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "frame",
+        "name": "Nolli mark",
+        "width": 20,
+        "height": 20,
+        "fill": "#2563EB",
+        "cornerRadius": 6,
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "text",
+          "fill": "#FFFFFF",
+          "content": "N",
+          "fontFamily": "Inter",
+          "fontSize": 12,
+          "fontWeight": "700"
+         }
+        ]
+       },
+       {
+        "type": "text",
+        "fill": "#18181B",
+        "content": "Nolli",
+        "fontFamily": "Inter",
+        "fontSize": 13,
+        "fontWeight": "700",
+        "letterSpacing": -0.2
+       },
+       {
+        "type": "icon",
+        "width": 12,
+        "height": 12,
+        "icon": "chevron-down",
+        "library": "lucide",
+        "fill": "#A1A1AA"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Project tabs",
+    "gap": 2,
+    "padding": [
+     0,
+     0,
+     0,
+     2
+    ],
+    "alignItems": "end",
+    "children": [
+     {
+      "type": "frame",
+      "name": "Tab: Penrith",
+      "height": 34,
+      "fill": "#FFFFFF",
+      "cornerRadius": [
+       8,
+       8,
+       0,
+       0
+      ],
+      "gap": 8,
+      "padding": [
+       0,
+       10,
+       0,
+       12
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "map",
+        "library": "lucide",
+        "fill": "#2563EB"
+       },
+       {
+        "type": "text",
+        "fill": "#18181B",
+        "content": "Penrith",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "600"
+       },
+       {
+        "type": "ellipse",
+        "name": "Saved dot",
+        "fill": "#16A34A",
+        "width": 6,
+        "height": 6
+       },
+       {
+        "type": "frame",
+        "name": "Close",
+        "width": 18,
+        "height": 18,
+        "cornerRadius": 4,
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "icon",
+          "width": 12,
+          "height": 12,
+          "icon": "x",
+          "library": "lucide",
+          "fill": "#A1A1AA"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Tab: Harbour district",
+      "height": 34,
+      "fill": "#00000000",
+      "cornerRadius": [
+       8,
+       8,
+       0,
+       0
+      ],
+      "gap": 8,
+      "padding": [
+       0,
+       10,
+       0,
+       12
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "map",
+        "library": "lucide",
+        "fill": "#A1A1AA"
+       },
+       {
+        "type": "text",
+        "fill": "#71717A",
+        "content": "Harbour district",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "500"
+       },
+       {
+        "type": "frame",
+        "name": "Close",
+        "width": 18,
+        "height": 18,
+        "cornerRadius": 4,
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "icon",
+          "width": 12,
+          "height": 12,
+          "icon": "x",
+          "library": "lucide",
+          "fill": "#A1A1AA"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "New project",
+      "width": 30,
+      "height": 34,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "plus",
+        "library": "lucide",
+        "fill": "#71717A"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Drag region",
+    "width": "fill_container",
+    "height": 1
+   },
+   {
+    "type": "frame",
+    "name": "Account cluster",
+    "height": 40,
+    "gap": 6,
+    "padding": [
+     0,
+     12,
+     0,
+     10
+    ],
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "frame",
+      "name": "Help",
+      "width": 28,
+      "height": 28,
+      "cornerRadius": 6,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "circle-question-mark",
+        "library": "lucide",
+        "fill": "#71717A"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Settings",
+      "width": 28,
+      "height": 28,
+      "cornerRadius": 6,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "settings",
+        "library": "lucide",
+        "fill": "#71717A"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Account",
+      "width": 26,
+      "height": 26,
+      "fill": "#EAF1FF",
+      "cornerRadius": 13,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "user",
+        "library": "lucide",
+        "fill": "#2563EB"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Spacer",
+      "width": 6,
+      "height": 1
+     },
+     {
+      "type": "frame",
+      "name": "Linux minus",
+      "width": 24,
+      "height": 24,
+      "fill": "#E0E0E5",
+      "cornerRadius": 12,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 12,
+        "height": 12,
+        "icon": "minus",
+        "library": "lucide",
+        "fill": "#18181B"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Linux maximize-2",
+      "width": 24,
+      "height": 24,
+      "fill": "#E0E0E5",
+      "cornerRadius": 12,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 12,
+        "height": 12,
+        "icon": "maximize-2",
+        "library": "lucide",
+        "fill": "#18181B"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Linux x",
+      "width": 24,
+      "height": 24,
+      "fill": "#E0E0E5",
+      "cornerRadius": 12,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 12,
+        "height": 12,
+        "icon": "x",
+        "library": "lucide",
+        "fill": "#18181B"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "Status Bar": {
+  "type": "frame",
+  "name": "Status Bar",
+  "width": "fill_container",
+  "height": 24,
+  "stroke": "#ECECEE",
+  "strokeWidth": {
+   "top": 1
+  },
+  "padding": [
+   0,
+   14
+  ],
+  "justifyContent": "space_between",
+  "alignItems": "center",
+  "children": [
+   {
+    "type": "text",
+    "fill": "#71717A",
+    "content": "Zoom 17.0 · 1,243 roads",
+    "fontFamily": "Inter",
+    "fontSize": 11,
+    "fontWeight": "normal"
+   },
+   {
+    "type": "text",
+    "fill": "#71717A",
+    "content": "Opened Penrith.nolli",
+    "fontFamily": "Inter",
+    "fontSize": 11,
+    "fontWeight": "normal"
+   }
+  ]
+ },
+ "Mode Tab": {
+  "variants": {
+   "state": [
+    "inactive",
+    "active"
+   ]
+  },
+  "items": [
+   {
+    "axes": {
+     "state": "inactive"
+    },
+    "name": "Mode Tab inactive",
+    "tree": {
+     "type": "frame",
+     "name": "Mode Tab inactive",
+     "height": 52,
+     "stroke": "#00000000",
+     "strokeWidth": {
+      "bottom": 2
+     },
+     "strokeAlignment": "inner",
+     "gap": 6,
+     "padding": [
+      0,
+      14
+     ],
+     "alignItems": "center",
+     "children": [
+      {
+       "type": "icon",
+       "name": "Icon",
+       "width": 14,
+       "height": 14,
+       "icon": "sliders-horizontal",
+       "library": "lucide",
+       "fill": "#A1A1AA"
+      },
+      {
+       "type": "text",
+       "name": "Label",
+       "fill": "#71717A",
+       "content": "Style",
+       "fontFamily": "Inter",
+       "fontSize": 13,
+       "fontWeight": "500"
+      }
+     ]
+    }
+   },
+   {
+    "axes": {
+     "state": "active"
+    },
+    "name": "Mode Tab active",
+    "tree": {
+     "type": "frame",
+     "name": "Mode Tab active",
+     "height": 52,
+     "stroke": "#2563EB",
+     "strokeWidth": {
+      "bottom": 2
+     },
+     "strokeAlignment": "inner",
+     "gap": 6,
+     "padding": [
+      0,
+      14
+     ],
+     "alignItems": "center",
+     "children": [
+      {
+       "type": "icon",
+       "name": "Icon",
+       "width": 14,
+       "height": 14,
+       "icon": "sliders-horizontal",
+       "library": "lucide",
+       "fill": "#2563EB"
+      },
+      {
+       "type": "text",
+       "name": "Label",
+       "fill": "#18181B",
+       "content": "Style",
+       "fontFamily": "Inter",
+       "fontSize": 13,
+       "fontWeight": "600"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "Toolbar": {
+  "type": "frame",
+  "name": "Toolbar",
+  "width": "fill_container",
+  "height": 52,
+  "stroke": "#ECECEE",
+  "strokeWidth": {
+   "bottom": 1
+  },
+  "alignItems": "center",
+  "children": [
+   {
+    "type": "frame",
+    "name": "Zone: Document",
+    "width": 256,
+    "height": "fill_container",
+    "stroke": "#ECECEE",
+    "strokeWidth": {
+     "right": 1
+    },
+    "gap": 4,
+    "padding": [
+     0,
+     14
+    ],
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "frame",
+      "name": "Toggle panels",
+      "width": 28,
+      "height": 28,
+      "cornerRadius": 6,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "panel-left",
+        "library": "lucide",
+        "fill": "#71717A"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Undo",
+      "width": 28,
+      "height": 28,
+      "cornerRadius": 6,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "undo-2",
+        "library": "lucide",
+        "fill": "#71717A"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Redo",
+      "width": 28,
+      "height": 28,
+      "cornerRadius": 6,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "redo-2",
+        "library": "lucide",
+        "fill": "#71717A"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Zone: Map",
+    "width": "fill_container",
+    "height": "fill_container",
+    "padding": [
+     0,
+     14
+    ],
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "frame",
+      "name": "Map data",
+      "width": 300,
+      "gap": 10,
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "frame",
+        "name": "Search",
+        "width": "fill_container",
+        "height": 30,
+        "fill": "#F4F4F5",
+        "cornerRadius": 8,
+        "gap": 8,
+        "padding": [
+         0,
+         10
+        ],
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "icon",
+          "width": 14,
+          "height": 14,
+          "icon": "search",
+          "library": "lucide",
+          "fill": "#A1A1AA"
+         },
+         {
+          "type": "text",
+          "fill": "#A1A1AA",
+          "content": "Search location",
+          "fontFamily": "Inter",
+          "fontSize": 12,
+          "fontWeight": "normal"
+         }
+        ]
+       },
+       {
+        "type": "frame",
+        "name": "Fetch data",
+        "height": 30,
+        "cornerRadius": 8,
+        "stroke": "#E5E5E5",
+        "strokeWidth": 1,
+        "gap": 6,
+        "padding": [
+         0,
+         10
+        ],
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "icon",
+          "width": 14,
+          "height": 14,
+          "icon": "refresh-cw",
+          "library": "lucide",
+          "fill": "#18181B"
+         },
+         {
+          "type": "text",
+          "fill": "#18181B",
+          "content": "Fetch data",
+          "fontFamily": "Inter",
+          "fontSize": 12,
+          "fontWeight": "500"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Spacer",
+      "width": "fill_container",
+      "height": 1
+     },
+     {
+      "type": "frame",
+      "name": "Mode tabs",
+      "height": "fill_container",
+      "gap": 4,
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "ref",
+        "component": "Mode Tab",
+        "name": "Tab · Area",
+        "height": "fill_container",
+        "variant": {
+         "state": "inactive"
+        },
+        "overrides": {
+         "Icon": {
+          "icon": "scan"
+         },
+         "Label": {
+          "content": "Area"
+         }
+        }
+       },
+       {
+        "type": "ref",
+        "component": "Mode Tab",
+        "name": "Tab · Style",
+        "height": "fill_container",
+        "variant": {
+         "state": "inactive"
+        },
+        "overrides": {
+         "Icon": {
+          "icon": "sliders-horizontal"
+         },
+         "Label": {
+          "content": "Style"
+         }
+        }
+       },
+       {
+        "type": "ref",
+        "component": "Mode Tab",
+        "name": "Tab · Signs",
+        "height": "fill_container",
+        "variant": {
+         "state": "inactive"
+        },
+        "overrides": {
+         "Icon": {
+          "icon": "signpost"
+         },
+         "Label": {
+          "content": "Signs"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Spacer",
+      "width": "fill_container",
+      "height": 1
+     },
+     {
+      "type": "frame",
+      "name": "Map tools",
+      "width": 300,
+      "gap": 2,
+      "justifyContent": "end",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "frame",
+        "name": "Select",
+        "width": 30,
+        "height": 30,
+        "fill": "#EAF1FF",
+        "cornerRadius": 8,
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "icon",
+          "width": 16,
+          "height": 16,
+          "icon": "mouse-pointer-2",
+          "library": "lucide",
+          "fill": "#2563EB"
+         }
+        ]
+       },
+       {
+        "type": "frame",
+        "name": "Edit",
+        "width": 30,
+        "height": 30,
+        "fill": "#00000000",
+        "cornerRadius": 8,
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "icon",
+          "width": 16,
+          "height": 16,
+          "icon": "pencil-line",
+          "library": "lucide",
+          "fill": "#71717A"
+         }
+        ]
+       },
+       {
+        "type": "frame",
+        "name": "Area",
+        "width": 30,
+        "height": 30,
+        "fill": "#00000000",
+        "cornerRadius": 8,
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "icon",
+          "width": 16,
+          "height": 16,
+          "icon": "square-dashed",
+          "library": "lucide",
+          "fill": "#71717A"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Zone: Output",
+    "width": 300,
+    "height": "fill_container",
+    "stroke": "#ECECEE",
+    "strokeWidth": {
+     "left": 1
+    },
+    "gap": 4,
+    "padding": [
+     0,
+     14
+    ],
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "frame",
+      "name": "File menu",
+      "height": 30,
+      "cornerRadius": 8,
+      "gap": 4,
+      "padding": [
+       0,
+       8
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "file-text",
+        "library": "lucide",
+        "fill": "#71717A"
+       },
+       {
+        "type": "icon",
+        "width": 12,
+        "height": 12,
+        "icon": "chevron-down",
+        "library": "lucide",
+        "fill": "#A1A1AA"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Spacer",
+      "width": "fill_container",
+      "height": 1
+     },
+     {
+      "type": "ref",
+      "component": "J:VSnC2",
+      "name": "Export",
+      "fill": "#2563EB",
+      "padding": [
+       7,
+       14
+      ],
+      "overrides": {
+       "J:WNalu": {
+        "icon": "share"
+       },
+       "J:8tnXG": {
+        "content": "Export",
+        "fontSize": 13
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "Checkbox": {
+  "variants": {
+   "state": [
+    "off",
+    "on",
+    "mixed"
+   ]
+  },
+  "items": [
+   {
+    "axes": {
+     "state": "off"
+    },
+    "name": "Checkbox off",
+    "tree": {
+     "type": "frame",
+     "name": "Checkbox off",
+     "width": 14,
+     "height": 14,
+     "fill": "#00000000",
+     "cornerRadius": 3,
+     "stroke": "#A1A1AA",
+     "strokeWidth": 1,
+     "strokeAlignment": "inner",
+     "justifyContent": "center",
+     "alignItems": "center",
+     "children": [
+      {
+       "type": "icon",
+       "x": 2,
+       "y": 2,
+       "name": "Mark",
+       "enabled": false,
+       "width": 10,
+       "height": 10,
+       "icon": "check",
+       "library": "lucide",
+       "fill": "#FFFFFF"
+      }
+     ]
+    }
+   },
+   {
+    "axes": {
+     "state": "on"
+    },
+    "name": "Checkbox on",
+    "tree": {
+     "type": "frame",
+     "name": "Checkbox on",
+     "width": 14,
+     "height": 14,
+     "fill": "#2563EB",
+     "cornerRadius": 3,
+     "stroke": "#2563EB",
+     "strokeWidth": 1,
+     "strokeAlignment": "inner",
+     "justifyContent": "center",
+     "alignItems": "center",
+     "children": [
+      {
+       "type": "icon",
+       "name": "Mark",
+       "width": 10,
+       "height": 10,
+       "icon": "check",
+       "library": "lucide",
+       "fill": "#FFFFFF"
+      }
+     ]
+    }
+   },
+   {
+    "axes": {
+     "state": "mixed"
+    },
+    "name": "Checkbox mixed",
+    "tree": {
+     "type": "frame",
+     "name": "Checkbox mixed",
+     "width": 14,
+     "height": 14,
+     "fill": "#2563EB",
+     "cornerRadius": 3,
+     "stroke": "#2563EB",
+     "strokeWidth": 1,
+     "strokeAlignment": "inner",
+     "justifyContent": "center",
+     "alignItems": "center",
+     "children": [
+      {
+       "type": "icon",
+       "name": "Mark",
+       "width": 10,
+       "height": 10,
+       "icon": "minus",
+       "library": "lucide",
+       "fill": "#FFFFFF"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "Action Button": {
+  "variants": {
+   "kind": [
+    "outline",
+    "active",
+    "primary"
+   ]
+  },
+  "items": [
+   {
+    "axes": {
+     "kind": "outline"
+    },
+    "name": "Action Button outline",
+    "tree": {
+     "type": "frame",
+     "name": "Action Button outline",
+     "width": 140,
+     "height": 30,
+     "fill": "#00000000",
+     "cornerRadius": 6,
+     "stroke": "#ECECEE",
+     "strokeWidth": 1,
+     "gap": 6,
+     "padding": [
+      0,
+      10
+     ],
+     "justifyContent": "center",
+     "alignItems": "center",
+     "children": [
+      {
+       "type": "icon",
+       "name": "Icon",
+       "width": 13,
+       "height": 13,
+       "icon": "maximize",
+       "library": "lucide",
+       "fill": "#18181B"
+      },
+      {
+       "type": "text",
+       "name": "Label",
+       "fill": "#18181B",
+       "content": "Action",
+       "fontFamily": "Inter",
+       "fontSize": 12,
+       "fontWeight": "500"
+      }
+     ]
+    }
+   },
+   {
+    "axes": {
+     "kind": "active"
+    },
+    "name": "Action Button active",
+    "tree": {
+     "type": "frame",
+     "name": "Action Button active",
+     "width": 140,
+     "height": 30,
+     "fill": "#00000000",
+     "cornerRadius": 6,
+     "stroke": "#2563EB",
+     "strokeWidth": 2,
+     "gap": 6,
+     "padding": [
+      0,
+      10
+     ],
+     "justifyContent": "center",
+     "alignItems": "center",
+     "children": [
+      {
+       "type": "icon",
+       "name": "Icon",
+       "width": 13,
+       "height": 13,
+       "icon": "maximize",
+       "library": "lucide",
+       "fill": "#18181B"
+      },
+      {
+       "type": "text",
+       "name": "Label",
+       "fill": "#18181B",
+       "content": "Action",
+       "fontFamily": "Inter",
+       "fontSize": 12,
+       "fontWeight": "500"
+      }
+     ]
+    }
+   },
+   {
+    "axes": {
+     "kind": "primary"
+    },
+    "name": "Action Button primary",
+    "tree": {
+     "type": "frame",
+     "name": "Action Button primary",
+     "width": 140,
+     "height": 34,
+     "fill": "#2563EB",
+     "cornerRadius": 8,
+     "stroke": "#00000000",
+     "strokeWidth": 1,
+     "gap": 6,
+     "padding": [
+      0,
+      10
+     ],
+     "justifyContent": "center",
+     "alignItems": "center",
+     "children": [
+      {
+       "type": "icon",
+       "name": "Icon",
+       "width": 14,
+       "height": 14,
+       "icon": "maximize",
+       "library": "lucide",
+       "fill": "#FFFFFF"
+      },
+      {
+       "type": "text",
+       "name": "Label",
+       "fill": "#FFFFFF",
+       "content": "Action",
+       "fontFamily": "Inter",
+       "fontSize": 13,
+       "fontWeight": "600"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "Section Header": {
+  "type": "frame",
+  "name": "Section Header",
+  "width": 272,
+  "gap": 6,
+  "alignItems": "center",
+  "children": [
+   {
+    "type": "icon",
+    "name": "Chevron",
+    "width": 12,
+    "height": 12,
+    "icon": "chevron-down",
+    "library": "lucide",
+    "fill": "#71717A"
+   },
+   {
+    "type": "text",
+    "name": "Title",
+    "fill": "#18181B",
+    "content": "Section",
+    "fontFamily": "Inter",
+    "fontSize": 13,
+    "fontWeight": "600"
+   },
+   {
+    "type": "frame",
+    "name": "Spacer",
+    "width": "fill_container",
+    "height": 1
+   },
+   {
+    "type": "text",
+    "name": "Right text",
+    "fill": "#A1A1AA",
+    "content": "6 of 19 selected",
+    "fontFamily": "Inter",
+    "fontSize": 11,
+    "fontWeight": "normal"
+   }
+  ]
+ },
+ "Input Field": {
+  "type": "frame",
+  "name": "Input Field",
+  "width": 200,
+  "height": 30,
+  "fill": "#F4F4F5",
+  "cornerRadius": 6,
+  "padding": [
+   0,
+   10
+  ],
+  "alignItems": "center",
+  "children": [
+   {
+    "type": "text",
+    "name": "Placeholder",
+    "fill": "#A1A1AA",
+    "content": "Search for a place",
+    "fontFamily": "Inter",
+    "fontSize": 12,
+    "fontWeight": "normal"
+   }
+  ]
+ },
+ "Layer Group Header": {
+  "type": "frame",
+  "name": "Layer Group Header",
+  "width": 272,
+  "height": 30,
+  "gap": 8,
+  "alignItems": "center",
+  "children": [
+   {
+    "type": "icon",
+    "name": "Chevron",
+    "width": 12,
+    "height": 12,
+    "icon": "chevron-right",
+    "library": "lucide",
+    "fill": "#71717A"
+   },
+   {
+    "type": "ref",
+    "component": "Checkbox",
+    "name": "Checkbox",
+    "variant": {
+     "state": "off"
+    }
+   },
+   {
+    "type": "text",
+    "name": "Group name",
+    "fill": "#18181B",
+    "content": "Group",
+    "fontFamily": "Inter",
+    "fontSize": 12,
+    "fontWeight": "600"
+   },
+   {
+    "type": "frame",
+    "name": "Spacer",
+    "width": "fill_container",
+    "height": 1
+   },
+   {
+    "type": "text",
+    "name": "Summary",
+    "fill": "#A1A1AA",
+    "content": "0 of 3",
+    "fontFamily": "Inter",
+    "fontSize": 11,
+    "fontWeight": "normal"
+   }
+  ]
+ },
+ "Layer Row": {
+  "type": "frame",
+  "name": "Layer Row",
+  "width": 272,
+  "height": 28,
+  "gap": 8,
+  "padding": [
+   0,
+   0,
+   0,
+   20
+  ],
+  "alignItems": "center",
+  "children": [
+   {
+    "type": "ref",
+    "component": "Checkbox",
+    "name": "Checkbox",
+    "variant": {
+     "state": "on"
+    }
+   },
+   {
+    "type": "icon",
+    "name": "Icon",
+    "width": 14,
+    "height": 14,
+    "icon": "route",
+    "library": "lucide",
+    "fill": "#71717A"
+   },
+   {
+    "type": "text",
+    "name": "Name",
+    "fill": "#18181B",
+    "content": "Layer",
+    "fontFamily": "Inter",
+    "fontSize": 12,
+    "fontWeight": "normal"
+   },
+   {
+    "type": "frame",
+    "name": "Spacer",
+    "width": "fill_container",
+    "height": 1
+   },
+   {
+    "type": "text",
+    "name": "Count",
+    "fill": "#A1A1AA",
+    "content": "0",
+    "fontFamily": "Inter",
+    "fontSize": 11,
+    "fontWeight": "normal"
+   }
+  ]
+ },
+ "Road Type Row": {
+  "variants": {
+   "state": [
+    "default",
+    "selected",
+    "disabled"
+   ]
+  },
+  "items": [
+   {
+    "axes": {
+     "state": "default"
+    },
+    "name": "Road Type Row default",
+    "tree": {
+     "type": "frame",
+     "name": "Road Type Row default",
+     "width": 272,
+     "height": 24,
+     "fill": "#00000000",
+     "cornerRadius": 6,
+     "gap": 8,
+     "padding": [
+      0,
+      8
+     ],
+     "alignItems": "center",
+     "children": [
+      {
+       "type": "icon",
+       "name": "Drag handle",
+       "width": 12,
+       "height": 12,
+       "icon": "grip-vertical",
+       "library": "lucide",
+       "fill": "#A1A1AA"
+      },
+      {
+       "type": "text",
+       "name": "Name",
+       "fill": "#18181B",
+       "content": "Road type",
+       "fontFamily": "Inter",
+       "fontSize": 12,
+       "fontWeight": "500"
+      },
+      {
+       "type": "ellipse",
+       "name": "Override dot",
+       "fill": "#2563EB",
+       "width": 6,
+       "height": 6
+      },
+      {
+       "type": "frame",
+       "name": "Spacer",
+       "width": "fill_container",
+       "height": 1
+      },
+      {
+       "type": "text",
+       "name": "Count",
+       "fill": "#A1A1AA",
+       "content": "0",
+       "fontFamily": "Inter",
+       "fontSize": 11,
+       "fontWeight": "normal"
+      },
+      {
+       "type": "icon",
+       "name": "Visibility",
+       "width": 14,
+       "height": 14,
+       "icon": "eye",
+       "library": "lucide",
+       "fill": "#71717A"
+      }
+     ]
+    }
+   },
+   {
+    "axes": {
+     "state": "selected"
+    },
+    "name": "Road Type Row selected",
+    "tree": {
+     "type": "frame",
+     "name": "Road Type Row selected",
+     "width": 272,
+     "height": 24,
+     "fill": "#EAF1FF",
+     "cornerRadius": 6,
+     "gap": 8,
+     "padding": [
+      0,
+      8
+     ],
+     "alignItems": "center",
+     "children": [
+      {
+       "type": "icon",
+       "name": "Drag handle",
+       "width": 12,
+       "height": 12,
+       "icon": "grip-vertical",
+       "library": "lucide",
+       "fill": "#A1A1AA"
+      },
+      {
+       "type": "text",
+       "name": "Name",
+       "fill": "#18181B",
+       "content": "Road type",
+       "fontFamily": "Inter",
+       "fontSize": 12,
+       "fontWeight": "600"
+      },
+      {
+       "type": "ellipse",
+       "name": "Override dot",
+       "fill": "#2563EB",
+       "width": 6,
+       "height": 6
+      },
+      {
+       "type": "frame",
+       "name": "Spacer",
+       "width": "fill_container",
+       "height": 1
+      },
+      {
+       "type": "text",
+       "name": "Count",
+       "fill": "#A1A1AA",
+       "content": "0",
+       "fontFamily": "Inter",
+       "fontSize": 11,
+       "fontWeight": "normal"
+      },
+      {
+       "type": "icon",
+       "name": "Visibility",
+       "width": 14,
+       "height": 14,
+       "icon": "eye",
+       "library": "lucide",
+       "fill": "#71717A"
+      }
+     ]
+    }
+   },
+   {
+    "axes": {
+     "state": "disabled"
+    },
+    "name": "Road Type Row disabled",
+    "tree": {
+     "type": "frame",
+     "name": "Road Type Row disabled",
+     "width": 272,
+     "height": 24,
+     "fill": "#00000000",
+     "cornerRadius": 6,
+     "gap": 8,
+     "padding": [
+      0,
+      8
+     ],
+     "alignItems": "center",
+     "children": [
+      {
+       "type": "icon",
+       "name": "Drag handle",
+       "width": 12,
+       "height": 12,
+       "icon": "grip-vertical",
+       "library": "lucide",
+       "fill": "#A1A1AA"
+      },
+      {
+       "type": "text",
+       "name": "Name",
+       "fill": "#A1A1AA",
+       "content": "Road type",
+       "fontFamily": "Inter",
+       "fontSize": 12,
+       "fontWeight": "500"
+      },
+      {
+       "type": "ellipse",
+       "name": "Override dot",
+       "fill": "#2563EB",
+       "width": 6,
+       "height": 6
+      },
+      {
+       "type": "frame",
+       "name": "Spacer",
+       "width": "fill_container",
+       "height": 1
+      },
+      {
+       "type": "text",
+       "name": "Count",
+       "fill": "#A1A1AA",
+       "content": "0",
+       "fontFamily": "Inter",
+       "fontSize": 11,
+       "fontWeight": "normal"
+      },
+      {
+       "type": "icon",
+       "name": "Visibility",
+       "width": 14,
+       "height": 14,
+       "icon": "eye-off",
+       "library": "lucide",
+       "fill": "#A1A1AA"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "Left Panel/Layers": {
+  "type": "frame",
+  "name": "Left Panel/Layers",
+  "width": 256,
+  "height": "fill_container",
+  "stroke": "#ECECEE",
+  "strokeWidth": {
+   "right": 1
+  },
+  "layout": "vertical",
+  "gap": 12,
+  "padding": 12,
+  "children": [
+   {
+    "type": "frame",
+    "name": "Left tabs",
+    "fill": "#F4F4F5",
+    "cornerRadius": 8,
+    "gap": 2,
+    "padding": 2,
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "frame",
+      "name": "Layers",
+      "fill": "#FFFFFF",
+      "cornerRadius": 6,
+      "effect": {
+       "type": "shadow",
+       "shadowType": "outer",
+       "color": "#0000001a",
+       "offset": {
+        "x": 0,
+        "y": 1
+       },
+       "blur": 2
+      },
+      "gap": 6,
+      "padding": [
+       5,
+       10
+      ],
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "layers",
+        "library": "lucide",
+        "fill": "#2563EB"
+       },
+       {
+        "type": "text",
+        "fill": "#18181B",
+        "content": "Layers",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "600"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Library",
+      "fill": "#00000000",
+      "cornerRadius": 6,
+      "gap": 6,
+      "padding": [
+       5,
+       10
+      ],
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "shapes",
+        "library": "lucide",
+        "fill": "#71717A"
+       },
+       {
+        "type": "text",
+        "fill": "#71717A",
+        "content": "Library",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "500"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Layers header",
+    "width": "fill_container",
+    "padding": [
+     4,
+     8,
+     0,
+     8
+    ],
+    "justifyContent": "space_between",
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "text",
+      "fill": "#A1A1AA",
+      "content": "MAP LAYERS",
+      "fontFamily": "Inter",
+      "fontSize": 11,
+      "fontWeight": "600",
+      "letterSpacing": 0.6
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Layer list",
+    "width": "fill_container",
+    "height": "fill_container",
+    "layout": "vertical",
+    "gap": 2,
+    "children": [
+     {
+      "type": "frame",
+      "name": "Transport",
+      "width": "fill_container",
+      "height": 34,
+      "fill": "#00000000",
+      "cornerRadius": 8,
+      "gap": 10,
+      "padding": [
+       0,
+       8
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "train-front",
+        "library": "lucide",
+        "fill": "#71717A"
+       },
+       {
+        "type": "text",
+        "fill": "#18181B",
+        "textGrowth": "fixed-width",
+        "width": "fill_container",
+        "content": "Transport",
+        "fontFamily": "Inter",
+        "fontSize": 13,
+        "fontWeight": "500"
+       },
+       {
+        "type": "text",
+        "fill": "#A1A1AA",
+        "content": "2",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "normal"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Pedestrian Zones",
+      "width": "fill_container",
+      "height": 34,
+      "fill": "#00000000",
+      "cornerRadius": 8,
+      "gap": 10,
+      "padding": [
+       0,
+       8
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "footprints",
+        "library": "lucide",
+        "fill": "#71717A"
+       },
+       {
+        "type": "text",
+        "fill": "#18181B",
+        "textGrowth": "fixed-width",
+        "width": "fill_container",
+        "content": "Pedestrian Zones",
+        "fontFamily": "Inter",
+        "fontSize": 13,
+        "fontWeight": "500"
+       },
+       {
+        "type": "text",
+        "fill": "#A1A1AA",
+        "content": "35",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "normal"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Parks & Green Space",
+      "width": "fill_container",
+      "height": 34,
+      "fill": "#00000000",
+      "cornerRadius": 8,
+      "gap": 10,
+      "padding": [
+       0,
+       8
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "trees",
+        "library": "lucide",
+        "fill": "#71717A"
+       },
+       {
+        "type": "text",
+        "fill": "#18181B",
+        "textGrowth": "fixed-width",
+        "width": "fill_container",
+        "content": "Parks & Green Space",
+        "fontFamily": "Inter",
+        "fontSize": 13,
+        "fontWeight": "500"
+       },
+       {
+        "type": "text",
+        "fill": "#A1A1AA",
+        "content": "85",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "normal"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Water",
+      "width": "fill_container",
+      "height": 34,
+      "fill": "#00000000",
+      "cornerRadius": 8,
+      "gap": 10,
+      "padding": [
+       0,
+       8
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "droplet",
+        "library": "lucide",
+        "fill": "#71717A"
+       },
+       {
+        "type": "text",
+        "fill": "#18181B",
+        "textGrowth": "fixed-width",
+        "width": "fill_container",
+        "content": "Water",
+        "fontFamily": "Inter",
+        "fontSize": 13,
+        "fontWeight": "500"
+       },
+       {
+        "type": "text",
+        "fill": "#A1A1AA",
+        "content": "17",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "normal"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Buildings",
+      "width": "fill_container",
+      "height": 34,
+      "fill": "#00000000",
+      "cornerRadius": 8,
+      "gap": 10,
+      "padding": [
+       0,
+       8
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "building-2",
+        "library": "lucide",
+        "fill": "#71717A"
+       },
+       {
+        "type": "text",
+        "fill": "#18181B",
+        "textGrowth": "fixed-width",
+        "width": "fill_container",
+        "content": "Buildings",
+        "fontFamily": "Inter",
+        "fontSize": 13,
+        "fontWeight": "500"
+       },
+       {
+        "type": "text",
+        "fill": "#A1A1AA",
+        "content": "1,892",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "normal"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Roads",
+      "width": "fill_container",
+      "height": 34,
+      "fill": "#EAF1FF",
+      "cornerRadius": 8,
+      "gap": 10,
+      "padding": [
+       0,
+       8
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "route",
+        "library": "lucide",
+        "fill": "#2563EB"
+       },
+       {
+        "type": "text",
+        "fill": "#2563EB",
+        "textGrowth": "fixed-width",
+        "width": "fill_container",
+        "content": "Roads",
+        "fontFamily": "Inter",
+        "fontSize": 13,
+        "fontWeight": "600"
+       },
+       {
+        "type": "text",
+        "fill": "#2563EB",
+        "content": "1,243",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "normal"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Background",
+      "width": "fill_container",
+      "height": 34,
+      "fill": "#00000000",
+      "cornerRadius": 8,
+      "gap": 10,
+      "padding": [
+       0,
+       8
+      ],
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "square",
+        "library": "lucide",
+        "fill": "#71717A"
+       },
+       {
+        "type": "text",
+        "fill": "#18181B",
+        "textGrowth": "fixed-width",
+        "width": "fill_container",
+        "content": "Background",
+        "fontFamily": "Inter",
+        "fontSize": 13,
+        "fontWeight": "500"
+       },
+       {
+        "type": "text",
+        "fill": "#A1A1AA",
+        "content": "1",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Order hint",
+    "width": "fill_container",
+    "gap": 6,
+    "padding": [
+     0,
+     8
+    ],
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "icon",
+      "width": 12,
+      "height": 12,
+      "icon": "grip-vertical",
+      "library": "lucide",
+      "fill": "#A1A1AA"
+     },
+     {
+      "type": "text",
+      "fill": "#A1A1AA",
+      "content": "Drag to reorder · top draws on top",
+      "fontFamily": "Inter",
+      "fontSize": 11,
+      "fontWeight": "normal"
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Add layer",
+    "width": "fill_container",
+    "height": 34,
+    "cornerRadius": 8,
+    "stroke": "#E5E5E5",
+    "strokeWidth": 1,
+    "gap": 6,
+    "justifyContent": "center",
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "icon",
+      "width": 14,
+      "height": 14,
+      "icon": "plus",
+      "library": "lucide",
+      "fill": "#18181B"
+     },
+     {
+      "type": "text",
+      "fill": "#18181B",
+      "content": "Add layer",
+      "fontFamily": "Inter",
+      "fontSize": 12,
+      "fontWeight": "500"
+     }
+    ]
+   }
+  ]
+ },
+ "Map/Canvas": {
+  "type": "frame",
+  "name": "Map/Canvas",
+  "clip": true,
+  "width": "fill_container",
+  "height": "fill_container",
+  "fill": {
+   "type": "image",
+   "enabled": true,
+   "url": "map.jpg",
+   "mode": "cover"
+  },
+  "layout": "none",
+  "children": [
+   {
+    "type": "frame",
+    "x": 690,
+    "y": 726,
+    "name": "Zoom control",
+    "height": 34,
+    "fill": "#FFFFFF",
+    "cornerRadius": 8,
+    "effect": {
+     "type": "shadow",
+     "shadowType": "outer",
+     "color": "#00000026",
+     "offset": {
+      "x": 0,
+      "y": 2
+     },
+     "blur": 8
+    },
+    "gap": 2,
+    "padding": [
+     0,
+     6
+    ],
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "frame",
+      "name": "navigation",
+      "width": 26,
+      "height": 26,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "navigation",
+        "library": "lucide",
+        "fill": "#18181B"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "maximize",
+      "width": 26,
+      "height": 26,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "maximize",
+        "library": "lucide",
+        "fill": "#18181B"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "minus",
+      "width": 26,
+      "height": 26,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "minus",
+        "library": "lucide",
+        "fill": "#18181B"
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "fill": "#18181B",
+      "textGrowth": "fixed-width",
+      "width": 22,
+      "content": "17",
+      "textAlign": "center",
+      "fontFamily": "Inter",
+      "fontSize": 12,
+      "fontWeight": "600"
+     },
+     {
+      "type": "frame",
+      "name": "plus",
+      "width": 26,
+      "height": 26,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 14,
+        "height": 14,
+        "icon": "plus",
+        "library": "lucide",
+        "fill": "#18181B"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "x": 10,
+    "y": 762,
+    "name": "Attribution",
+    "height": 18,
+    "fill": "#FFFFFFCC",
+    "cornerRadius": 4,
+    "padding": [
+     0,
+     6
+    ],
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "text",
+      "fill": "#71717A",
+      "content": "© OpenStreetMap contributors",
+      "fontFamily": "Inter",
+      "fontSize": 10,
+      "fontWeight": "normal"
+     }
+    ]
+   }
+  ]
+ },
+ "Inspector/Style": {
+  "type": "frame",
+  "name": "Inspector/Style",
+  "width": 300,
+  "height": "fill_container",
+  "stroke": "#ECECEE",
+  "strokeWidth": {
+   "left": 1
+  },
+  "layout": "vertical",
+  "children": [
+   {
+    "type": "ref",
+    "component": "Inspector Header",
+    "name": "Inspector header",
+    "width": "fill_container"
+   },
+   {
+    "type": "ref",
+    "component": "Inspector Tabs",
+    "name": "Inspector tabs",
+    "width": "fill_container"
+   },
+   {
+    "type": "frame",
+    "name": "Inspector body",
+    "clip": true,
+    "width": "fill_container",
+    "height": "fill_container",
+    "layout": "vertical",
+    "children": [
+     {
+      "type": "ref",
+      "component": "Alert Banner",
+      "name": "Status banner",
+      "width": "fill_container"
+     },
+     {
+      "type": "ref",
+      "component": "Override Bar",
+      "name": "Override bar",
+      "width": "fill_container"
+     },
+     {
+      "type": "ref",
+      "component": "Inspector Section/Text",
+      "name": "Text",
+      "width": "fill_container"
+     },
+     {
+      "type": "ref",
+      "component": "Inspector Section/Along the road",
+      "name": "Along the road",
+      "width": "fill_container"
+     },
+     {
+      "type": "ref",
+      "component": "Collapsed Section",
+      "name": "Overlap",
+      "width": "fill_container",
+      "overrides": {
+       "Title": {
+        "content": "Overlap"
+       },
+       "Switch": {
+        "enabled": false
+       }
+      }
+     },
+     {
+      "type": "ref",
+      "component": "Collapsed Section",
+      "name": "Halo",
+      "width": "fill_container",
+      "overrides": {
+       "Title": {
+        "content": "Halo"
+       },
+       "Switch": {
+        "enabled": true
+       }
+      }
+     },
+     {
+      "type": "ref",
+      "component": "Collapsed Section",
+      "name": "Shadow",
+      "width": "fill_container",
+      "overrides": {
+       "Title": {
+        "content": "Shadow"
+       },
+       "Switch": {
+        "enabled": true
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "Inspector/Area": {
+  "type": "frame",
+  "name": "Inspector/Area",
+  "clip": true,
+  "width": 300,
+  "height": "fill_container",
+  "stroke": "#ECECEE",
+  "strokeWidth": {
+   "left": 1
+  },
+  "layout": "vertical",
+  "children": [
+   {
+    "type": "ref",
+    "component": "Area Panel Header",
+    "name": "Area header",
+    "width": "fill_container"
+   },
+   {
+    "type": "ref",
+    "component": "Area/Place",
+    "name": "Place",
+    "width": "fill_container"
+   },
+   {
+    "type": "ref",
+    "component": "Area/Area",
+    "name": "Area",
+    "width": "fill_container"
+   },
+   {
+    "type": "ref",
+    "component": "Area/Layers to download",
+    "name": "Layers to download",
+    "width": "fill_container"
+   },
+   {
+    "type": "ref",
+    "component": "Area/Fetch Section",
+    "name": "Fetch section",
+    "width": "fill_container"
+   }
+  ]
+ },
+ "Setting/Picker": {
+  "type": "frame",
+  "name": "Setting/Picker",
+  "width": "fill_container",
+  "height": 26,
+  "gap": 8,
+  "alignItems": "center",
+  "children": [
+   {
+    "type": "frame",
+    "name": "Label",
+    "width": 70,
+    "gap": 4,
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "ellipse",
+      "x": 0,
+      "y": 0,
+      "name": "Override dot",
+      "enabled": false,
+      "fill": "#2563EB",
+      "width": 6,
+      "height": 6
+     },
+     {
+      "type": "text",
+      "name": "Label text",
+      "fill": "#71717A",
+      "content": "Font",
+      "fontFamily": "Inter",
+      "fontSize": 12,
+      "fontWeight": "normal"
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Picker",
+    "width": "fill_container",
+    "height": 26,
+    "fill": "#F4F4F5",
+    "cornerRadius": 6,
+    "padding": [
+     0,
+     8
+    ],
+    "justifyContent": "space_between",
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "text",
+      "name": "Value",
+      "fill": "#18181B",
+      "content": "Onsite Standard TRIAL",
+      "fontFamily": "Inter",
+      "fontSize": 12,
+      "fontWeight": "normal"
+     },
+     {
+      "type": "icon",
+      "width": 12,
+      "height": 12,
+      "icon": "chevrons-up-down",
+      "library": "lucide",
+      "fill": "#A1A1AA"
+     }
+    ]
+   }
+  ]
+ },
+ "Setting/Slider": {
+  "type": "frame",
+  "name": "Setting/Slider",
+  "width": "fill_container",
+  "height": 26,
+  "gap": 8,
+  "alignItems": "center",
+  "children": [
+   {
+    "type": "frame",
+    "name": "Label",
+    "width": 70,
+    "gap": 4,
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "ellipse",
+      "x": 0,
+      "y": 4.5,
+      "name": "Override dot",
+      "enabled": false,
+      "fill": "#2563EB",
+      "width": 6,
+      "height": 6
+     },
+     {
+      "type": "text",
+      "name": "Label text",
+      "fill": "#71717A",
+      "content": "Size",
+      "fontFamily": "Inter",
+      "fontSize": 12,
+      "fontWeight": "normal"
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Slider",
+    "width": "fill_container",
+    "height": 16,
+    "layout": "none",
+    "children": [
+     {
+      "type": "rectangle",
+      "cornerRadius": 2,
+      "x": 0,
+      "y": 6,
+      "name": "Track",
+      "fill": "#E5E5E5",
+      "width": 118,
+      "height": 4
+     },
+     {
+      "type": "rectangle",
+      "cornerRadius": 2,
+      "x": 0,
+      "y": 6,
+      "name": "Fill",
+      "fill": "#2563EB",
+      "width": 41,
+      "height": 4
+     },
+     {
+      "type": "ellipse",
+      "x": 35,
+      "y": 2,
+      "name": "Thumb",
+      "fill": "#FFFFFF",
+      "width": 12,
+      "height": 12,
+      "stroke": "#2563EB",
+      "strokeWidth": 2
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Field",
+    "width": 52,
+    "height": 26,
+    "fill": "#F4F4F5",
+    "cornerRadius": 6,
+    "padding": [
+     0,
+     8
+    ],
+    "justifyContent": "end",
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "text",
+      "name": "Field value",
+      "fill": "#18181B",
+      "content": "5.4",
+      "fontFamily": "Inter",
+      "fontSize": 12,
+      "fontWeight": "normal"
+     }
+    ]
+   }
+  ]
+ },
+ "Setting/Color": {
+  "type": "frame",
+  "name": "Setting/Color",
+  "width": "fill_container",
+  "height": 26,
+  "gap": 8,
+  "alignItems": "center",
+  "children": [
+   {
+    "type": "frame",
+    "name": "Label",
+    "width": 70,
+    "gap": 4,
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "ellipse",
+      "x": 0,
+      "y": 0,
+      "name": "Override dot",
+      "enabled": false,
+      "fill": "#2563EB",
+      "width": 6,
+      "height": 6
+     },
+     {
+      "type": "text",
+      "name": "Label text",
+      "fill": "#71717A",
+      "content": "Color",
+      "fontFamily": "Inter",
+      "fontSize": 12,
+      "fontWeight": "normal"
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Color",
+    "width": "fill_container",
+    "height": 26,
+    "fill": "#F4F4F5",
+    "cornerRadius": 6,
+    "gap": 8,
+    "padding": [
+     0,
+     8
+    ],
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "rectangle",
+      "cornerRadius": 4,
+      "name": "Swatch",
+      "fill": "#333333",
+      "width": 14,
+      "height": 14
+     },
+     {
+      "type": "text",
+      "name": "Hex",
+      "fill": "#18181B",
+      "content": "333333",
+      "fontFamily": "Inter",
+      "fontSize": 12,
+      "fontWeight": "normal"
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Field",
+    "width": 52,
+    "height": 26,
+    "fill": "#F4F4F5",
+    "cornerRadius": 6,
+    "padding": [
+     0,
+     8
+    ],
+    "justifyContent": "end",
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "text",
+      "name": "Field value",
+      "fill": "#18181B",
+      "content": "100%",
+      "fontFamily": "Inter",
+      "fontSize": 12,
+      "fontWeight": "normal"
+     }
+    ]
+   }
+  ]
+ },
+ "Collapsed Section": {
+  "type": "frame",
+  "name": "Collapsed Section",
+  "width": "fill_container",
+  "stroke": "#ECECEE",
+  "strokeWidth": {
+   "bottom": 1
+  },
+  "layout": "vertical",
+  "gap": 10,
+  "padding": [
+   8,
+   14
+  ],
+  "children": [
+   {
+    "type": "frame",
+    "name": "Halo header",
+    "width": "fill_container",
+    "gap": 6,
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "icon",
+      "width": 14,
+      "height": 14,
+      "icon": "chevron-right",
+      "library": "lucide",
+      "fill": "#A1A1AA"
+     },
+     {
+      "type": "text",
+      "name": "Title",
+      "fill": "#18181B",
+      "textGrowth": "fixed-width",
+      "width": "fill_container",
+      "content": "Halo",
+      "fontFamily": "Inter",
+      "fontSize": 12,
+      "fontWeight": "600"
+     },
+     {
+      "type": "frame",
+      "name": "Switch",
+      "width": 32,
+      "height": 18,
+      "fill": "#2563EB",
+      "cornerRadius": 9,
+      "padding": 2,
+      "justifyContent": "end",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "ellipse",
+        "name": "thumb",
+        "fill": "#FFFFFF",
+        "width": 14,
+        "height": 14
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "Inspector Header": {
+  "type": "frame",
+  "name": "Inspector Header",
+  "width": "fill_container",
+  "layout": "vertical",
+  "gap": 12,
+  "padding": [
+   14,
+   14,
+   12,
+   14
+  ],
+  "children": [
+   {
+    "type": "frame",
+    "name": "Title row",
+    "width": "fill_container",
+    "gap": 10,
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "frame",
+      "name": "Layer icon",
+      "width": 28,
+      "height": 28,
+      "fill": "#EAF1FF",
+      "cornerRadius": 8,
+      "justifyContent": "center",
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "icon",
+        "width": 16,
+        "height": 16,
+        "icon": "route",
+        "library": "lucide",
+        "fill": "#2563EB"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Title",
+      "width": "fill_container",
+      "layout": "vertical",
+      "gap": 1,
+      "children": [
+       {
+        "type": "text",
+        "fill": "#18181B",
+        "content": "Roads",
+        "fontFamily": "Inter",
+        "fontSize": 14,
+        "fontWeight": "600"
+       },
+       {
+        "type": "text",
+        "fill": "#71717A",
+        "content": "1,243 features · 5 types",
+        "fontFamily": "Inter",
+        "fontSize": 11,
+        "fontWeight": "normal"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "fill": "#A1A1AA",
+    "content": "EDITING",
+    "fontFamily": "Inter",
+    "fontSize": 10,
+    "fontWeight": "600",
+    "letterSpacing": 0.6
+   },
+   {
+    "type": "frame",
+    "name": "Road type chips",
+    "width": "fill_container",
+    "layout": "vertical",
+    "gap": 2,
+    "children": [
+     {
+      "type": "ref",
+      "component": "Road Type Row",
+      "name": "Type row · Primary",
+      "width": "fill_container",
+      "variant": {
+       "state": "selected"
+      },
+      "overrides": {
+       "Name": {
+        "content": "Primary"
+       },
+       "Override dot": {
+        "enabled": true
+       },
+       "Count": {
+        "content": "214"
+       }
+      }
+     },
+     {
+      "type": "ref",
+      "component": "Road Type Row",
+      "name": "Type row · Secondary",
+      "width": "fill_container",
+      "variant": {
+       "state": "default"
+      },
+      "overrides": {
+       "Name": {
+        "content": "Secondary"
+       },
+       "Override dot": {
+        "enabled": false
+       },
+       "Count": {
+        "content": "187"
+       }
+      }
+     },
+     {
+      "type": "ref",
+      "component": "Road Type Row",
+      "name": "Type row · Local",
+      "width": "fill_container",
+      "variant": {
+       "state": "disabled"
+      },
+      "overrides": {
+       "Name": {
+        "content": "Local"
+       },
+       "Override dot": {
+        "enabled": true
+       },
+       "Count": {
+        "content": "612"
+       }
+      }
+     },
+     {
+      "type": "ref",
+      "component": "Road Type Row",
+      "name": "Type row · Paths",
+      "width": "fill_container",
+      "variant": {
+       "state": "default"
+      },
+      "overrides": {
+       "Name": {
+        "content": "Paths"
+       },
+       "Override dot": {
+        "enabled": false
+       },
+       "Count": {
+        "content": "176"
+       }
+      }
+     },
+     {
+      "type": "ref",
+      "component": "Road Type Row",
+      "name": "Type row · Cycling",
+      "width": "fill_container",
+      "variant": {
+       "state": "default"
+      },
+      "overrides": {
+       "Name": {
+        "content": "Cycling"
+       },
+       "Override dot": {
+        "enabled": false
+       },
+       "Count": {
+        "content": "54"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "Inspector Tabs": {
+  "type": "frame",
+  "name": "Inspector Tabs",
+  "width": "fill_container",
+  "stroke": "#ECECEE",
+  "strokeWidth": {
+   "bottom": 1
+  },
+  "gap": 20,
+  "padding": [
+   0,
+   14
+  ],
+  "children": [
+   {
+    "type": "frame",
+    "name": "Line",
+    "stroke": "#00000000",
+    "strokeWidth": {
+     "bottom": 2
+    },
+    "strokeAlignment": "inner",
+    "padding": [
+     8,
+     0
+    ],
+    "children": [
+     {
+      "type": "text",
+      "fill": "#71717A",
+      "content": "Line",
+      "fontFamily": "Inter",
+      "fontSize": 13,
+      "fontWeight": "500"
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Labels",
+    "stroke": "#2563EB",
+    "strokeWidth": {
+     "bottom": 2
+    },
+    "strokeAlignment": "inner",
+    "padding": [
+     8,
+     0
+    ],
+    "children": [
+     {
+      "type": "text",
+      "fill": "#18181B",
+      "content": "Labels",
+      "fontFamily": "Inter",
+      "fontSize": 13,
+      "fontWeight": "600"
+     }
+    ]
+   }
+  ]
+ },
+ "Alert Banner": {
+  "type": "frame",
+  "name": "Alert Banner",
+  "width": "fill_container",
+  "layout": "vertical",
+  "padding": [
+   12,
+   14,
+   0,
+   14
+  ],
+  "children": [
+   {
+    "type": "frame",
+    "name": "Warning",
+    "width": "fill_container",
+    "fill": "#FFF6E5",
+    "cornerRadius": 8,
+    "gap": 8,
+    "padding": [
+     10,
+     12
+    ],
+    "children": [
+     {
+      "type": "icon",
+      "width": 14,
+      "height": 14,
+      "icon": "triangle-alert",
+      "library": "lucide",
+      "fill": "#9A5B00"
+     },
+     {
+      "type": "frame",
+      "name": "Text",
+      "width": "fill_container",
+      "layout": "vertical",
+      "gap": 4,
+      "children": [
+       {
+        "type": "text",
+        "fill": "#9A5B00",
+        "content": "130 of 196 names fit on the map",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "600"
+       },
+       {
+        "type": "text",
+        "fill": "#9A5B00",
+        "textGrowth": "fixed-width",
+        "width": "fill_container",
+        "content": "Reduce the margin, or move this layer up.",
+        "fontFamily": "Inter",
+        "fontSize": 11,
+        "fontWeight": "normal"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "Override Bar": {
+  "type": "frame",
+  "name": "Override Bar",
+  "width": "fill_container",
+  "gap": 8,
+  "padding": [
+   10,
+   14,
+   0,
+   14
+  ],
+  "alignItems": "center",
+  "children": [
+   {
+    "type": "ellipse",
+    "name": "Override dot",
+    "fill": "#2563EB",
+    "width": 6,
+    "height": 6
+   },
+   {
+    "type": "text",
+    "fill": "#71717A",
+    "textGrowth": "fixed-width",
+    "width": "fill_container",
+    "content": "2 values differ from All roads",
+    "fontFamily": "Inter",
+    "fontSize": 11,
+    "fontWeight": "normal"
+   },
+   {
+    "type": "text",
+    "fill": "#2563EB",
+    "content": "Reset all",
+    "fontFamily": "Inter",
+    "fontSize": 11,
+    "fontWeight": "600"
+   }
+  ]
+ },
+ "Inspector Section/Text": {
+  "type": "frame",
+  "name": "Inspector Section/Text",
+  "width": "fill_container",
+  "stroke": "#ECECEE",
+  "strokeWidth": {
+   "bottom": 1
+  },
+  "layout": "vertical",
+  "gap": 10,
+  "padding": [
+   12,
+   14
+  ],
+  "children": [
+   {
+    "type": "frame",
+    "name": "Text header",
+    "width": "fill_container",
+    "gap": 6,
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "icon",
+      "width": 14,
+      "height": 14,
+      "icon": "chevron-down",
+      "library": "lucide",
+      "fill": "#A1A1AA"
+     },
+     {
+      "type": "text",
+      "fill": "#18181B",
+      "textGrowth": "fixed-width",
+      "width": "fill_container",
+      "content": "Text",
+      "fontFamily": "Inter",
+      "fontSize": 12,
+      "fontWeight": "600"
+     }
+    ]
+   },
+   {
+    "type": "ref",
+    "component": "Setting/Picker",
+    "name": "Font",
+    "width": "fill_container",
+    "overrides": {
+     "Override dot": {
+      "enabled": false
+     },
+     "Label text": {
+      "fill": "#71717A",
+      "content": "Font"
+     },
+     "Value": {
+      "content": "Onsite Standard TRIAL"
+     }
+    }
+   },
+   {
+    "type": "ref",
+    "component": "Setting/Picker",
+    "name": "Style",
+    "width": "fill_container",
+    "overrides": {
+     "Override dot": {
+      "enabled": false
+     },
+     "Label text": {
+      "fill": "#71717A",
+      "content": "Style"
+     },
+     "Value": {
+      "content": "Bold"
+     }
+    }
+   },
+   {
+    "type": "ref",
+    "component": "Setting/Slider",
+    "name": "Size",
+    "width": "fill_container",
+    "overrides": {
+     "Override dot": {
+      "enabled": true
+     },
+     "Label text": {
+      "fill": "#2563EB",
+      "content": "Size"
+     },
+     "Fill": {
+      "width": 41
+     },
+     "Thumb": {
+      "x": 35
+     },
+     "Field value": {
+      "content": "5.4"
+     }
+    }
+   },
+   {
+    "type": "ref",
+    "component": "Setting/Color",
+    "name": "Color",
+    "width": "fill_container",
+    "overrides": {
+     "Override dot": {
+      "enabled": false
+     },
+     "Label text": {
+      "fill": "#71717A",
+      "content": "Color"
+     },
+     "Swatch": {
+      "fill": "#333333"
+     },
+     "Hex": {
+      "content": "333333"
+     },
+     "Field value": {
+      "content": "100%"
+     }
+    }
+   },
+   {
+    "type": "ref",
+    "component": "Setting/Picker",
+    "name": "Case",
+    "width": "fill_container",
+    "overrides": {
+     "Override dot": {
+      "enabled": false
+     },
+     "Label text": {
+      "fill": "#71717A",
+      "content": "Case"
+     },
+     "Value": {
+      "content": "ALL UPPERCASE"
+     }
+    }
+   },
+   {
+    "type": "ref",
+    "component": "Setting/Slider",
+    "name": "Tracking",
+    "width": "fill_container",
+    "overrides": {
+     "Override dot": {
+      "enabled": true
+     },
+     "Label text": {
+      "fill": "#2563EB",
+      "content": "Tracking"
+     },
+     "Fill": {
+      "width": 24
+     },
+     "Thumb": {
+      "x": 18
+     },
+     "Field value": {
+      "content": "21"
+     }
+    }
+   }
+  ]
+ },
+ "Inspector Section/Along the road": {
+  "type": "frame",
+  "name": "Inspector Section/Along the road",
+  "width": "fill_container",
+  "stroke": "#ECECEE",
+  "strokeWidth": {
+   "bottom": 1
+  },
+  "layout": "vertical",
+  "gap": 8,
+  "padding": [
+   12,
+   14
+  ],
+  "children": [
+   {
+    "type": "frame",
+    "name": "Along the road header",
+    "width": "fill_container",
+    "gap": 6,
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "icon",
+      "width": 14,
+      "height": 14,
+      "icon": "chevron-down",
+      "library": "lucide",
+      "fill": "#A1A1AA"
+     },
+     {
+      "type": "text",
+      "fill": "#18181B",
+      "textGrowth": "fixed-width",
+      "width": "fill_container",
+      "content": "Along the road",
+      "fontFamily": "Inter",
+      "fontSize": 12,
+      "fontWeight": "600"
+     }
+    ]
+   },
+   {
+    "type": "ref",
+    "component": "Setting/Picker",
+    "name": "Mode",
+    "width": "fill_container",
+    "overrides": {
+     "Override dot": {
+      "enabled": false
+     },
+     "Label text": {
+      "fill": "#71717A",
+      "content": "Mode"
+     },
+     "Value": {
+      "content": "Curved"
+     }
+    }
+   },
+   {
+    "type": "frame",
+    "name": "Position",
+    "width": "fill_container",
+    "height": 26,
+    "gap": 8,
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "frame",
+      "name": "Label",
+      "width": 70,
+      "gap": 4,
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "text",
+        "fill": "#71717A",
+        "content": "Position",
+        "fontFamily": "Inter",
+        "fontSize": 12,
+        "fontWeight": "normal"
+       }
+      ]
+     },
+     {
+      "type": "frame",
+      "name": "Position",
+      "width": "fill_container",
+      "fill": "#F4F4F5",
+      "cornerRadius": 6,
+      "gap": 2,
+      "padding": 2,
+      "children": [
+       {
+        "type": "frame",
+        "name": "Above",
+        "width": "fill_container",
+        "height": 22,
+        "fill": "#00000000",
+        "cornerRadius": 5,
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "text",
+          "fill": "#71717A",
+          "content": "Above",
+          "fontFamily": "Inter",
+          "fontSize": 12,
+          "fontWeight": "500"
+         }
+        ]
+       },
+       {
+        "type": "frame",
+        "name": "On",
+        "width": "fill_container",
+        "height": 22,
+        "fill": "#FFFFFF",
+        "cornerRadius": 5,
+        "effect": {
+         "type": "shadow",
+         "shadowType": "outer",
+         "color": "#0000001a",
+         "offset": {
+          "x": 0,
+          "y": 1
+         },
+         "blur": 2
+        },
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "text",
+          "fill": "#18181B",
+          "content": "On",
+          "fontFamily": "Inter",
+          "fontSize": 12,
+          "fontWeight": "600"
+         }
+        ]
+       },
+       {
+        "type": "frame",
+        "name": "Below",
+        "width": "fill_container",
+        "height": 22,
+        "fill": "#00000000",
+        "cornerRadius": 5,
+        "justifyContent": "center",
+        "alignItems": "center",
+        "children": [
+         {
+          "type": "text",
+          "fill": "#71717A",
+          "content": "Below",
+          "fontFamily": "Inter",
+          "fontSize": 12,
+          "fontWeight": "500"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "ref",
+    "component": "Setting/Slider",
+    "name": "Max bend",
+    "width": "fill_container",
+    "overrides": {
+     "Override dot": {
+      "enabled": false
+     },
+     "Label text": {
+      "fill": "#71717A",
+      "content": "Max bend"
+     },
+     "Fill": {
+      "width": 12
+     },
+     "Thumb": {
+      "x": 6
+     },
+     "Field value": {
+      "content": "10°"
+     }
+    }
+   },
+   {
+    "type": "ref",
+    "component": "Setting/Slider",
+    "name": "Repeat",
+    "width": "fill_container",
+    "overrides": {
+     "Override dot": {
+      "enabled": false
+     },
+     "Label text": {
+      "fill": "#71717A",
+      "content": "Repeat"
+     },
+     "Fill": {
+      "width": 53
+     },
+     "Thumb": {
+      "x": 47
+     },
+     "Field value": {
+      "content": "110"
+     }
+    }
+   }
+  ]
+ },
+ "Area Panel Header": {
+  "type": "frame",
+  "name": "Area Panel Header",
+  "width": "fill_container",
+  "stroke": "#ECECEE",
+  "strokeWidth": {
+   "bottom": 1
+  },
+  "gap": 10,
+  "padding": [
+   14,
+   14,
+   12,
+   14
+  ],
+  "alignItems": "center",
+  "children": [
+   {
+    "type": "frame",
+    "name": "Icon",
+    "width": 32,
+    "height": 32,
+    "fill": "#EAF1FF",
+    "cornerRadius": 8,
+    "justifyContent": "center",
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "icon",
+      "name": "Area icon",
+      "width": 16,
+      "height": 16,
+      "icon": "scan",
+      "library": "lucide",
+      "fill": "#2563EB"
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Titles",
+    "width": "fill_container",
+    "layout": "vertical",
+    "gap": 2,
+    "children": [
+     {
+      "type": "text",
+      "name": "Title",
+      "fill": "#18181B",
+      "content": "Area",
+      "fontFamily": "Inter",
+      "fontSize": 15,
+      "fontWeight": "600"
+     },
+     {
+      "type": "text",
+      "name": "Subtitle",
+      "fill": "#71717A",
+      "textGrowth": "fixed-width",
+      "width": "fill_container",
+      "content": "Choose where the map is, then download it",
+      "fontFamily": "Inter",
+      "fontSize": 11,
+      "fontWeight": "normal"
+     }
+    ]
+   }
+  ]
+ },
+ "Area/Place": {
+  "type": "frame",
+  "name": "Area/Place",
+  "width": "fill_container",
+  "stroke": "#ECECEE",
+  "strokeWidth": {
+   "bottom": 1
+  },
+  "layout": "vertical",
+  "gap": 10,
+  "padding": [
+   12,
+   14
+  ],
+  "children": [
+   {
+    "type": "ref",
+    "component": "Section Header",
+    "name": "Place header",
+    "width": "fill_container",
+    "overrides": {
+     "Title": {
+      "content": "Place"
+     },
+     "Right text": {
+      "enabled": false,
+      "content": ""
+     }
+    }
+   },
+   {
+    "type": "frame",
+    "name": "Search row",
+    "width": "fill_container",
+    "gap": 8,
+    "alignItems": "center",
+    "children": [
+     {
+      "type": "ref",
+      "component": "Input Field",
+      "name": "Search field",
+      "width": "fill_container"
+     },
+     {
+      "type": "ref",
+      "component": "Action Button",
+      "name": "Search button",
+      "width": 90,
+      "variant": {
+       "kind": "outline"
+      },
+      "overrides": {
+       "Icon": {
+        "icon": "search"
+       },
+       "Label": {
+        "content": "Search"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "Area/Area": {
+  "type": "frame",
+  "name": "Area/Area",
+  "width": "fill_container",
+  "stroke": "#ECECEE",
+  "strokeWidth": {
+   "bottom": 1
+  },
+  "layout": "vertical",
+  "gap": 10,
+  "padding": [
+   12,
+   14
+  ],
+  "children": [
+   {
+    "type": "ref",
+    "component": "Section Header",
+    "name": "Area header",
+    "width": "fill_container",
+    "overrides": {
+     "Title": {
+      "content": "Area"
+     },
+     "Right text": {
+      "enabled": false,
+      "content": ""
+     }
+    }
+   },
+   {
+    "type": "frame",
+    "name": "Area buttons",
+    "width": "fill_container",
+    "gap": 8,
+    "children": [
+     {
+      "type": "ref",
+      "component": "Action Button",
+      "name": "Use current view",
+      "width": "fill_container",
+      "variant": {
+       "kind": "outline"
+      },
+      "overrides": {
+       "Icon": {
+        "icon": "maximize"
+       },
+       "Label": {
+        "content": "Use current view"
+       }
+      }
+     },
+     {
+      "type": "ref",
+      "component": "Action Button",
+      "name": "Draw area",
+      "width": "fill_container",
+      "variant": {
+       "kind": "active"
+      },
+      "overrides": {
+       "Icon": {
+        "icon": "square-dashed"
+       },
+       "Label": {
+        "content": "Draw area"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "name": "Coordinates",
+    "fill": "#71717A",
+    "content": "51.5081, -0.1023 → 51.5205, -0.0746",
+    "fontFamily": "Inter",
+    "fontSize": 11,
+    "fontWeight": "normal"
+   }
+  ]
+ },
+ "Area/Layers to download": {
+  "type": "frame",
+  "name": "Area/Layers to download",
+  "width": "fill_container",
+  "stroke": "#ECECEE",
+  "strokeWidth": {
+   "bottom": 1
+  },
+  "layout": "vertical",
+  "gap": 2,
+  "padding": [
+   12,
+   14
+  ],
+  "children": [
+   {
+    "type": "ref",
+    "component": "Section Header",
+    "name": "Layers to download header",
+    "width": "fill_container",
+    "overrides": {
+     "Title": {
+      "content": "Layers to download"
+     },
+     "Right text": {
+      "enabled": true,
+      "content": "6 of 19 selected"
+     }
+    }
+   },
+   {
+    "type": "frame",
+    "name": "Group · Base map",
+    "width": "fill_container",
+    "layout": "vertical",
+    "children": [
+     {
+      "type": "ref",
+      "component": "Layer Group Header",
+      "name": "Group header",
+      "width": "fill_container",
+      "overrides": {
+       "Chevron": {
+        "icon": "chevron-down"
+       },
+       "Checkbox": {
+        "variant": {
+         "state": "on"
+        }
+       },
+       "Group name": {
+        "content": "Base map"
+       },
+       "Summary": {
+        "content": "6 of 6"
+       }
+      }
+     },
+     {
+      "type": "ref",
+      "component": "Layer Row",
+      "name": "Layer · Roads",
+      "width": "fill_container",
+      "overrides": {
+       "Icon": {
+        "icon": "route"
+       },
+       "Name": {
+        "content": "Roads"
+       },
+       "Count": {
+        "content": "1,243"
+       }
+      }
+     },
+     {
+      "type": "ref",
+      "component": "Layer Row",
+      "name": "Layer · Buildings",
+      "width": "fill_container",
+      "overrides": {
+       "Icon": {
+        "icon": "building-2"
+       },
+       "Name": {
+        "content": "Buildings"
+       },
+       "Count": {
+        "content": "3,412"
+       }
+      }
+     },
+     {
+      "type": "ref",
+      "component": "Layer Row",
+      "name": "Layer · Water",
+      "width": "fill_container",
+      "overrides": {
+       "Icon": {
+        "icon": "droplet"
+       },
+       "Name": {
+        "content": "Water"
+       },
+       "Count": {
+        "content": "9"
+       }
+      }
+     },
+     {
+      "type": "ref",
+      "component": "Layer Row",
+      "name": "Layer · Parks & Green Space",
+      "width": "fill_container",
+      "overrides": {
+       "Icon": {
+        "icon": "trees"
+       },
+       "Name": {
+        "content": "Parks & Green Space"
+       },
+       "Count": {
+        "content": "26"
+       }
+      }
+     },
+     {
+      "type": "ref",
+      "component": "Layer Row",
+      "name": "Layer · Pedestrian Zones",
+      "width": "fill_container",
+      "overrides": {
+       "Icon": {
+        "icon": "footprints"
+       },
+       "Name": {
+        "content": "Pedestrian Zones"
+       },
+       "Count": {
+        "content": "18"
+       }
+      }
+     },
+     {
+      "type": "ref",
+      "component": "Layer Row",
+      "name": "Layer · Background",
+      "width": "fill_container",
+      "overrides": {
+       "Icon": {
+        "icon": "square"
+       },
+       "Name": {
+        "content": "Background"
+       },
+       "Count": {
+        "content": ""
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Group · Transport",
+    "width": "fill_container",
+    "layout": "vertical",
+    "children": [
+     {
+      "type": "ref",
+      "component": "Layer Group Header",
+      "name": "Group header",
+      "width": "fill_container",
+      "overrides": {
+       "Chevron": {
+        "icon": "chevron-right"
+       },
+       "Checkbox": {
+        "variant": {
+         "state": "off"
+        }
+       },
+       "Group name": {
+        "content": "Transport"
+       },
+       "Summary": {
+        "content": "0 of 3"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Group · Services",
+    "width": "fill_container",
+    "layout": "vertical",
+    "children": [
+     {
+      "type": "ref",
+      "component": "Layer Group Header",
+      "name": "Group header",
+      "width": "fill_container",
+      "overrides": {
+       "Chevron": {
+        "icon": "chevron-right"
+       },
+       "Checkbox": {
+        "variant": {
+         "state": "off"
+        }
+       },
+       "Group name": {
+        "content": "Services"
+       },
+       "Summary": {
+        "content": "0 of 4"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Group · Food & drink",
+    "width": "fill_container",
+    "layout": "vertical",
+    "children": [
+     {
+      "type": "ref",
+      "component": "Layer Group Header",
+      "name": "Group header",
+      "width": "fill_container",
+      "overrides": {
+       "Chevron": {
+        "icon": "chevron-right"
+       },
+       "Checkbox": {
+        "variant": {
+         "state": "off"
+        }
+       },
+       "Group name": {
+        "content": "Food & drink"
+       },
+       "Summary": {
+        "content": "0 of 3"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Group · Culture & leisure",
+    "width": "fill_container",
+    "layout": "vertical",
+    "children": [
+     {
+      "type": "ref",
+      "component": "Layer Group Header",
+      "name": "Group header",
+      "width": "fill_container",
+      "overrides": {
+       "Chevron": {
+        "icon": "chevron-right"
+       },
+       "Checkbox": {
+        "variant": {
+         "state": "off"
+        }
+       },
+       "Group name": {
+        "content": "Culture & leisure"
+       },
+       "Summary": {
+        "content": "0 of 3"
+       }
+      }
+     }
+    ]
+   },
+   {
+    "type": "frame",
+    "name": "Not in this area",
+    "width": "fill_container",
+    "layout": "vertical",
+    "gap": 4,
+    "padding": [
+     10,
+     0,
+     0,
+     0
+    ],
+    "children": [
+     {
+      "type": "frame",
+      "name": "Absent header",
+      "width": "fill_container",
+      "gap": 6,
+      "alignItems": "center",
+      "children": [
+       {
+        "type": "text",
+        "fill": "#A1A1AA",
+        "content": "Not in this area",
+        "fontFamily": "Inter",
+        "fontSize": 11,
+        "fontWeight": "600"
+       },
+       {
+        "type": "text",
+        "fill": "#A1A1AA",
+        "content": "6",
+        "fontFamily": "Inter",
+        "fontSize": 11,
+        "fontWeight": "normal"
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "name": "Absent types",
+      "opacity": 0.7,
+      "fill": "#A1A1AA",
+      "textGrowth": "fixed-width",
+      "width": "fill_container",
+      "content": "Hospitals · Fuel stations · Playgrounds · Viewpoints · Ferry piers · Ski lifts",
+      "lineHeight": 1.5,
+      "fontFamily": "Inter",
+      "fontSize": 11,
+      "fontWeight": "normal"
+     }
+    ]
+   }
+  ]
+ },
+ "Area/Fetch Section": {
+  "type": "frame",
+  "name": "Area/Fetch Section",
+  "width": "fill_container",
+  "layout": "vertical",
+  "padding": 14,
+  "children": [
+   {
+    "type": "ref",
+    "component": "Action Button",
+    "name": "Fetch data",
+    "width": "fill_container",
+    "variant": {
+     "kind": "primary"
+    },
+    "overrides": {
+     "Icon": {
+      "icon": "refresh-cw"
+     },
+     "Label": {
+      "content": "Fetch data"
+     }
+    }
+   }
+  ]
+ }
+}

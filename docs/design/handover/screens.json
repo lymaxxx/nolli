@@ -1,0 +1,263 @@
+{
+ "App · macOS · Style": {
+  "size": [
+   1440,
+   1000
+  ],
+  "children": [
+   {
+    "component": "Titlebar/macOS"
+   },
+   {
+    "component": "Toolbar",
+    "overrides": {
+     "Tab · Style": {
+      "variant": {
+       "state": "active"
+      }
+     }
+    }
+   },
+   {
+    "frame": "Body",
+    "layout": "horizontal",
+    "children": [
+     {
+      "component": "Left Panel/Layers"
+     },
+     {
+      "component": "Map/Canvas"
+     },
+     {
+      "component": "Inspector/Style"
+     }
+    ]
+   },
+   {
+    "component": "Status Bar"
+   }
+  ]
+ },
+ "App · macOS · Export": {
+  "size": [
+   1440,
+   1000
+  ],
+  "children": [
+   {
+    "component": "Titlebar/macOS"
+   },
+   {
+    "component": "Toolbar",
+    "overrides": {
+     "Tab · Style": {
+      "variant": {
+       "state": "active"
+      }
+     }
+    }
+   },
+   {
+    "frame": "Body",
+    "layout": "horizontal",
+    "children": [
+     {
+      "component": "Left Panel/Layers"
+     },
+     {
+      "component": "Map/Canvas"
+     },
+     {
+      "component": "Inspector/Style"
+     }
+    ]
+   },
+   {
+    "component": "Status Bar"
+   },
+   {
+    "frame": "Scrim",
+    "layout": "horizontal"
+   },
+   {
+    "frame": "Export sheet",
+    "layout": "vertical",
+    "children": [
+     {
+      "frame": "Header",
+      "layout": "vertical"
+     },
+     {
+      "frame": "Body",
+      "layout": "vertical"
+     },
+     {
+      "frame": "Footer",
+      "layout": "horizontal"
+     }
+    ]
+   }
+  ]
+ },
+ "App · macOS · Signs": {
+  "size": [
+   1440,
+   900
+  ],
+  "children": [
+   {
+    "component": "Titlebar/macOS"
+   },
+   {
+    "component": "Toolbar",
+    "overrides": {
+     "Tab · Signs": {
+      "variant": {
+       "state": "active"
+      }
+     }
+    }
+   },
+   {
+    "frame": "Body",
+    "layout": "horizontal",
+    "children": [
+     {
+      "frame": "Left panel",
+      "layout": "vertical"
+     },
+     {
+      "frame": "Map",
+      "layout": "none"
+     },
+     {
+      "frame": "Inspector",
+      "layout": "vertical"
+     }
+    ]
+   },
+   {
+    "component": "Status Bar"
+   }
+  ]
+ },
+ "App · Windows · Style": {
+  "size": [
+   1440,
+   1000
+  ],
+  "children": [
+   {
+    "component": "Titlebar/Windows"
+   },
+   {
+    "component": "Toolbar",
+    "overrides": {
+     "Tab · Style": {
+      "variant": {
+       "state": "active"
+      }
+     }
+    }
+   },
+   {
+    "frame": "Body",
+    "layout": "horizontal",
+    "children": [
+     {
+      "component": "Left Panel/Layers"
+     },
+     {
+      "component": "Map/Canvas"
+     },
+     {
+      "component": "Inspector/Style"
+     }
+    ]
+   },
+   {
+    "component": "Status Bar"
+   }
+  ]
+ },
+ "App · Linux · Style": {
+  "size": [
+   1440,
+   1000
+  ],
+  "children": [
+   {
+    "component": "Titlebar/Linux"
+   },
+   {
+    "component": "Toolbar",
+    "overrides": {
+     "Tab · Style": {
+      "variant": {
+       "state": "active"
+      }
+     }
+    }
+   },
+   {
+    "frame": "Body",
+    "layout": "horizontal",
+    "children": [
+     {
+      "component": "Left Panel/Layers"
+     },
+     {
+      "component": "Map/Canvas"
+     },
+     {
+      "component": "Inspector/Style"
+     }
+    ]
+   },
+   {
+    "component": "Status Bar"
+   }
+  ]
+ },
+ "App · macOS · Library": {
+  "size": [
+   1440,
+   900
+  ],
+  "children": [
+   {
+    "component": "Titlebar/macOS"
+   },
+   {
+    "component": "Toolbar",
+    "overrides": {
+     "Tab · Style": {
+      "variant": {
+       "state": "active"
+      }
+     }
+    }
+   },
+   {
+    "frame": "Body",
+    "layout": "horizontal",
+    "children": [
+     {
+      "frame": "Left panel",
+      "layout": "vertical"
+     },
+     {
+      "component": "Map/Canvas"
+     },
+     {
+      "frame": "Inspector",
+      "layout": "vertical"
+     }
+    ]
+   },
+   {
+    "component": "Status Bar"
+   }
+  ]
+ }
+}
