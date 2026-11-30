@@ -164,7 +164,7 @@ export function Toolbar({
           </button>
           <button type="button" className="phase-tab" disabled title="Signs are not available yet">
             <Icon name="signpost" size={14} />
-            <span className="btn-label">Signs only</span>
+            <span className="btn-label">Signs</span>
           </button>
         </nav>
 

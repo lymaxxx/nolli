@@ -512,7 +512,7 @@
   color: var(--nolli-text);
 }
 
-/* Mode tabs: Area, Style, Signs only. */
+/* Mode tabs: Area, Style and Signs (no Export tab; Export is a sheet). */
 .phase-tabs {
   display: flex;
   align-items: stretch;

@@ -1,5 +1,12 @@
 # Redesign (pen.dev handoff)
 
+> **Superseded for the web UI by `docs/design/handover/`** (handover 2: `COMPONENTS.md`, `tokens.json`, `nolli.pen`). That spec wins. The web app departs from it on purpose in these places:
+> - It keeps a **Map** row at the top of the layers panel for whole-map settings.
+> - It keeps the **1:1 style preview** toggle in the toolbar.
+> - Small text uses the **darker greys** (`--nolli-text-2/-3`), because the designed #71717A/#A1A1AA fail WCAG AA. For the same reason, "Not in this area" has no 0.7 opacity.
+> - **Account** and the **Edit** tool are left out, and so is the app-menu chevron, until they do something.
+> - "Along the road" uses a 10 px section gap.
+
 Updated interface handoff for the web app and its desktop wrappers. `docs/WEB_REBUILD.md` records the implementation decisions and where Nolli deliberately departs from this brief.
 
 | File | What it is |
