@@ -34,7 +34,6 @@ import {
   type LayerSnapshot,
   type MapColorScheme,
   type ProjectSnapshot,
-  type SvgExportOptions,
 } from '@nolli/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -50,7 +49,6 @@ import {
 import { AreaInspector, IDLE_PROGRESS, NO_COUNTS, type AreaCounts, type FetchProgress } from './area/AreaInspector';
 import { MapCanvas, type MapApi, type SvgExporter } from './map/MapCanvas';
 import {
-  downloadFile,
   openProjectFile,
   saveProjectFile,
   type OpenedProjectFile,
@@ -620,20 +618,6 @@ export function ProjectFiles() {
     [editProject],
   );
 
-  const exportSvg = useCallback(
-    async (options: SvgExportOptions) => {
-      const exporter = exporterRef.current;
-      if (!project || !exporter) throw new Error('The map is not ready yet.');
-      // Export what is on screen: the map's current rotation, as saving does.
-      const rotation = cameraRef.current?.rotation ?? project.artboardRotation;
-      const svg = await exporter({ ...project, artboardRotation: rotation }, options);
-      const base = (file?.name ?? 'Nolli map').replace(/\.[^.]*$/, '');
-      downloadFile(`${base}.svg`, svg, 'image/svg+xml');
-      setNotice({ kind: 'ok', text: `Exported ${base}.svg.` });
-    },
-    [project, file],
-  );
-
   const roadFeatures = useMemo(() => {
     const roads = project?.layers.find((layer) => layer.kind === 'roads');
     return roads ? roads.lineFeatures.length + roads.polygonFeatures.length + roads.pointFeatures.length : undefined;
@@ -696,19 +680,8 @@ export function ProjectFiles() {
     requestAnimationFrame(() => exportButtonRef.current?.focus());
   }, []);
 
-  useEffect(() => {
-    if (!exportOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.stopPropagation();
-      closeExport();
-    };
-    document.addEventListener('keydown', onKeyDown, true);
-    return () => document.removeEventListener('keydown', onKeyDown, true);
-  }, [exportOpen, closeExport]);
-
   return (
-    <div className="app-shell">
+    <div className="app-shell" inert={exportOpen}>
       <Titlebar
         fileName={file?.name}
         fileTitle={file?.path ?? file?.name}
@@ -896,7 +869,13 @@ export function ProjectFiles() {
       </footer>
 
       {exportOpen && (
-        <ExportSheet project={project} fonts={fontEntries} onClose={closeExport} onExport={exportSvg} />
+        <ExportSheet
+          project={project}
+          fonts={fontEntries}
+          rotation={liveCamera?.rotation}
+          fileName={file?.name}
+          onClose={closeExport}
+        />
       )}
     </div>
   );

@@ -558,33 +558,6 @@
   cursor: default;
 }
 
-/* Sheet stand-in (replaced by the real export sheet). */
-.sheet-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgb(0 0 0 / 35%);
-}
-
-.sheet-stub {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: var(--nolli-right-panel);
-  max-height: 90vh;
-  padding: 0 0 12px;
-  border-radius: var(--nolli-radius-card);
-  background: var(--nolli-panel);
-  overflow: auto;
-}
-
-.sheet-stub > button {
-  align-self: center;
-}
-
 /* Narrow windows and browser zoom: every toolbar action stays reachable (A11-3). Zones stop
    having fixed widths, and labels give way to icons (the labels stay as accessible names). */
 @media (max-width: 1100px) {
