@@ -80,6 +80,7 @@ export function LayersPanel({
           className={`panel-tab${tab === 'layers' ? ' active' : ''}`}
           onClick={() => setTab('layers')}
         >
+          <Icon name="layers" size={14} />
           Layers
         </button>
         <button
@@ -89,6 +90,7 @@ export function LayersPanel({
           className={`panel-tab${tab === 'library' ? ' active' : ''}`}
           onClick={() => setTab('library')}
         >
+          <Icon name="shapes" size={14} />
           Library
         </button>
       </div>
@@ -103,6 +105,7 @@ export function LayersPanel({
             <div
               role="button"
               tabIndex={0}
+              aria-pressed={selectedLayerId === null}
               data-testid="layer-row-map"
               className={`layer-row map-settings-row${selectedLayerId === null ? ' selected' : ''}`}
               onClick={() => onSelectLayer(null)}
@@ -117,7 +120,9 @@ export function LayersPanel({
                 <Icon name="map" size={16} />
               </span>
               <span className="layer-name">Map</span>
-              <span className="layer-count">Z {project.baseZoom.toFixed(1)}</span>
+              <span className="layer-count" title="Base zoom of the project">
+                Z {project.baseZoom.toFixed(1)}
+              </span>
             </div>
 
             <div className="layers-overline">MAP LAYERS</div>
@@ -138,11 +143,27 @@ export function LayersPanel({
                   <li
                     key={layer.id}
                     draggable={editingId !== layer.id}
+                    tabIndex={0}
+                    aria-current={selected ? 'true' : undefined}
+                    aria-label={`${layer.name}, ${count.toLocaleString()} features${
+                      layer.isVisible ? '' : ', hidden'
+                    }`}
                     data-testid={`layer-row-${layer.kind}`}
                     className={`layer-row${selected ? ' selected' : ''}${
                       !layer.isVisible ? ' is-hidden' : ''
                     }${dropIndex === index ? ' drop-target' : ''}`}
                     onClick={() => onSelectLayer(layer.id)}
+                    onKeyDown={(event) => {
+                      if (event.target !== event.currentTarget) return;
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onSelectLayer(layer.id);
+                      } else if (event.key === 'F2') {
+                        event.preventDefault();
+                        setEditingId(layer.id);
+                        setNameDraft(layer.name);
+                      }
+                    }}
                     onDoubleClick={() => {
                       setEditingId(layer.id);
                       setNameDraft(layer.name);
@@ -222,7 +243,7 @@ export function LayersPanel({
                     <div className="layer-row-actions" onClick={(event) => event.stopPropagation()}>
                       <button
                         type="button"
-                        className="layer-action-btn"
+                        className="layer-action-btn layer-action-eye"
                         title={layer.isVisible ? `Hide ${layer.name}` : `Show ${layer.name}`}
                         aria-label={layer.isVisible ? `Hide ${layer.name}` : `Show ${layer.name}`}
                         onClick={() => onToggleLayerVisible(layer.id)}
@@ -258,16 +279,18 @@ export function LayersPanel({
 
           <div className="layers-footer">
             <p className="reorder-hint">
-              <Icon name="grip-vertical" size={12} /> Drag to reorder · top draws on top
+              <Icon name="grip-vertical" size={12} />
+              Drag to reorder · top draws on top
             </p>
             <div className="add-layer-wrap">
               <button
                 type="button"
-                className="add-layer-btn"
+                className="nbtn add-layer-btn"
                 aria-expanded={showAddMenu}
                 onClick={() => setShowAddMenu((current) => !current)}
               >
-                + Add layer
+                <Icon name="plus" size={14} />
+                Add layer
               </button>
               {showAddMenu && (
                 <div className="add-layer-menu" role="menu" aria-label="Add layer">

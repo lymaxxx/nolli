@@ -4,6 +4,7 @@ import {
   Bath,
   Bike,
   Bus,
+  Check,
   Film,
   Drama,
   Frame,
@@ -25,6 +26,7 @@ import {
   PlugZap,
   RotateCcw,
   Save,
+  Scan,
   ScanEye,
   Shield,
   Sun,
@@ -106,7 +108,9 @@ export type IconName =
   | 'fuel'
   | 'plug-zap'
   | 'ferris-wheel'
-  | 'dumbbell';
+  | 'dumbbell'
+  | 'scan'
+  | 'check';
 
 /** Icons drawn by the Lucide package; the rest of the set is drawn by hand below. */
 const LUCIDE: Partial<Record<IconName, LucideIcon>> = {
@@ -118,6 +122,8 @@ const LUCIDE: Partial<Record<IconName, LucideIcon>> = {
   upload: Upload,
   'rotate-ccw': RotateCcw,
   'scan-eye': ScanEye,
+  scan: Scan,
+  check: Check,
   'bath': Bath,
   'banknote': Banknote,
   'landmark': Landmark,

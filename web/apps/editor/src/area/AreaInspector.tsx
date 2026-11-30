@@ -153,18 +153,18 @@ export function AreaInspector({ project, mapApiRef, progress, areaCounts, onSetA
 
   return (
     <aside className="right-panel" aria-label="Area">
-      <header className="inspector-header">
-        <span className="inspector-icon" aria-hidden="true">
-          <Icon name="square-dashed" size={18} />
+      <header className="area-header">
+        <span className="area-header-icon" aria-hidden="true">
+          <Icon name="scan" size={16} />
         </span>
-        <div>
+        <div className="area-header-titles">
           <h2>Area</h2>
           <p className="inspector-subtitle">Choose where the map is, then download it</p>
         </div>
       </header>
 
       <div className="inspector-scroll">
-        <CollapsibleSection title="Place">
+        <CollapsibleSection title="Place" variant="area">
           <form
             className="area-search"
             role="search"
@@ -180,8 +180,8 @@ export function AreaInspector({ project, mapApiRef, progress, areaCounts, onSetA
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
-            <button type="submit" disabled={searching || query.trim() === ''}>
-              <Icon name="search" size={14} /> Search
+            <button type="submit" className="nbtn action-btn" disabled={searching || query.trim() === ''}>
+              <Icon name="search" size={13} /> Search
             </button>
           </form>
           {searching && <p className="hint">Searching…</p>}
@@ -205,23 +205,30 @@ export function AreaInspector({ project, mapApiRef, progress, areaCounts, onSetA
           )}
         </CollapsibleSection>
 
-        <CollapsibleSection title="Area">
+        <CollapsibleSection title="Area" variant="area">
           <div className="area-actions">
-            <button type="button" onClick={useCurrentView}>
-              <Icon name="maximize" size={14} /> Use current view
+            <button type="button" className="nbtn action-btn" onClick={useCurrentView}>
+              <Icon name="maximize" size={13} /> Use current view
             </button>
-            <button type="button" onClick={() => void drawArea()} aria-pressed={drawing}>
-              <Icon name="square-dashed" size={14} /> {drawing ? 'Drag on the map…' : 'Draw area'}
+            <button
+              type="button"
+              className={`nbtn action-btn${drawing ? ' is-active' : ''}`}
+              onClick={() => void drawArea()}
+              aria-pressed={drawing}
+            >
+              <Icon name="square-dashed" size={13} /> {drawing ? 'Drag on the map…' : 'Draw area'}
             </button>
           </div>
           {drawing && <p className="hint">Drag a rectangle on the map. Press Escape to cancel.</p>}
-          <p className="hint" data-testid="area-bounds">
+          <p className="hint area-coords" data-testid="area-bounds">
             {area ? formatBounds(area) : 'No area yet. Pan and zoom the map to the place, then use the current view or draw one.'}
           </p>
         </CollapsibleSection>
 
         <CollapsibleSection
           title="Layers to download"
+          variant="area"
+          className="area-layers-section"
           trailing={
             <span className="area-selected-count" data-testid="area-selected-count">
               {kinds.length} of {available.length} selected
@@ -247,14 +254,14 @@ export function AreaInspector({ project, mapApiRef, progress, areaCounts, onSetA
                       className="area-group-toggle"
                       aria-expanded={open}
                       aria-controls={`area-group-${category.id}`}
+                      aria-label={category.displayName}
                       disabled={none}
                       title={none ? `Nothing in ${category.displayName} was found in this area` : undefined}
                       onClick={() => toggleGroupOpen(category.id)}
                     >
                       <span className="area-chevron" aria-hidden="true">
-                        <Icon name="chevron-right" size={14} />
+                        <Icon name="chevron-right" size={12} />
                       </span>
-                      <span className="area-group-name">{category.displayName}</span>
                     </button>
                     <TriCheckbox
                       label={`Select all in ${category.displayName}`}
@@ -262,6 +269,17 @@ export function AreaInspector({ project, mapApiRef, progress, areaCounts, onSetA
                       disabled={none}
                       onChange={() => toggleMany(here, picked !== here.length)}
                     />
+                    {/* The name is a larger target for the chevron button; keyboard and screen reader
+                        users get the same control from the button above. */}
+                    <span
+                      className="area-group-name"
+                      aria-hidden="true"
+                      onClick={() => {
+                        if (!none) toggleGroupOpen(category.id);
+                      }}
+                    >
+                      {category.displayName}
+                    </span>
                     <span className="area-group-summary">{none ? 'none here' : `${picked} of ${here.length}`}</span>
                   </div>
                   {open && (
@@ -269,9 +287,16 @@ export function AreaInspector({ project, mapApiRef, progress, areaCounts, onSetA
                       {here.map((kind) => (
                         <li key={kind}>
                           <label>
-                            <input type="checkbox" checked={chosen.has(kind)} onChange={() => toggle(kind)} />
-                            <Icon name={layerKindIcon(kind)} size={14} />
-                            <span>{LAYER_KIND_META[kind].displayName}</span>
+                            <input
+                              type="checkbox"
+                              className="nbox"
+                              checked={chosen.has(kind)}
+                              onChange={() => toggle(kind)}
+                            />
+                            <span className="area-layer-icon">
+                              <Icon name={layerKindIcon(kind)} size={14} />
+                            </span>
+                            <span className="area-layer-name">{LAYER_KIND_META[kind].displayName}</span>
                             {kind !== 'background' && status === 'counting' && <span className="layer-count">Counting…</span>}
                             {kind !== 'background' && status === 'ready' && (
                               <span className="layer-count">{(counts[kind] ?? 0).toLocaleString()}</span>
@@ -288,14 +313,15 @@ export function AreaInspector({ project, mapApiRef, progress, areaCounts, onSetA
           {absent.length > 0 && (
             <div className="area-absent" role="group" aria-labelledby="area-absent-title">
               <p className="area-absent-title" id="area-absent-title">
-                Not in this area ({absent.length})
+                <span>Not in this area</span>
+                <span>{absent.length}</span>
               </p>
               <p className="area-absent-list">{absent.map((kind) => LAYER_KIND_META[kind].displayName).join(' · ')}</p>
             </div>
           )}
         </CollapsibleSection>
 
-        <div className="export-actions">
+        <div className="area-fetch">
           {progress.running ? (
             <>
               <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done}>
@@ -304,21 +330,25 @@ export function AreaInspector({ project, mapApiRef, progress, areaCounts, onSetA
               <p className="hint" role="status">
                 Downloading {progress.current ? LAYER_KIND_META[progress.current].displayName : ''}… ({Math.min(progress.done + 1, progress.total)} of {progress.total})
               </p>
-              <button type="button" onClick={onCancel}>
+              <button type="button" className="nbtn action-btn" onClick={onCancel}>
                 Cancel
               </button>
             </>
           ) : (
             <button
               type="button"
-              className="primary"
+              className="nbtn action-primary"
               disabled={!area || kinds.length === 0}
               onClick={() => onFetch(kinds)}
             >
-              <Icon name="refresh-cw" size={14} /> {hasLayers ? 'Refresh data' : 'Fetch data'}
+              <Icon name="refresh-cw" size={14} />
+              {hasLayers ? 'Refresh data' : 'Fetch data'}
             </button>
           )}
           {!area && <p className="hint">Choose an area first.</p>}
+          {area && kinds.length === 0 && !progress.running && (
+            <p className="hint">Choose at least one layer to download.</p>
+          )}
           {progress.finished && !progress.running && (
             <p className="hint" role="status">
               {progress.cancelled
@@ -364,7 +394,7 @@ function TriCheckbox({
     <input
       ref={ref}
       type="checkbox"
-      className="area-group-check"
+      className="nbox"
       aria-label={label}
       checked={state === 'all'}
       disabled={disabled}

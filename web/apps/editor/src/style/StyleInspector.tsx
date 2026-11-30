@@ -129,12 +129,14 @@ export function StyleInspector({
     return (
       <aside className="right-panel" aria-label="Inspector">
         <header className="inspector-header">
-          <span className="inspector-icon" aria-hidden="true">
-            <Icon name="map" size={18} />
-          </span>
-          <div>
-            <h2>Map</h2>
-            <p className="inspector-subtitle">Applies to the whole map</p>
+          <div className="inspector-title-row">
+            <span className="inspector-icon" aria-hidden="true">
+              <Icon name="map" size={16} />
+            </span>
+            <div className="inspector-titles">
+              <h2>Map</h2>
+              <p className="inspector-subtitle">Applies to the whole map</p>
+            </div>
           </div>
         </header>
 
@@ -477,46 +479,48 @@ export function StyleInspector({
   return (
     <aside className="right-panel" aria-label="Inspector">
       <header className="inspector-header">
-        <span className="inspector-icon" aria-hidden="true">
-          <Icon name={layerKindIcon(selectedLayer.kind)} size={18} />
-        </span>
-        <div>
-          <h2>{multiSub ? `${selectedSubs.length} road types selected` : selectedLayer.name}</h2>
-          <p className="inspector-subtitle">
-            {featureCount.toLocaleString()} features
-            {isRoads
-              ? ` · ${presentSubs.length} ${presentSubs.length === 1 ? 'type' : 'types'}`
-              : ` · ${LAYER_KIND_META[selectedLayer.kind].displayName}`}
-          </p>
-        </div>
-      </header>
-
-      {isRoads && (
-        <>
-          <RoadTypeList
-            subLayers={selectedLayer.roadSubLayers}
-            counts={typeCounts}
-            selectedIds={selectedSubIds}
-            onSelect={(ids) => setSelectedSubs(ids.filter((id) => presentIds.has(id)))}
-            onToggleVisible={(subId) =>
-              onEditLayer(selectedLayer.id, (layer) => ({
-                ...layer,
-                roadSubLayers: layer.roadSubLayers.map((sub) =>
-                  sub.id === subId ? { ...sub, isVisible: !sub.isVisible } : sub,
-                ),
-              }))
-            }
-            onMove={(from, to) =>
-              onEditLayer(selectedLayer.id, (layer) => moveRoadSubLayer(layer, from, to))
-            }
-          />
-          {!activeSub && presentSubs.length > 0 && (
-            <p className="road-type-scope-hint" data-testid="road-all-hint">
-              Changes apply to all {presentSubs.length} road {presentSubs.length === 1 ? 'type' : 'types'}
+        <div className="inspector-title-row">
+          <span className="inspector-icon" aria-hidden="true">
+            <Icon name={layerKindIcon(selectedLayer.kind)} size={16} />
+          </span>
+          <div className="inspector-titles">
+            <h2>{multiSub ? `${selectedSubs.length} road types selected` : selectedLayer.name}</h2>
+            <p className="inspector-subtitle">
+              {featureCount.toLocaleString()} features
+              {isRoads
+                ? ` · ${presentSubs.length} ${presentSubs.length === 1 ? 'type' : 'types'}`
+                : ` · ${LAYER_KIND_META[selectedLayer.kind].displayName}`}
             </p>
-          )}
-        </>
-      )}
+          </div>
+        </div>
+
+        {isRoads && (
+          <>
+            <RoadTypeList
+              subLayers={selectedLayer.roadSubLayers}
+              counts={typeCounts}
+              selectedIds={selectedSubIds}
+              onSelect={(ids) => setSelectedSubs(ids.filter((id) => presentIds.has(id)))}
+              onToggleVisible={(subId) =>
+                onEditLayer(selectedLayer.id, (layer) => ({
+                  ...layer,
+                  roadSubLayers: layer.roadSubLayers.map((sub) =>
+                    sub.id === subId ? { ...sub, isVisible: !sub.isVisible } : sub,
+                  ),
+                }))
+              }
+              onMove={(from, to) =>
+                onEditLayer(selectedLayer.id, (layer) => moveRoadSubLayer(layer, from, to))
+              }
+            />
+            {!activeSub && presentSubs.length > 0 && (
+              <p className="road-type-scope-hint" data-testid="road-all-hint">
+                Changes apply to all {presentSubs.length} road {presentSubs.length === 1 ? 'type' : 'types'}
+              </p>
+            )}
+          </>
+        )}
+      </header>
 
       <div className="inspector-tabs" role="tablist" aria-label="Inspector mode">
         <button
@@ -784,32 +788,41 @@ export function StyleInspector({
             </div>
 
             {selectedLayer.labelStyle.enabled && fit && fit.totalNames > 0 && (
-              <div
-                className={`fit-banner${fit.placedNames < fit.totalNames ? ' warn' : ' ok'}`}
-                data-testid="label-fit-banner"
-              >
-                {fit.placedNames < fit.totalNames ? (
-                  <>
-                    <strong>
-                      <Icon name="triangle-alert" size={14} /> {fit.placedNames} of {fit.totalNames} names fit on the map
-                    </strong>
-                    <span>Reduce the margin, or move this layer up.</span>
-                  </>
-                ) : (
-                  <span>
-                    {fit.placedNames} of {fit.totalNames} names on the map.
-                  </span>
-                )}
+              <div className="alert-banner">
+                <div
+                  className={`alert-banner-inner${fit.placedNames < fit.totalNames ? ' warn' : ' ok'}`}
+                  data-testid="label-fit-banner"
+                  role={fit.placedNames < fit.totalNames ? 'status' : undefined}
+                >
+                  {fit.placedNames < fit.totalNames ? (
+                    <>
+                      <span className="alert-banner-icon">
+                        <Icon name="triangle-alert" size={14} />
+                      </span>
+                      <div className="alert-banner-text">
+                        <strong>
+                          {fit.placedNames} of {fit.totalNames} names fit on the map
+                        </strong>
+                        <span>Reduce the margin, or move this layer up.</span>
+                      </div>
+                    </>
+                  ) : (
+                    <span>
+                      {fit.placedNames} of {fit.totalNames} names on the map.
+                    </span>
+                  )}
+                </div>
               </div>
             )}
 
             {isRoads && activeSub && labelOverrides.size > 0 && (
               <div className="override-banner" data-testid="label-override-banner">
-                <span>
-                  <span className="override-dot" /> {labelOverrides.size}{' '}
+                <span className="override-dot" aria-hidden="true" />
+                <span className="override-text">
+                  {labelOverrides.size}{' '}
                   {labelOverrides.size === 1 ? 'value differs' : 'values differ'} from All roads
                 </span>
-                <button type="button" className="link-button" onClick={() => resetLabel()}>
+                <button type="button" className="nbtn link-button" onClick={() => resetLabel()}>
                   Reset all
                 </button>
               </div>
