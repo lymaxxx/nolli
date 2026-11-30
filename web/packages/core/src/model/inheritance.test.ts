@@ -5,11 +5,14 @@ import {
   changedStyleKeys,
   createLayer,
   hasManualEdits,
+  hasUserOverride,
   materializeRoadSubLayers,
   mergeInheritedStyle,
+  moveRoadSubLayer,
   resetManualEdits,
   resetRoadLabelOverrides,
   resetRoadLineOverrides,
+  roadTypeCounts,
   updateRoadLabelStyle,
   updateRoadLineStyle,
 } from './inheritance';
@@ -58,11 +61,12 @@ describe('per-field style inheritance', () => {
     expect(primary.labelOverrides).toEqual(new Set(['fontSize', 'tracking']));
     expect(primary.labelStyle?.fontSize).toBe(12);
 
-    // Master fontName change propagates to Primary, while fontSize stays 12
+    // All roads replaces Primary's own fontSize and clears its override; tracking stays pinned
     roads = updateRoadLabelStyle(roads, null, { fontName: 'Fira Sans', fontSize: 8 });
     primary = roads.roadSubLayers.find((s) => s.id === primaryId)!;
     expect(primary.labelStyle?.fontName).toBe('Fira Sans');
-    expect(primary.labelStyle?.fontSize).toBe(12);
+    expect(primary.labelStyle?.fontSize).toBe(8);
+    expect(primary.labelOverrides).toEqual(new Set(['tracking']));
 
     // Reset all overrides on Primary
     roads = resetRoadLabelOverrides(roads, primaryId);
@@ -111,5 +115,107 @@ describe('per-field style inheritance', () => {
     const applied = applyTextStyleToLabel(layer.labelStyle, preset);
     expect(applied.fontSize).toBe(14);
     expect(applied.textStyleId).toBe(preset.id);
+  });
+});
+
+describe('road type list editing', () => {
+  const byName = (layer: ReturnType<typeof createLayer>, name: string) =>
+    layer.roadSubLayers.find((s) => s.name === name)!;
+
+  it('All roads sets the value on every type, replacing their own values', () => {
+    let roads = createLayer('roads');
+    const primary = byName(roads, 'Primary');
+    roads = updateRoadLineStyle(roads, [primary.id], { opacity: 0.5 });
+    roads = updateRoadLineStyle(roads, null, { width: 5, opacity: 0.8 });
+    for (const sub of roads.roadSubLayers) {
+      expect(sub.customStyle.width).toBe(5);
+      expect(sub.customStyle.opacity).toBe(0.8);
+      expect(sub.lineOverrides?.has('width')).toBe(false);
+      expect(sub.lineOverrides?.has('opacity')).toBe(false);
+      expect(sub.defaultWidth).toBe(5);
+      expect(hasUserOverride(sub)).toBe(false);
+    }
+    expect(roads.roadStyle.width).toBe(5);
+  });
+
+  it('All roads label edits replace each type own label value', () => {
+    let roads = createLayer('roads');
+    const primary = byName(roads, 'Primary');
+    roads = updateRoadLabelStyle(roads, primary.id, { fontSize: 20 });
+    expect(byName(roads, 'Primary').labelOverrides?.has('fontSize')).toBe(true);
+    roads = updateRoadLabelStyle(roads, null, { fontSize: 11 });
+    for (const sub of roads.roadSubLayers) {
+      expect(sub.labelStyle?.fontSize).toBe(11);
+      expect(sub.labelOverrides?.has('fontSize')).toBe(false);
+    }
+    expect(roads.labelStyle.fontSize).toBe(11);
+  });
+
+  it('edits and resets several types at once', () => {
+    let roads = createLayer('roads');
+    const ids = [byName(roads, 'Primary').id, byName(roads, 'Secondary').id];
+    roads = updateRoadLineStyle(roads, ids, { width: 9 });
+    roads = updateRoadLabelStyle(roads, ids, { fontSize: 30 });
+    for (const sub of roads.roadSubLayers) {
+      const picked = ids.includes(sub.id);
+      expect(sub.customStyle.width).toBe(picked ? 9 : sub.defaultWidth);
+      expect(sub.labelStyle?.fontSize === 30).toBe(picked);
+      expect(hasUserOverride(sub)).toBe(picked);
+    }
+    roads = resetRoadLineOverrides(roads, ids, ['width']);
+    roads = resetRoadLabelOverrides(roads, ids);
+    for (const sub of roads.roadSubLayers.filter((s) => ids.includes(s.id))) {
+      expect(sub.customStyle.width).toBe(roads.roadStyle.width);
+      expect(sub.labelStyle?.fontSize).toBe(roads.labelStyle.fontSize);
+      expect(sub.lineOverrides?.has('width')).toBe(false);
+    }
+  });
+
+  it('moves a type in the stacking order', () => {
+    const roads = createLayer('roads');
+    const names = roads.roadSubLayers.map((s) => s.name);
+    const moved = moveRoadSubLayer(roads, 0, 2);
+    expect(moved.roadSubLayers.map((s) => s.name)).toEqual([
+      names[1],
+      names[2],
+      names[0],
+      ...names.slice(3),
+    ]);
+    expect(moveRoadSubLayer(roads, 1, 1)).toBe(roads);
+    expect(moveRoadSubLayer(roads, 0, 99)).toBe(roads);
+  });
+
+  it('counts features per road type', () => {
+    const roads = createLayer('roads');
+    const line = (id: number, highway?: string) => ({
+      id,
+      tags: highway ? { highway } : {},
+      coordinates: [],
+    });
+    const withFeatures = {
+      ...roads,
+      lineFeatures: [
+        line(1, 'primary'),
+        line(2, 'primary_link'),
+        line(3, 'residential'),
+        line(4),
+        line(5, 'unknown'),
+      ] as unknown as typeof roads.lineFeatures,
+    };
+    const counts = roadTypeCounts(withFeatures);
+    expect(counts.get(byName(roads, 'Primary').id)).toBe(2);
+    expect(counts.get(byName(roads, 'Residential').id)).toBe(1);
+    expect(counts.get(byName(roads, 'Motorway').id)).toBe(0);
+  });
+
+  it('ignores the built-in width when judging user overrides', () => {
+    const roads = createLayer('roads');
+    const primary = byName(roads, 'Primary');
+    expect(primary.lineOverrides?.has('width')).toBe(true);
+    expect(hasUserOverride(primary)).toBe(false);
+    const edited = byName(updateRoadLineStyle(roads, primary.id, { width: 7 }), 'Primary');
+    expect(hasUserOverride(edited)).toBe(true);
+    const colored = byName(updateRoadLineStyle(roads, primary.id, { opacity: 0.4 }), 'Primary');
+    expect(hasUserOverride(colored)).toBe(true);
   });
 });

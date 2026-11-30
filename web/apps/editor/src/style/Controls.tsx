@@ -77,8 +77,11 @@ export function NumberInput({
   prefix,
   unit,
   ariaLabel,
+  mixed = false,
 }: {
   value: number;
+  /** Several selected items disagree: show an empty field with a "Mixed" placeholder. */
+  mixed?: boolean;
   onChange: (next: number) => void;
   min?: number;
   max?: number;
@@ -97,7 +100,8 @@ export function NumberInput({
       <input
         type="number"
         aria-label={ariaLabel ?? prefix}
-        value={formatted}
+        value={mixed ? '' : formatted}
+        placeholder={mixed ? 'Mixed' : undefined}
         min={Number.isFinite(min) ? min : undefined}
         max={Number.isFinite(max) ? max : undefined}
         step={step}
@@ -132,10 +136,12 @@ export function SliderNumberRow({
   digits = 0,
   unit,
   overridden = false,
+  mixed = false,
   onReset,
 }: {
   label: string;
   value: number;
+  mixed?: boolean;
   onChange: (next: number) => void;
   min: number;
   max: number;
@@ -168,6 +174,7 @@ export function SliderNumberRow({
         step={step}
         digits={digits}
         unit={unit}
+        mixed={mixed}
         ariaLabel={`${label} value`}
       />
     </PropRow>
