@@ -155,28 +155,49 @@ export function materializeProject(project: ProjectSnapshot): ProjectSnapshot {
   };
 }
 
+/** A road edit target: `null` is "All roads"; a string or array names the selected road types. */
+export type RoadSubTarget = string | readonly string[] | null;
+
+function targetIds(target: Exclude<RoadSubTarget, null>): ReadonlySet<string> {
+  return new Set(typeof target === 'string' ? [target] : target);
+}
+
 /**
- * Updates either the master road line style (`subId === null`) or one road
- * subtype's line style (`subId`), pinning the edited keys on the subtype or
- * propagating master changes to unpinned subtypes.
+ * Edits road line style. With `target === null` ("All roads") the value is set on the
+ * master style and on EVERY road type, replacing each type's own value: the edited keys
+ * leave each type's override set (and `defaultWidth` follows a new width so the built-in
+ * width hierarchy does not read as an override). With one or several type ids the patch
+ * is applied to each of those types and the edited keys are pinned.
  */
 export function updateRoadLineStyle(
   layer: LayerSnapshot,
-  subId: string | null,
+  target: RoadSubTarget,
   patch: Partial<RoadStyle>,
 ): LayerSnapshot {
   const materialized = materializeRoadSubLayers(layer, true);
-  if (subId === null) {
-    return syncSubLineStyles({
+  const patchKeys = Object.keys(patch);
+  if (target === null) {
+    return {
       ...materialized,
       roadStyle: { ...materialized.roadStyle, ...patch },
-    });
+      roadSubLayers: materialized.roadSubLayers.map((sub) => {
+        const lineOverrides = new Set(sub.lineOverrides ?? []);
+        for (const key of patchKeys) lineOverrides.delete(key);
+        const next: RoadSubLayer = {
+          ...sub,
+          customStyle: { ...sub.customStyle, ...patch },
+          lineOverrides,
+        };
+        if (patch.width !== undefined) next.defaultWidth = patch.width;
+        return next;
+      }),
+    };
   }
-  const patchKeys = Object.keys(patch);
+  const ids = targetIds(target);
   return {
     ...materialized,
     roadSubLayers: materialized.roadSubLayers.map((sub) => {
-      if (sub.id !== subId) return sub;
+      if (!ids.has(sub.id)) return sub;
       const lineOverrides = new Set(sub.lineOverrides ?? []);
       for (const key of patchKeys) lineOverrides.add(key);
       return {
@@ -188,17 +209,18 @@ export function updateRoadLineStyle(
   };
 }
 
-/** Resets one or all line overrides on a road subtype back to the master `roadStyle`. */
+/** Resets one or all line overrides on one or several road types back to the master `roadStyle`. */
 export function resetRoadLineOverrides(
   layer: LayerSnapshot,
-  subId: string,
+  subIds: string | readonly string[],
   keys?: readonly string[],
 ): LayerSnapshot {
   const materialized = materializeRoadSubLayers(layer, true);
+  const ids = targetIds(subIds);
   const updated: LayerSnapshot = {
     ...materialized,
     roadSubLayers: materialized.roadSubLayers.map((sub) => {
-      if (sub.id !== subId) return sub;
+      if (!ids.has(sub.id)) return sub;
       const lineOverrides = new Set(sub.lineOverrides ?? []);
       if (!keys) {
         lineOverrides.clear();
@@ -212,28 +234,34 @@ export function resetRoadLineOverrides(
 }
 
 /**
- * Updates either the master label style (`subId === null`) or one road
- * subtype's label style (`subId`), pinning edited keys on the subtype or
- * propagating master changes to unpinned subtypes.
+ * Edits road label style, with the same target rules as `updateRoadLineStyle`:
+ * `null` sets the value on the master and every type (clearing their own values);
+ * ids patch and pin just those types.
  */
 export function updateRoadLabelStyle(
   layer: LayerSnapshot,
-  subId: string | null,
+  target: RoadSubTarget,
   patch: Partial<LabelStyle>,
 ): LayerSnapshot {
   const materialized = materializeRoadSubLayers(layer, true);
-  if (subId === null || materialized.kind !== 'roads') {
-    const nextMaster = { ...materialized.labelStyle, ...patch };
-    return syncSubLabelStyles({
-      ...materialized,
-      labelStyle: nextMaster,
-    });
-  }
   const patchKeys = Object.keys(patch);
+  if (target === null || materialized.kind !== 'roads') {
+    return {
+      ...materialized,
+      labelStyle: { ...materialized.labelStyle, ...patch },
+      roadSubLayers: materialized.roadSubLayers.map((sub) => {
+        const labelOverrides = new Set(sub.labelOverrides ?? []);
+        for (const key of patchKeys) labelOverrides.delete(key);
+        const base = sub.labelStyle ?? materialized.labelStyle;
+        return { ...sub, labelStyle: { ...base, ...patch }, labelOverrides };
+      }),
+    };
+  }
+  const ids = targetIds(target);
   return {
     ...materialized,
     roadSubLayers: materialized.roadSubLayers.map((sub) => {
-      if (sub.id !== subId) return sub;
+      if (!ids.has(sub.id)) return sub;
       const labelOverrides = new Set(sub.labelOverrides ?? []);
       for (const key of patchKeys) labelOverrides.add(key);
       const base = sub.labelStyle ?? materialized.labelStyle;
@@ -246,17 +274,18 @@ export function updateRoadLabelStyle(
   };
 }
 
-/** Resets one or all label overrides on a road subtype back to the master `labelStyle`. */
+/** Resets one or all label overrides on one or several road types back to the master `labelStyle`. */
 export function resetRoadLabelOverrides(
   layer: LayerSnapshot,
-  subId: string,
+  subIds: string | readonly string[],
   keys?: readonly string[],
 ): LayerSnapshot {
   const materialized = materializeRoadSubLayers(layer, true);
+  const ids = targetIds(subIds);
   const updated: LayerSnapshot = {
     ...materialized,
     roadSubLayers: materialized.roadSubLayers.map((sub) => {
-      if (sub.id !== subId) return sub;
+      if (!ids.has(sub.id)) return sub;
       const labelOverrides = new Set(sub.labelOverrides ?? []);
       if (!keys) {
         labelOverrides.clear();
@@ -267,6 +296,53 @@ export function resetRoadLabelOverrides(
     }),
   };
   return syncSubLabelStyles(updated);
+}
+
+/** Moves a road type in the stacking order (index 0 draws on top). */
+export function moveRoadSubLayer(layer: LayerSnapshot, from: number, to: number): LayerSnapshot {
+  const subs = layer.roadSubLayers;
+  if (
+    layer.kind !== 'roads' ||
+    from === to ||
+    from < 0 ||
+    to < 0 ||
+    from >= subs.length ||
+    to >= subs.length
+  ) {
+    return layer;
+  }
+  const next = [...subs];
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved!);
+  return { ...layer, roadSubLayers: next };
+}
+
+/** Number of line features in the layer whose `highway` tag belongs to each road type. */
+export function roadTypeCounts(layer: LayerSnapshot): Map<string, number> {
+  const counts = new Map<string, number>();
+  const owner = new Map<string, string>();
+  for (const sub of layer.roadSubLayers) {
+    counts.set(sub.id, 0);
+    for (const type of sub.roadTypes) if (!owner.has(type)) owner.set(type, sub.id);
+  }
+  for (const feature of layer.lineFeatures) {
+    const highway = feature.tags['highway'];
+    if (highway === undefined) continue;
+    const id = owner.get(highway);
+    if (id !== undefined) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/**
+ * Whether a road type has values the user changed, like `hasOverrides` in the macOS
+ * `LayerPanel.swift`: the built-in width hierarchy (`width == defaultWidth`) does not count.
+ */
+export function hasUserOverride(sub: RoadSubLayer): boolean {
+  const own = new Set(sub.lineOverrides ?? []);
+  if (sub.customStyle.width === sub.defaultWidth) own.delete('width');
+  const labelOwn = new Set(sub.labelOverrides ?? []);
+  return own.size > 0 || labelOwn.size > 0;
 }
 
 // MARK: - Layer metadata & creation (`MapLayer.swift`)

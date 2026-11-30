@@ -2,10 +2,12 @@ import {
   applyTextStyleToLabel,
   featureKind,
   hasManualEdits,
+  moveRoadSubLayer,
   LAYER_KIND_META,
   resetManualEdits,
   resetRoadLabelOverrides,
   resetRoadLineOverrides,
+  roadTypeCounts,
   updateRoadLabelStyle,
   updateRoadLineStyle,
   type AreaStyle,
@@ -16,6 +18,7 @@ import {
   type POIStyle,
   type ProjectSnapshot,
   type RoadStyle,
+  type RoadSubLayer,
 } from '@nolli/core';
 import { useState } from 'react';
 import { ColorRow, type ColorLibraryActions } from './ColorWell';
@@ -29,6 +32,7 @@ import {
   SwitchToggle,
 } from './Controls';
 import { Icon, layerKindIcon } from './Icon';
+import { RoadTypeList } from './RoadTypeList';
 
 const COMMON_FONT_FAMILIES = [
   'Helvetica Neue',
@@ -99,7 +103,7 @@ export function StyleInspector({
   ) => void;
   onSaveTextStyle: (layerId: string, name: string) => void;
 }) {
-  const [selectedSubByLayer, setSelectedSubByLayer] = useState<Record<string, string | null>>({});
+  const [selectedSubByLayer, setSelectedSubByLayer] = useState<Record<string, string[]>>({});
   const [activeTab, setActiveTab] = useState<'style' | 'labels'>('style');
   const [newTextStyleName, setNewTextStyleName] = useState('');
 
@@ -352,34 +356,66 @@ export function StyleInspector({
     selectedLayer.lineFeatures.length +
     selectedLayer.polygonFeatures.length +
     selectedLayer.pointFeatures.length;
-  const subIdCandidate = selectedSubByLayer[selectedLayer.id] ?? null;
-  const activeSub =
-    selectedLayer.kind === 'roads' && subIdCandidate !== null
-      ? (selectedLayer.roadSubLayers.find((sub) => sub.id === subIdCandidate) ?? null)
-      : null;
-  const activeSubId = activeSub?.id ?? null;
+  // Road types: an empty selection means "All roads".
+  const isRoads = selectedLayer.kind === 'roads';
+  const typeCounts = isRoads ? roadTypeCounts(selectedLayer) : new Map<string, number>();
+  const presentSubs = selectedLayer.roadSubLayers.filter((sub) => (typeCounts.get(sub.id) ?? 0) > 0);
+  const presentIds = new Set(presentSubs.map((sub) => sub.id));
+  const selectedSubs: RoadSubLayer[] = isRoads
+    ? presentSubs.filter((sub) => (selectedSubByLayer[selectedLayer.id] ?? []).includes(sub.id))
+    : [];
+  const selectedSubIds = selectedSubs.map((sub) => sub.id);
+  // `null` targets every type; otherwise the selected ones.
+  const editTarget: string[] | null = selectedSubs.length > 0 ? selectedSubIds : null;
+  const activeSub = selectedSubs[0] ?? null;
+  const multiSub = selectedSubs.length > 1;
 
-  const setActiveSubId = (subId: string | null) => {
-    setSelectedSubByLayer((current) => ({ ...current, [selectedLayer.id]: subId }));
+  const setSelectedSubs = (ids: string[]) => {
+    setSelectedSubByLayer((current) => ({ ...current, [selectedLayer.id]: ids }));
   };
 
+  /** Keys the user changed on any selected type; the built-in width hierarchy does not count. */
+  const unionOverrides = (pick: 'line' | 'label'): Set<string> => {
+    const keys = new Set<string>();
+    for (const sub of selectedSubs) {
+      const own = new Set(pick === 'line' ? (sub.lineOverrides ?? []) : (sub.labelOverrides ?? []));
+      if (pick === 'line' && sub.customStyle.width === sub.defaultWidth) own.delete('width');
+      for (const key of own) keys.add(key);
+    }
+    return keys;
+  };
+  const lineOverrides = unionOverrides('line');
+  const labelOverrides = unionOverrides('label');
+
   const roadStyle: RoadStyle = activeSub ? activeSub.customStyle : selectedLayer.roadStyle;
-  const lineOverrides = activeSub?.lineOverrides ?? new Set<string>();
   const labelStyle: LabelStyle =
     activeSub ? (activeSub.labelStyle ?? selectedLayer.labelStyle) : selectedLayer.labelStyle;
-  const labelOverrides = activeSub?.labelOverrides ?? new Set<string>();
+
+  /** With several types selected, whether they disagree on a field. */
+  const isMixed = (pick: 'line' | 'label', key: string): boolean => {
+    if (!multiSub) return false;
+    const read = (sub: RoadSubLayer) =>
+      (pick === 'line' ? sub.customStyle : (sub.labelStyle ?? selectedLayer.labelStyle)) as unknown as Record<
+        string,
+        unknown
+      >;
+    const first = read(selectedSubs[0]!)[key];
+    return selectedSubs.some((sub) => JSON.stringify(read(sub)[key]) !== JSON.stringify(first));
+  };
+
+  const editKey = editTarget ? editTarget.join('+') : 'all';
 
   const editLine = (patch: Partial<RoadStyle>, coalesceField?: string) => {
     onEditLayer(
       selectedLayer.id,
-      (layer) => updateRoadLineStyle(layer, activeSubId, patch),
-      coalesceField ? `line.${selectedLayer.id}.${activeSubId ?? 'all'}.${coalesceField}` : undefined,
+      (layer) => updateRoadLineStyle(layer, editTarget, patch),
+      coalesceField ? `line.${selectedLayer.id}.${editKey}.${coalesceField}` : undefined,
     );
   };
 
   const resetLine = (keys?: readonly string[]) => {
-    if (!activeSubId) return;
-    onEditLayer(selectedLayer.id, (layer) => resetRoadLineOverrides(layer, activeSubId, keys));
+    if (!editTarget) return;
+    onEditLayer(selectedLayer.id, (layer) => resetRoadLineOverrides(layer, editTarget, keys));
   };
 
   const editArea = (patch: Partial<AreaStyle>, coalesceField?: string) => {
@@ -401,17 +437,22 @@ export function StyleInspector({
   const editLabel = (patch: Partial<LabelStyle>, coalesceField?: string) => {
     onEditLayer(
       selectedLayer.id,
-      (layer) => updateRoadLabelStyle(layer, activeSubId, patch),
-      coalesceField ? `label.${selectedLayer.id}.${activeSubId ?? 'all'}.${coalesceField}` : undefined,
+      (layer) => updateRoadLabelStyle(layer, editTarget, patch),
+      coalesceField ? `label.${selectedLayer.id}.${editKey}.${coalesceField}` : undefined,
     );
   };
 
   const resetLabel = (keys?: readonly string[]) => {
-    if (!activeSubId) return;
-    onEditLayer(selectedLayer.id, (layer) => resetRoadLabelOverrides(layer, activeSubId, keys));
+    if (!editTarget) return;
+    onEditLayer(selectedLayer.id, (layer) => resetRoadLabelOverrides(layer, editTarget, keys));
   };
 
   const fit = labelFits[selectedLayer.id];
+  const labelToggleName = multiSub
+    ? `Label ${selectedSubs.length} road types`
+    : activeSub
+      ? `Label ${activeSub.name}`
+      : 'Show labels';
   const hasLines = selectedLayer.kind === 'roads' || selectedLayer.lineFeatures.length > 0;
   const hasSpots =
     selectedLayer.kind !== 'roads' &&
@@ -440,70 +481,41 @@ export function StyleInspector({
           <Icon name={layerKindIcon(selectedLayer.kind)} size={18} />
         </span>
         <div>
-          <h2>{selectedLayer.name}</h2>
+          <h2>{multiSub ? `${selectedSubs.length} road types selected` : selectedLayer.name}</h2>
           <p className="inspector-subtitle">
             {featureCount.toLocaleString()} features
-            {selectedLayer.kind === 'roads'
-              ? ` · ${selectedLayer.roadSubLayers.length} types`
+            {isRoads
+              ? ` · ${presentSubs.length} ${presentSubs.length === 1 ? 'type' : 'types'}`
               : ` · ${LAYER_KIND_META[selectedLayer.kind].displayName}`}
           </p>
         </div>
       </header>
 
-      {selectedLayer.kind === 'roads' && (
-        <div className="road-chips-block">
-          <div className="road-chips-header">
-            <span className="chips-overline">EDITING</span>
-            {activeSub && (
-              <button
-                type="button"
-                className="chip-vis-btn"
-                onClick={() =>
-                  onEditLayer(selectedLayer.id, (layer) => ({
-                    ...layer,
-                    roadSubLayers: layer.roadSubLayers.map((sub) =>
-                      sub.id === activeSub.id ? { ...sub, isVisible: !sub.isVisible } : sub,
-                    ),
-                  }))
-                }
-              >
-                {activeSub.isVisible ? 'Visible' : 'Hidden'}
-              </button>
-            )}
-          </div>
-          <div className="road-chips" role="tablist" aria-label="Road types">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeSubId === null}
-              className={`road-chip${activeSubId === null ? ' active' : ''}`}
-              onClick={() => setActiveSubId(null)}
-            >
-              All roads
-            </button>
-            {selectedLayer.roadSubLayers.map((sub) => {
-              const hasOverride =
-                (sub.lineOverrides?.size ?? 0) > 0 || (sub.labelOverrides?.size ?? 0) > 0;
-              return (
-                <button
-                  key={sub.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeSubId === sub.id}
-                  className={`road-chip${activeSubId === sub.id ? ' active' : ''}${
-                    !sub.isVisible ? ' is-hidden' : ''
-                  }`}
-                  onClick={() => setActiveSubId(sub.id)}
-                >
-                  <span>{sub.name}</span>
-                  {hasOverride && (
-                    <span className="chip-override-dot" title={`${sub.name} has custom values`} />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      {isRoads && (
+        <>
+          <RoadTypeList
+            subLayers={selectedLayer.roadSubLayers}
+            counts={typeCounts}
+            selectedIds={selectedSubIds}
+            onSelect={(ids) => setSelectedSubs(ids.filter((id) => presentIds.has(id)))}
+            onToggleVisible={(subId) =>
+              onEditLayer(selectedLayer.id, (layer) => ({
+                ...layer,
+                roadSubLayers: layer.roadSubLayers.map((sub) =>
+                  sub.id === subId ? { ...sub, isVisible: !sub.isVisible } : sub,
+                ),
+              }))
+            }
+            onMove={(from, to) =>
+              onEditLayer(selectedLayer.id, (layer) => moveRoadSubLayer(layer, from, to))
+            }
+          />
+          {!activeSub && presentSubs.length > 0 && (
+            <p className="road-type-scope-hint" data-testid="road-all-hint">
+              Changes apply to all {presentSubs.length} road {presentSubs.length === 1 ? 'type' : 'types'}
+            </p>
+          )}
+        </>
       )}
 
       <div className="inspector-tabs" role="tablist" aria-label="Inspector mode">
@@ -530,7 +542,7 @@ export function StyleInspector({
       <div className="inspector-scroll">
         {activeTab === 'style' ? (
           <>
-            {selectedLayer.kind === 'roads' && activeSub && lineOverrides.size > 0 && (
+            {isRoads && activeSub && lineOverrides.size > 0 && (
               <div className="override-banner" data-testid="line-override-banner">
                 <span>
                   <span className="override-dot" /> {lineOverrides.size}{' '}
@@ -564,6 +576,7 @@ export function StyleInspector({
                     hardMax={200}
                     step={0.1}
                     digits={1}
+                    mixed={isMixed('line', 'width')}
                     overridden={lineOverrides.has('width')}
                     onReset={() => resetLine(['width'])}
                     onChange={(width) => editLine({ width }, 'width')}
@@ -762,17 +775,11 @@ export function StyleInspector({
           /* Labels tab ---------------------------------------------------- */
           <>
             <div className="label-enable-bar">
-              <span>{activeSub ? `Label ${activeSub.name}` : 'Show labels'}</span>
+              <span>{labelToggleName}</span>
               <SwitchToggle
                 checked={labelStyle.enabled}
-                ariaLabel={activeSub ? `Label ${activeSub.name}` : 'Show labels'}
-                onChange={(enabled) => {
-                  if (!activeSub) {
-                    editLabel({ enabled });
-                  } else {
-                    editLabel({ enabled });
-                  }
-                }}
+                ariaLabel={labelToggleName}
+                onChange={(enabled) => editLabel({ enabled })}
               />
             </div>
 
@@ -796,7 +803,7 @@ export function StyleInspector({
               </div>
             )}
 
-            {selectedLayer.kind === 'roads' && activeSub && labelOverrides.size > 0 && (
+            {isRoads && activeSub && labelOverrides.size > 0 && (
               <div className="override-banner" data-testid="label-override-banner">
                 <span>
                   <span className="override-dot" /> {labelOverrides.size}{' '}
@@ -856,6 +863,7 @@ export function StyleInspector({
                 hardMax={400}
                 step={0.5}
                 digits={1}
+                mixed={isMixed('label', 'fontSize')}
                 overridden={labelOverrides.has('fontSize')}
                 onReset={() => resetLabel(['fontSize'])}
                 onChange={(fontSize) => editLabel({ fontSize }, 'fontSize')}
