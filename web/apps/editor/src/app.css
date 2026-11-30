@@ -1914,3 +1914,112 @@ select {
     padding: 0 8px;
   }
 }
+
+/* ---- Area phase: grouped "Layers to download" list and grouped Add-layer menu ---- */
+.area-selected-count {
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.area-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.area-group-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.area-group-toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 4px;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--nolli-text);
+  font-weight: 600;
+  text-align: left;
+}
+
+.area-group-toggle:hover:not(:disabled) {
+  background: var(--nolli-accent-soft) !important;
+}
+
+.area-chevron {
+  display: inline-flex;
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.area-group-toggle[aria-expanded='true'] .area-chevron {
+  transform: rotate(90deg);
+}
+
+.area-group-summary {
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.area-group.is-empty {
+  opacity: 0.55;
+}
+
+.area-group .area-layers {
+  margin-left: 22px;
+  animation: area-fade-in 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.area-layers .layer-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--nolli-text-2);
+}
+
+.area-absent {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--nolli-hairline);
+}
+
+.area-absent-title {
+  margin: 0 0 2px;
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-caption);
+  font-weight: 600;
+}
+
+.area-absent-list {
+  margin: 0;
+  color: var(--nolli-text-3);
+  font-size: var(--nolli-fs-caption);
+}
+
+.add-layer-group {
+  margin: 6px 8px 2px;
+  color: var(--nolli-text-3);
+  font-size: var(--nolli-fs-caption);
+  font-weight: 600;
+}
+
+@keyframes area-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area-chevron {
+    transition: none;
+  }
+}

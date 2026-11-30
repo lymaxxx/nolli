@@ -1,5 +1,6 @@
 import {
   FETCH_KINDS,
+  LAYER_CATEGORIES,
   LAYER_KIND_META,
   searchPlaces,
   type BoundingBox,
@@ -7,13 +8,22 @@ import {
   type LayerKind,
   type ProjectSnapshot,
 } from '@nolli/core';
-import { useRef, useState, type MutableRefObject } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { MapApi } from '../map/MapCanvas';
 import { CollapsibleSection } from '../style/Controls';
 import { Icon, layerKindIcon } from '../style/Icon';
 
-/** The layers the panel offers; the background is just the area's outline, so it needs no download. */
-const OFFERED: readonly LayerKind[] = [...FETCH_KINDS, 'background'];
+/** What is checked before the person chooses: the base map, as it always was. */
+const DEFAULT_CHOSEN: readonly LayerKind[] = [...FETCH_KINDS, 'background'];
+
+/** How many things each kind has in the area, and how the counting stands. */
+export interface AreaCounts {
+  /** idle: no area yet. counting: asked, not answered. ready: counts are real. failed: could not count. */
+  status: 'idle' | 'counting' | 'ready' | 'failed';
+  counts: Partial<Record<LayerKind, number>>;
+}
+
+export const NO_COUNTS: AreaCounts = { status: 'idle', counts: {} };
 
 /** How a download stands. */
 export interface FetchProgress {
@@ -43,6 +53,7 @@ interface Props {
   project: ProjectSnapshot | null;
   mapApiRef: MutableRefObject<MapApi | null>;
   progress: FetchProgress;
+  areaCounts: AreaCounts;
   onSetArea: (area: BoundingBox, viewZoom: number) => void;
   onFetch: (kinds: LayerKind[]) => void;
   onCancel: () => void;
@@ -56,13 +67,14 @@ const formatBounds = (area: BoundingBox) =>
  * Searches happen only when asked for, because the place-search service does
  * not allow searching as the user types.
  */
-export function AreaInspector({ project, mapApiRef, progress, onSetArea, onFetch, onCancel }: Props) {
+export function AreaInspector({ project, mapApiRef, progress, areaCounts, onSetArea, onFetch, onCancel }: Props) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<GeocodeResult[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string>();
   const [drawing, setDrawing] = useState(false);
-  const [chosen, setChosen] = useState<Set<LayerKind>>(() => new Set(OFFERED));
+  const [chosen, setChosen] = useState<Set<LayerKind>>(() => new Set(DEFAULT_CHOSEN));
+  const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set(['base_map']));
   const lastSearch = useRef(0);
 
   const area = project?.boundingBox;
@@ -113,7 +125,30 @@ export function AreaInspector({ project, mapApiRef, progress, onSetArea, onFetch
       return next;
     });
 
-  const kinds = OFFERED.filter((kind) => chosen.has(kind));
+  const toggleMany = (group: readonly LayerKind[], on: boolean) =>
+    setChosen((current) => {
+      const next = new Set(current);
+      for (const kind of group) {
+        if (on) next.add(kind);
+        else next.delete(kind);
+      }
+      return next;
+    });
+
+  const toggleGroupOpen = (id: string) =>
+    setOpenGroups((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const { status, counts } = areaCounts;
+  const isAbsent = (kind: LayerKind) => status === 'ready' && kind !== 'background' && counts[kind] === 0;
+  const allKinds = LAYER_CATEGORIES.flatMap((category) => category.kinds);
+  const available = allKinds.filter((kind) => !isAbsent(kind));
+  const absent = allKinds.filter(isAbsent);
+  const kinds = available.filter((kind) => chosen.has(kind));
   const failed = Object.entries(progress.errors);
 
   return (
@@ -185,25 +220,79 @@ export function AreaInspector({ project, mapApiRef, progress, onSetArea, onFetch
           </p>
         </CollapsibleSection>
 
-        <CollapsibleSection title="Layers to download">
-          <ul className="area-layers">
-            {OFFERED.map((kind) => {
-              const existing = project?.layers.find((layer) => layer.kind === kind);
-              const count = existing
-                ? existing.lineFeatures.length + existing.polygonFeatures.length + existing.pointFeatures.length
-                : null;
+        <CollapsibleSection
+          title="Layers to download"
+          trailing={
+            <span className="area-selected-count" data-testid="area-selected-count">
+              {kinds.length} of {available.length} selected
+            </span>
+          }
+        >
+          {status === 'failed' && (
+            <p className="hint" role="status">
+              Couldn't count what's in this area. You can still download.
+            </p>
+          )}
+          <div className="area-groups">
+            {LAYER_CATEGORIES.map((category) => {
+              const here = category.kinds.filter((kind) => !isAbsent(kind));
+              const picked = here.filter((kind) => chosen.has(kind)).length;
+              const none = here.length === 0;
+              const open = !none && openGroups.has(category.id);
               return (
-                <li key={kind}>
-                  <label>
-                    <input type="checkbox" checked={chosen.has(kind)} onChange={() => toggle(kind)} />
-                    <Icon name={layerKindIcon(kind)} size={14} />
-                    <span>{LAYER_KIND_META[kind].displayName}</span>
-                    {count !== null && <span className="layer-count">{count.toLocaleString()}</span>}
-                  </label>
-                </li>
+                <div key={category.id} className={`area-group${none ? ' is-empty' : ''}`} role="group" aria-label={category.displayName}>
+                  <div className="area-group-header">
+                    <button
+                      type="button"
+                      className="area-group-toggle"
+                      aria-expanded={open}
+                      aria-controls={`area-group-${category.id}`}
+                      disabled={none}
+                      title={none ? `Nothing in ${category.displayName} was found in this area` : undefined}
+                      onClick={() => toggleGroupOpen(category.id)}
+                    >
+                      <span className="area-chevron" aria-hidden="true">
+                        <Icon name="chevron-right" size={14} />
+                      </span>
+                      <span className="area-group-name">{category.displayName}</span>
+                    </button>
+                    <TriCheckbox
+                      label={`Select all in ${category.displayName}`}
+                      state={picked === 0 ? 'none' : picked === here.length ? 'all' : 'some'}
+                      disabled={none}
+                      onChange={() => toggleMany(here, picked !== here.length)}
+                    />
+                    <span className="area-group-summary">{none ? 'none here' : `${picked} of ${here.length}`}</span>
+                  </div>
+                  {open && (
+                    <ul className="area-layers" id={`area-group-${category.id}`}>
+                      {here.map((kind) => (
+                        <li key={kind}>
+                          <label>
+                            <input type="checkbox" checked={chosen.has(kind)} onChange={() => toggle(kind)} />
+                            <Icon name={layerKindIcon(kind)} size={14} />
+                            <span>{LAYER_KIND_META[kind].displayName}</span>
+                            {kind !== 'background' && status === 'counting' && <span className="layer-count">Counting…</span>}
+                            {kind !== 'background' && status === 'ready' && (
+                              <span className="layer-count">{(counts[kind] ?? 0).toLocaleString()}</span>
+                            )}
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               );
             })}
-          </ul>
+          </div>
+          {absent.length > 0 && (
+            <div className="area-absent" role="group" aria-labelledby="area-absent-title">
+              <p className="area-absent-title" id="area-absent-title">
+                Not in this area ({absent.length})
+              </p>
+              <p className="area-absent-list">{absent.map((kind) => LAYER_KIND_META[kind].displayName).join(' · ')}</p>
+            </div>
+          )}
         </CollapsibleSection>
 
         <div className="export-actions">
@@ -252,5 +341,34 @@ export function AreaInspector({ project, mapApiRef, progress, onSetArea, onFetch
         </div>
       </div>
     </aside>
+  );
+}
+
+/** A checkbox for a group: checked when all are chosen, mixed when only some are. */
+function TriCheckbox({
+  label,
+  state,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  state: 'none' | 'some' | 'all';
+  disabled: boolean;
+  onChange: () => void;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = state === 'some';
+  }, [state]);
+  return (
+    <input
+      ref={ref}
+      type="checkbox"
+      className="area-group-check"
+      aria-label={label}
+      checked={state === 'all'}
+      disabled={disabled}
+      onChange={onChange}
+    />
   );
 }

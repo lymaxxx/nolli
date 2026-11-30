@@ -200,8 +200,11 @@ export {
 export { fmt as formatSvgNumber, transformPathData } from './export/pathData';
 export {
   assembleRings,
+  buildCountQuery,
   buildOverpassQuery,
+  fetchLayerCounts,
   fetchLayerData,
+  parseCounts,
   parseOverpass,
   requiresFetch,
   type AbortSignalLike,

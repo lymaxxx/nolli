@@ -8,9 +8,11 @@ import {
   captureTextStyleFromLabel,
   createDocumentHistory,
   createEmptyProject,
+  fetchLayerCounts,
   fetchLayerData,
   fontsUsed,
   hasManualEdits,
+  LAYER_CATEGORIES,
   loadProject,
   markDocumentSaved,
   moveProjectLayer,
@@ -44,7 +46,7 @@ import {
   saveFont,
   type FontEntry,
 } from './fontStore';
-import { AreaInspector, IDLE_PROGRESS, type FetchProgress } from './area/AreaInspector';
+import { AreaInspector, IDLE_PROGRESS, NO_COUNTS, type AreaCounts, type FetchProgress } from './area/AreaInspector';
 import { MapCanvas, type MapApi, type SvgExporter } from './map/MapCanvas';
 import {
   downloadFile,
@@ -94,6 +96,7 @@ export function ProjectFiles() {
   const [phase, setPhase] = useState<'area' | 'style' | 'export'>('style');
   const [fetchProgress, setFetchProgress] = useState<FetchProgress>(IDLE_PROGRESS);
   const fetchAbortRef = useRef<AbortController | null>(null);
+  const [countResult, setCountResult] = useState<{ key: string; failed: boolean; counts: AreaCounts['counts'] }>();
   const mapApiRef = useRef<MapApi | null>(null);
   const { preference: themePreference, cycle: cycleTheme } = useTheme();
   const exporterRef = useRef<SvgExporter | null>(null);
@@ -275,6 +278,41 @@ export function ProjectFiles() {
     },
     [editProject],
   );
+
+  // How much of each kind is in the area, asked once the area settles. Until the answer for
+  // the current area arrives, the status reads as counting, so old numbers are never shown.
+  // A failed count stays failed until the area changes, so a busy server is not hammered.
+  const area = project?.boundingBox;
+  const endpoint = project?.settings.overpassEndpoint;
+  const areaKey = area ? `${area.minLat},${area.minLon},${area.maxLat},${area.maxLon}` : undefined;
+  useEffect(() => {
+    if (!areaKey || !area || !endpoint || phase !== 'area') return;
+    if (countResult?.key === areaKey) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetchLayerCounts(
+        LAYER_CATEGORIES.flatMap((category) => category.kinds),
+        area,
+        { endpoint, signal: controller.signal, fetchImpl: (url, init) => fetch(url, init as RequestInit) },
+      ).then(
+        (counts) => setCountResult({ key: areaKey, failed: false, counts }),
+        () => {
+          if (!controller.signal.aborted) setCountResult({ key: areaKey, failed: true, counts: {} });
+        },
+      );
+    }, 600);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+    // `area` is read through `areaKey`, which changes whenever it does.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [areaKey, endpoint, phase, countResult]);
+  const areaCounts: AreaCounts = !areaKey
+    ? NO_COUNTS
+    : countResult?.key !== areaKey
+      ? { status: 'counting', counts: {} }
+      : { status: countResult.failed ? 'failed' : 'ready', counts: countResult.counts };
 
   const cancelFetch = useCallback(() => fetchAbortRef.current?.abort(), []);
 
@@ -767,6 +805,7 @@ export function ProjectFiles() {
             project={project}
             mapApiRef={mapApiRef}
             progress={fetchProgress}
+            areaCounts={areaCounts}
             onSetArea={setArea}
             onFetch={(kinds) => void startFetch(kinds)}
             onCancel={cancelFetch}

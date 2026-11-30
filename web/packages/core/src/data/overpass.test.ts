@@ -3,8 +3,11 @@ import { LAYER_KIND_META } from '../model/inheritance';
 import { featureKind } from '../render/scene';
 import {
   assembleRings,
+  buildCountQuery,
   buildOverpassQuery,
+  fetchLayerCounts,
   fetchLayerData,
+  parseCounts,
   parseOverpass,
   requiresFetch,
   type HttpFetch,
@@ -296,5 +299,55 @@ describe('point-of-interest layer kinds', () => {
     const fuel = parseOverpass(response(...square, way(10, [1, 2, 3, 4, 1], { amenity: 'fuel' })), 'fuel');
     expect(fuel.points).toHaveLength(1);
     expect(fuel.points[0]!.coordinate[0]).toBeCloseTo(0.5, 5);
+  });
+});
+
+const countEl = (total: number) => ({
+  type: 'count',
+  id: 0,
+  tags: { nodes: String(total), ways: '0', relations: '0', total: String(total) },
+});
+
+describe('buildCountQuery', () => {
+  it('asks for one count per kind, in order, and skips the background', () => {
+    const query = buildCountQuery(['atms', 'background', 'toilets'], bbox);
+    expect(query.startsWith('[out:json][timeout:60];')).toBe(true);
+    expect(query.match(/out count;/g)).toHaveLength(2);
+    expect(query.indexOf('"atm"')).toBeLessThan(query.indexOf('"toilets"'));
+    expect(query).toContain('(54.6,-2.8,54.7,-2.7)');
+  });
+});
+
+describe('parseCounts', () => {
+  it("reads each count's total in the order asked", () => {
+    expect(
+      parseCounts(response(countEl(3), countEl(0), countEl(1)), ['atms', 'background', 'toilets', 'cinemas']),
+    ).toEqual({ atms: 3, toilets: 0, cinemas: 1 });
+  });
+
+  it('refuses an answer that does not match the question', () => {
+    expect(() => parseCounts(response(countEl(3)), ['atms', 'toilets'])).toThrow();
+    expect(() => parseCounts({}, ['atms'])).toThrow();
+  });
+});
+
+describe('fetchLayerCounts', () => {
+  it('falls back to a mirror and returns the counts', async () => {
+    const urls: string[] = [];
+    const fetchImpl: HttpFetch = async (url) => {
+      urls.push(url);
+      if (urls.length === 1) return { ok: false, status: 429, json: async () => ({}) };
+      return { ok: true, status: 200, json: async () => response(countEl(7)) };
+    };
+    const counts = await fetchLayerCounts(['atms'], bbox, { endpoint: 'https://example.test/api', fetchImpl });
+    expect(counts).toEqual({ atms: 7 });
+    expect(urls).toHaveLength(2);
+  });
+
+  it('makes no request when only the background is asked for', async () => {
+    const fetchImpl: HttpFetch = async () => {
+      throw new Error('should not be called');
+    };
+    expect(await fetchLayerCounts(['background'], bbox, { endpoint: 'x', fetchImpl })).toEqual({});
   });
 });

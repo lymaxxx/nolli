@@ -1,5 +1,6 @@
 import {
   cssColor,
+  LAYER_CATEGORIES,
   LAYER_KIND_META,
   paletteSample,
   type FontRequest,
@@ -13,44 +14,6 @@ import { useState } from 'react';
 import { FontPanel } from '../FontPanel';
 import type { FontEntry } from '../fontStore';
 import { Icon, layerKindIcon } from './Icon';
-
-const ALL_LAYER_KINDS: readonly LayerKind[] = [
-  'roads',
-  'buildings',
-  'parks',
-  'water',
-  'pedestrian_zones',
-  'plazas',
-  'landmarks',
-  'transport',
-  'dining',
-  'accommodation',
-  'healthcare',
-  'parking',
-  'shopping',
-  'education',
-  'background',
-  'toilets',
-  'atms',
-  'banks',
-  'post_offices',
-  'police',
-  'drinking_water',
-  'information',
-  'bus_stops',
-  'bicycle_parking',
-  'fuel',
-  'ev_charging',
-  'playgrounds',
-  'sports',
-  'cinemas',
-  'theatres',
-  'museums',
-  'libraries',
-  'viewpoints',
-  'cafes',
-  'bars',
-];
 
 function featureTotal(layer: LayerSnapshot): number {
   return (
@@ -308,22 +271,29 @@ export function LayersPanel({
               </button>
               {showAddMenu && (
                 <div className="add-layer-menu" role="menu" aria-label="Add layer">
-                  {ALL_LAYER_KINDS.map((kind) => (
-                    <button
-                      key={kind}
-                      type="button"
-                      role="menuitem"
-                      className="add-layer-item"
-                      onClick={() => {
-                        onAddLayer(kind);
-                        setShowAddMenu(false);
-                      }}
-                    >
-                      <span aria-hidden="true">
-                        <Icon name={layerKindIcon(kind)} size={16} />
-                      </span>
-                      <span>{LAYER_KIND_META[kind].displayName}</span>
-                    </button>
+                  {LAYER_CATEGORIES.map((category) => (
+                    <div key={category.id} role="group" aria-label={category.displayName}>
+                      <p className="add-layer-group" aria-hidden="true">
+                        {category.displayName}
+                      </p>
+                      {category.kinds.map((kind) => (
+                        <button
+                          key={kind}
+                          type="button"
+                          role="menuitem"
+                          className="add-layer-item"
+                          onClick={() => {
+                            onAddLayer(kind);
+                            setShowAddMenu(false);
+                          }}
+                        >
+                          <span aria-hidden="true">
+                            <Icon name={layerKindIcon(kind)} size={16} />
+                          </span>
+                          <span>{LAYER_KIND_META[kind].displayName}</span>
+                        </button>
+                      ))}
+                    </div>
                   ))}
                 </div>
               )}

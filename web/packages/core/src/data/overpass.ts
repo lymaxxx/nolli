@@ -98,6 +98,19 @@ export function buildOverpassQuery(kind: LayerKind, bbox: BoundingBox): string {
   return `[out:json][timeout:90];\n(${inner};\n);\nout body;\n>;\nout skel qt;`;
 }
 
+/**
+ * One request that counts what each kind has in `bbox`. Each kind's selector is
+ * followed by `out count`, which answers with a single total instead of the
+ * elements. The background is generated, so it has no selector and is skipped.
+ */
+export function buildCountQuery(kinds: readonly LayerKind[], bbox: BoundingBox): string {
+  const parts = kinds.filter(requiresFetch).map((kind) => {
+    const inner = SELECTORS[kind].replaceAll('{bbox}', bboxString(bbox));
+    return `(${inner});out count;`;
+  });
+  return `[out:json][timeout:60];\n${parts.join('\n')}`;
+}
+
 type Coordinate = [number, number];
 type Json = Record<string, unknown>;
 
@@ -304,6 +317,61 @@ export async function fetchLayerData(
         continue;
       }
       return parseOverpass(await response.json(), kind);
+    } catch (error) {
+      if (options.signal?.aborted) throw error;
+      lastError = error;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
+/**
+ * Reads the `count` elements of a count response, in the order the kinds were
+ * asked for. The background is not asked for, so it is not in the result.
+ */
+export function parseCounts(json: unknown, kinds: readonly LayerKind[]): Partial<Record<LayerKind, number>> {
+  if (!isObject(json) || !Array.isArray(json['elements'])) {
+    throw new Error('The server answered, but not with counts.');
+  }
+  const totals = json['elements']
+    .filter(isObject)
+    .filter((el) => el['type'] === 'count')
+    .map((el) => Number(tagsOf(el['tags'])['total']));
+  const asked = kinds.filter(requiresFetch);
+  if (totals.length !== asked.length || totals.some((n) => !Number.isFinite(n))) {
+    throw new Error("The server's counts did not match the question.");
+  }
+  const counts: Partial<Record<LayerKind, number>> = {};
+  asked.forEach((kind, i) => {
+    counts[kind] = totals[i]!;
+  });
+  return counts;
+}
+
+/** How many things each kind has in `bbox`, with the same fallback servers as a download. */
+export async function fetchLayerCounts(
+  kinds: readonly LayerKind[],
+  bbox: BoundingBox,
+  options: FetchOptions,
+): Promise<Partial<Record<LayerKind, number>>> {
+  if (!kinds.some(requiresFetch)) return {};
+  const body = `data=${encodeURIComponent(buildCountQuery(kinds, bbox))}`;
+  const endpoints = [options.endpoint, ...MIRRORS.filter((mirror) => mirror !== options.endpoint)];
+  let lastError: unknown = new Error('No map server answered.');
+  for (const endpoint of endpoints) {
+    options.signal?.throwIfAborted();
+    try {
+      const response = await options.fetchImpl(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body,
+        signal: options.signal,
+      });
+      if (!response.ok) {
+        lastError = new Error(`${hostOf(endpoint)} answered ${response.status}.`);
+        continue;
+      }
+      return parseCounts(await response.json(), kinds);
     } catch (error) {
       if (options.signal?.aborted) throw error;
       lastError = error;
