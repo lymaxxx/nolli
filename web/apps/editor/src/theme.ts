@@ -38,7 +38,11 @@ function apply(preference: ThemePreference): void {
  * The theme choice, kept in this browser's storage. While the choice is
  * "system" the page follows the operating system as it changes.
  */
-export function useTheme(): { preference: ThemePreference; cycle: () => void } {
+export function useTheme(): {
+  preference: ThemePreference;
+  cycle: () => void;
+  set: (next: ThemePreference) => void;
+} {
   const [preference, setPreference] = useState<ThemePreference>(readPreference);
 
   useEffect(() => {
@@ -50,17 +54,16 @@ export function useTheme(): { preference: ThemePreference; cycle: () => void } {
     return () => query.removeEventListener('change', onChange);
   }, [preference]);
 
-  const cycle = useCallback(() => {
-    setPreference((current) => {
-      const next = nextPreference(current);
-      try {
-        localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        // Not being able to remember the choice is not worth failing for.
-      }
-      return next;
-    });
+  const set = useCallback((next: ThemePreference) => {
+    setPreference(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Not being able to remember the choice is not worth failing for.
+    }
   }, []);
 
-  return { preference, cycle };
+  const cycle = useCallback(() => set(nextPreference(preference)), [set, preference]);
+
+  return { preference, cycle, set };
 }

@@ -2,7 +2,6 @@ import {
   FETCH_KINDS,
   LAYER_CATEGORIES,
   LAYER_KIND_META,
-  searchPlaces,
   type BoundingBox,
   type GeocodeResult,
   type LayerKind,
@@ -12,6 +11,7 @@ import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { MapApi } from '../map/MapCanvas';
 import { CollapsibleSection } from '../style/Controls';
 import { Icon, layerKindIcon } from '../style/Icon';
+import { usePlaceSearch } from './usePlaceSearch';
 
 /** What is checked before the person chooses: the base map, as it always was. */
 const DEFAULT_CHOSEN: readonly LayerKind[] = [...FETCH_KINDS, 'background'];
@@ -57,6 +57,8 @@ interface Props {
   onSetArea: (area: BoundingBox, viewZoom: number) => void;
   onFetch: (kinds: LayerKind[]) => void;
   onCancel: () => void;
+  /** Kept up to date with the kinds this panel would download, so the toolbar's Fetch data can use them. */
+  fetchKindsRef?: MutableRefObject<LayerKind[]>;
 }
 
 const formatBounds = (area: BoundingBox) =>
@@ -67,41 +69,19 @@ const formatBounds = (area: BoundingBox) =>
  * Searches happen only when asked for, because the place-search service does
  * not allow searching as the user types.
  */
-export function AreaInspector({ project, mapApiRef, progress, areaCounts, onSetArea, onFetch, onCancel }: Props) {
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<GeocodeResult[] | null>(null);
-  const [searching, setSearching] = useState(false);
-  const [searchError, setSearchError] = useState<string>();
+export function AreaInspector({ project, mapApiRef, progress, areaCounts, onSetArea, onFetch, onCancel, fetchKindsRef }: Props) {
+  const placeSearch = usePlaceSearch();
+  const { query, setQuery, results, searching, error: searchError } = placeSearch;
   const [drawing, setDrawing] = useState(false);
   const [chosen, setChosen] = useState<Set<LayerKind>>(() => new Set(DEFAULT_CHOSEN));
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set(['base_map']));
-  const lastSearch = useRef(0);
 
   const area = project?.boundingBox;
   const hasLayers = (project?.layers.length ?? 0) > 0;
 
-  async function search() {
-    if (query.trim() === '') return;
-    // The place-search service asks for at most one request a second.
-    const wait = lastSearch.current + 1000 - Date.now();
-    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-    lastSearch.current = Date.now();
-    setSearching(true);
-    setSearchError(undefined);
-    try {
-      setResults(await searchPlaces(query, { fetchImpl: (url, init) => fetch(url, init as RequestInit) }));
-    } catch (error) {
-      setResults(null);
-      setSearchError(error instanceof Error ? error.message : String(error));
-    } finally {
-      setSearching(false);
-    }
-  }
-
   function goTo(place: GeocodeResult) {
     mapApiRef.current?.flyTo(place.boundingBox ?? { lat: place.lat, lon: place.lon, zoom: 16 });
-    setResults(null);
-    setQuery(place.shortName);
+    placeSearch.choose(place);
   }
 
   function useCurrentView() {
@@ -150,6 +130,9 @@ export function AreaInspector({ project, mapApiRef, progress, areaCounts, onSetA
   const absent = allKinds.filter(isAbsent);
   const kinds = available.filter((kind) => chosen.has(kind));
   const failed = Object.entries(progress.errors);
+  useEffect(() => {
+    if (fetchKindsRef) fetchKindsRef.current = kinds;
+  });
 
   return (
     <aside className="right-panel" aria-label="Area">
@@ -170,7 +153,7 @@ export function AreaInspector({ project, mapApiRef, progress, areaCounts, onSetA
             role="search"
             onSubmit={(event) => {
               event.preventDefault();
-              void search();
+              void placeSearch.search();
             }}
           >
             <input

@@ -34,6 +34,17 @@ interface MapStatus {
   missingTiles: number;
 }
 
+/** True when the page was opened with `?debug`, which shows the map's numbers. */
+function isDebug(): boolean {
+  return new URLSearchParams(window.location.search).has('debug');
+}
+
+/** "17" for a whole zoom, otherwise one decimal ("16.5"). */
+function formatZoom(zoom: number): string {
+  const rounded = Math.round(zoom * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
 interface PointerPosition {
   x: number;
   y: number;
@@ -55,6 +66,8 @@ export interface MapApi {
   viewBounds(): { area: BoundingBox; zoom: number } | null;
   /** Lets the user drag a rectangle on the map. Resolves with it, or null if they cancel. */
   drawArea(): Promise<BoundingBox | null>;
+  /** Stops a drawArea() in progress; its promise resolves with null. */
+  cancelDraw(): void;
 }
 
 /** Writes an SVG of a project. It runs in the render worker, so the page stays responsive. */
@@ -640,6 +653,9 @@ export function MapCanvas({
           zoom: camera.zoom,
         };
       },
+      cancelDraw() {
+        cancelDrawRef.current();
+      },
       drawArea() {
         cancelDrawRef.current();
         return new Promise<BoundingBox | null>((resolve) => {
@@ -706,6 +722,7 @@ export function MapCanvas({
   };
 
   const showTiles = project?.settings.showTileBackground ?? false;
+  const debug = isDebug();
 
   return (
     <div className="map-frame">
@@ -717,40 +734,54 @@ export function MapCanvas({
         aria-description="Arrow keys move the map, plus and minus zoom, shift with left or right arrow turns it, zero points north."
         tabIndex={0}
       />
-      <div className="map-hud">
-        {project && status ? (
-          <>
-            <span data-testid="map-status">
-              Z {status.zoom.toFixed(2)} · {Math.round(status.rotation)}°
-            </span>
-            <span className="map-perf">
-              {status.featureCount.toLocaleString()} features · {status.labelCount.toLocaleString()} labels ·{' '}
-              {status.renderMs.toFixed(0)} ms{status.labelMs > 0 ? ` · labels ${status.labelMs.toFixed(0)} ms` : ''}
-              {status.missingTiles > 0 ? ` · ${status.missingTiles} tiles loading` : ''}
-            </span>
-          </>
-        ) : (
-          <span>{project ? 'Preparing map…' : 'No project open'}</span>
-        )}
-      </div>
-      <div className="map-controls" aria-label="Map controls">
-        <button type="button" onClick={() => zoomBy(1)} title="Zoom in" aria-label="Zoom in">
-          <Icon name="plus" size={16} />
-        </button>
-        <button type="button" onClick={() => zoomBy(-1)} title="Zoom out" aria-label="Zoom out">
-          <Icon name="minus" size={16} />
+      {/* The numbers behind the map are for developers: shown with ?debug, kept readable by tests. */}
+      {debug ? (
+        <div className="map-hud">
+          {project && status ? (
+            <>
+              <span data-testid="map-status">
+                Z {status.zoom.toFixed(2)} · {Math.round(status.rotation)}°
+              </span>
+              <span className="map-perf">
+                {status.featureCount.toLocaleString()} features · {status.labelCount.toLocaleString()} labels ·{' '}
+                {status.renderMs.toFixed(0)} ms{status.labelMs > 0 ? ` · labels ${status.labelMs.toFixed(0)} ms` : ''}
+                {status.missingTiles > 0 ? ` · ${status.missingTiles} tiles loading` : ''}
+              </span>
+            </>
+          ) : (
+            <span>{project ? 'Preparing map…' : 'No project open'}</span>
+          )}
+        </div>
+      ) : (
+        project &&
+        status && (
+          <span className="sr-only" data-testid="map-status">
+            Z {status.zoom.toFixed(2)} · {Math.round(status.rotation)}°
+          </span>
+        )
+      )}
+      <div className="map-controls" role="group" aria-label="Map controls">
+        <button type="button" className="chrome-btn" onClick={resetNorth} title="Reset north" aria-label="Reset north">
+          <Icon name="navigation" size={14} />
         </button>
         <button
           type="button"
+          className="chrome-btn"
           onClick={fitProject}
-          title="Fit project"
+          title={project?.boundingBox ? 'Fit project' : 'Fit project (download an area first)'}
           aria-label="Fit project"
           disabled={!project?.boundingBox}
         >
-          <Icon name="maximize" size={16} />
+          <Icon name="maximize" size={14} />
         </button>
-        <button type="button" onClick={resetNorth} title="Reset north" aria-label="Reset north">
-          <Icon name="navigation" size={16} />
+        <button type="button" className="chrome-btn" onClick={() => zoomBy(-1)} title="Zoom out" aria-label="Zoom out">
+          <Icon name="minus" size={14} />
+        </button>
+        <span className="map-zoom-value" role="img" aria-label={status ? `Zoom ${status.zoom.toFixed(1)}` : 'Zoom'}>
+          {status ? formatZoom(status.zoom) : '–'}
+        </span>
+        <button type="button" className="chrome-btn" onClick={() => zoomBy(1)} title="Zoom in" aria-label="Zoom in">
+          <Icon name="plus" size={14} />
         </button>
       </div>
       {drawRect && (

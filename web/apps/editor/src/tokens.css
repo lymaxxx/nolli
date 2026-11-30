@@ -25,26 +25,48 @@
 
   --nolli-left-panel: 256px;
   --nolli-right-panel: 300px;
+  --nolli-titlebar-h: 40px;
   --nolli-toolbar-h: 52px;
   --nolli-statusbar-h: 24px;
-  --nolli-row-h: 34px;
-  --nolli-control-h: 26px;
   --nolli-label-w: 70px;
   --nolli-pad-x: 14px;
   --nolli-pad-y: 12px;
 
-  --nolli-radius-control: 6px;
-  --nolli-radius-row: 8px;
-  --nolli-radius-card: 10px;
+  /* Heights (handover tokens.json "spacing"). */
+  --nolli-h-row: 24px;
+  --nolli-h-field: 26px;
+  --nolli-h-button: 30px;
+  --nolli-h-primary: 34px;
+  /* Older names, kept so existing rules keep working. */
+  --nolli-row-h: 34px; /* the Layers panel's row; the spec's row is --nolli-h-row */
+  --nolli-control-h: var(--nolli-h-field);
+
+  /* Radii (handover tokens.json "radius"). */
+  --nolli-radius-checkbox: 3px;
+  --nolli-radius-field: 6px;
+  --nolli-radius-button: 6px;
+  --nolli-radius-primary: 8px;
+  --nolli-radius-card: 8px;
+  /* Older names. */
+  --nolli-radius-control: var(--nolli-radius-field);
+  --nolli-radius-row: 6px;
   --nolli-radius-sheet: 14px;
   --nolli-sheet-w: 420px;
 
+  /* Motion (handover tokens.json "motion"). Reduced motion is handled where it is used. */
+  --nolli-motion-fast: 120ms;
+  --nolli-motion-base: 180ms;
+  --nolli-motion-slow: 240ms;
+  --nolli-ease-out: cubic-bezier(0.2, 0, 0, 1);
+
   /* Design file uses Inter. Ship Inter (bundled, not CDN) with a system fallback. */
   --nolli-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --nolli-fs-caption: 11px;
+  --nolli-fs-caption: 10px;
+  --nolli-fs-small: 11px;
   --nolli-fs-body: 12px;
-  --nolli-fs-row: 13px;
-  --nolli-fs-title: 14px;
+  --nolli-fs-control: 13px;
+  --nolli-fs-title: 15px;
+  --nolli-fs-row: var(--nolli-fs-control); /* older name */
 }
 
 :root[data-theme="dark"] {

@@ -1,0 +1,741 @@
+/* Window chrome: titlebar, toolbar, popovers and the map's own controls.
+   Sizes, paddings and colours follow docs/design/handover/COMPONENTS.md
+   (Titlebar/macOS, Toolbar, Mode Tab, Map/Canvas). The browser has no window lights. */
+
+/* Titlebar (40 px) -------------------------------------------------------- */
+
+.titlebar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: var(--nolli-titlebar-h);
+  padding: 0 0 0 14px;
+  background: var(--nolli-chrome);
+  user-select: none;
+  /* The title bar doubles as the window's drag handle in the desktop app. */
+  -webkit-app-region: drag;
+}
+
+.titlebar button,
+.titlebar a,
+.titlebar .project-tab,
+.titlebar .popover {
+  -webkit-app-region: no-drag;
+}
+
+/* macOS draws its window buttons over the left of the title bar; keep clear of them. */
+:root[data-platform='darwin'] .titlebar {
+  padding-left: 84px;
+}
+
+/* Windows and Linux draw theirs over the right; keep clear of those instead. */
+:root[data-platform='win32'] .titlebar,
+:root[data-platform='linux'] .titlebar {
+  padding-right: 150px;
+}
+
+.titlebar-left {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 100%;
+}
+
+.nolli-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  padding: 0 8px 0 4px;
+}
+
+.nolli-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--nolli-accent);
+  color: var(--nolli-on-accent);
+  font-size: var(--nolli-fs-body);
+  font-weight: 700;
+}
+
+.nolli-wordmark {
+  margin: 0;
+  font-size: var(--nolli-fs-control);
+  font-weight: 700;
+}
+
+.project-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 100%;
+  padding-left: 2px;
+}
+
+.project-tablist {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.project-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px 0 12px;
+  border-radius: 8px 8px 0 0;
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-body);
+  font-weight: 500;
+}
+
+.project-tab.active {
+  background: var(--nolli-panel);
+  color: var(--nolli-text);
+  font-weight: 600;
+}
+
+.project-tab > svg:first-child {
+  color: var(--nolli-text-3);
+}
+
+.project-tab.active > svg:first-child {
+  color: var(--nolli-accent);
+}
+
+.dirty-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.dirty-dot.saved {
+  /* hollow ring vs. solid dot: state is not carried by colour alone */
+  box-sizing: border-box;
+  border: 1.5px solid var(--nolli-ok);
+  background: transparent;
+}
+
+.dirty-dot.edited {
+  background: var(--nolli-accent);
+}
+
+.tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--nolli-text-3);
+  cursor: pointer;
+}
+
+.tab-close:hover {
+  background: var(--nolli-field);
+  color: var(--nolli-text);
+}
+
+.tab-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nolli-text-2);
+  cursor: pointer;
+}
+
+.tab-add:hover {
+  color: var(--nolli-text);
+}
+
+.titlebar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 12px 0 10px;
+}
+
+/* Icon buttons: 28 x 28, radius 6, icon in the secondary text colour. */
+.toolbar-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nolli-radius-button);
+  background: transparent;
+  color: var(--nolli-text-2);
+  cursor: pointer;
+  transition: background-color var(--nolli-motion-fast) var(--nolli-ease-out),
+    color var(--nolli-motion-fast) var(--nolli-ease-out);
+}
+
+.toolbar-icon-btn:hover:not(:disabled) {
+  background: var(--nolli-field);
+  color: var(--nolli-text);
+}
+
+.toolbar-icon-btn[aria-pressed='true'] {
+  background: var(--nolli-accent-soft);
+  color: var(--nolli-accent);
+}
+
+.toolbar-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Buttons that sit in the toolbar. They opt out of the generic button style with .chrome-btn. */
+.chrome-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nolli-text);
+  cursor: pointer;
+  transition: background-color var(--nolli-motion-fast) var(--nolli-ease-out);
+}
+
+.chrome-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Popovers and menus ------------------------------------------------------ */
+
+.popover-host {
+  position: relative;
+  display: inline-flex;
+}
+
+.popover {
+  position: absolute;
+  z-index: 30;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid var(--nolli-border);
+  border-radius: var(--nolli-radius-card);
+  background: var(--nolli-panel);
+  color: var(--nolli-text);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 14%);
+  font-size: var(--nolli-fs-body);
+}
+
+.popover-right {
+  top: calc(100% + 6px);
+  right: 0;
+  width: 250px;
+}
+
+.popover-left {
+  top: calc(100% + 6px);
+  left: 0;
+}
+
+.popover-below {
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+}
+
+.popover-group {
+  margin: 0;
+  padding: 6px 8px;
+  border: 0;
+}
+
+.popover-group legend {
+  padding: 0;
+  margin-bottom: 4px;
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-small);
+  font-weight: 600;
+}
+
+.popover-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--nolli-h-row);
+  cursor: pointer;
+}
+
+.popover-hint {
+  margin: 2px 0 0;
+  padding: 0 8px;
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-small);
+}
+
+.popover-group .popover-hint {
+  padding: 0 0 0 24px;
+}
+
+.popover-hint.warn {
+  color: var(--nolli-warn-fg);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--nolli-radius-row);
+  background: transparent;
+  color: var(--nolli-text);
+  font-size: var(--nolli-fs-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-item:hover:not(:disabled),
+.menu-item:focus-visible {
+  background: var(--nolli-field);
+}
+
+.menu-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.menu-item:disabled {
+  color: var(--nolli-text-2);
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Toolbar (52 px) --------------------------------------------------------- */
+
+.toolbar {
+  display: grid;
+  grid-template-columns: var(--nolli-left-panel) minmax(0, 1fr) var(--nolli-right-panel);
+  align-items: stretch;
+  height: var(--nolli-toolbar-h);
+  border-bottom: 1px solid var(--nolli-hairline);
+  background: var(--nolli-panel);
+}
+
+.toolbar-zone {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--nolli-pad-x);
+}
+
+.toolbar-document {
+  gap: 4px;
+  border-right: 1px solid var(--nolli-hairline);
+}
+
+.toolbar-map {
+  gap: 14px;
+}
+
+.toolbar-output {
+  gap: 4px;
+  border-left: 1px solid var(--nolli-hairline);
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.map-data {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  gap: 10px;
+  min-width: 0;
+  max-width: 300px;
+}
+
+.map-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 1 0;
+  gap: 2px;
+  min-width: 0;
+  max-width: 300px;
+  margin-left: auto;
+}
+
+.search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  height: var(--nolli-h-button);
+  padding: 0 10px;
+  border-radius: var(--nolli-radius-primary);
+  background: var(--nolli-field);
+  color: var(--nolli-text-3);
+}
+
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--nolli-text);
+  font-size: var(--nolli-fs-body);
+}
+
+.search-field input::placeholder {
+  color: var(--nolli-text-3);
+}
+
+.search-field:focus-within {
+  outline: 2px solid var(--nolli-accent);
+  outline-offset: 1px;
+}
+
+.search-field:has(input:disabled) {
+  opacity: 0.6;
+}
+
+.search-results {
+  padding: 4px;
+}
+
+.search-results ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-results li {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px;
+  border-radius: var(--nolli-radius-row);
+  cursor: pointer;
+}
+
+.search-results li span {
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-small);
+}
+
+.search-results li:hover,
+.search-results li.active {
+  background: var(--nolli-accent-soft);
+}
+
+.outline-btn {
+  height: var(--nolli-h-button);
+  padding: 0 10px;
+  border: 1px solid var(--nolli-border);
+  border-radius: var(--nolli-radius-primary);
+  font-size: var(--nolli-fs-body);
+  font-weight: 500;
+}
+
+.outline-btn:hover:not(:disabled) {
+  background: var(--nolli-field);
+}
+
+.primary-btn {
+  height: var(--nolli-h-primary);
+  padding: 0 12px;
+  border-radius: var(--nolli-radius-primary);
+  background: var(--nolli-accent);
+  color: var(--nolli-on-accent);
+  font-size: var(--nolli-fs-control);
+  font-weight: 600;
+}
+
+.primary-btn:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.tool-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--nolli-radius-primary);
+  color: var(--nolli-text-2);
+}
+
+.tool-btn:hover:not(:disabled) {
+  background: var(--nolli-field);
+  color: var(--nolli-text);
+}
+
+.tool-btn[aria-pressed='true'] {
+  background: var(--nolli-accent-soft);
+  color: var(--nolli-accent);
+}
+
+.file-menu-btn {
+  gap: 4px;
+  height: var(--nolli-h-button);
+  padding: 0 8px;
+  border-radius: var(--nolli-radius-primary);
+  color: var(--nolli-text-2);
+}
+
+.file-menu-btn:hover:not(:disabled),
+.file-menu-btn[aria-expanded='true'] {
+  background: var(--nolli-field);
+  color: var(--nolli-text);
+}
+
+/* Mode tabs: Area, Style, Signs only. */
+.phase-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  height: 100%;
+}
+
+.phase-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-control);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.phase-tab > svg {
+  color: var(--nolli-text-3);
+}
+
+.phase-tab:hover:not(:disabled):not(.active) {
+  color: var(--nolli-text);
+}
+
+.phase-tab.active {
+  border-bottom-color: var(--nolli-accent);
+  color: var(--nolli-text);
+  font-weight: 600;
+}
+
+.phase-tab.active > svg {
+  color: var(--nolli-accent);
+}
+
+.phase-tab:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Sheet stand-in (replaced by the real export sheet). */
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 35%);
+}
+
+.sheet-stub {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: var(--nolli-right-panel);
+  max-height: 90vh;
+  padding: 0 0 12px;
+  border-radius: var(--nolli-radius-card);
+  background: var(--nolli-panel);
+  overflow: auto;
+}
+
+.sheet-stub > button {
+  align-self: center;
+}
+
+/* Narrow windows and browser zoom: every toolbar action stays reachable (A11-3). Zones stop
+   having fixed widths, and labels give way to icons (the labels stay as accessible names). */
+@media (max-width: 1100px) {
+  .toolbar {
+    display: flex;
+  }
+
+  .toolbar-zone {
+    flex: none;
+    padding: 0 8px;
+  }
+
+  .toolbar-map {
+    flex: 1 1 0;
+    gap: 6px;
+  }
+
+  .map-data {
+    gap: 6px;
+  }
+
+  .search-field {
+    min-width: 90px;
+  }
+
+  .map-data,
+  .map-tools {
+    max-width: none;
+  }
+
+  .map-tools {
+    flex: none;
+  }
+
+  .toolbar-output {
+    border-left: 1px solid var(--nolli-hairline);
+  }
+
+  .toolbar-document {
+    border-right: 1px solid var(--nolli-hairline);
+  }
+
+  .phase-tab {
+    padding: 0 8px;
+  }
+
+  .btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .outline-btn,
+  .primary-btn {
+    padding: 0 8px;
+  }
+}
+
+/* Map controls (Map/Canvas) ---------------------------------------------- */
+
+.map-controls {
+  position: absolute;
+  right: 12px;
+  bottom: 34px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: var(--nolli-radius-primary);
+  background: var(--nolli-panel);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+}
+
+.map-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nolli-radius-button);
+  background: transparent;
+  color: var(--nolli-text);
+  cursor: pointer;
+}
+
+.map-controls button:hover:not(:disabled) {
+  background: var(--nolli-field);
+}
+
+.map-controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.map-zoom-value {
+  min-width: 22px;
+  color: var(--nolli-text);
+  font-size: var(--nolli-fs-body);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: center;
+}
+
+.map-attribution {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  margin: 0;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 80%);
+  color: #52525b; /* the spec's text-2 on a translucent white, kept dark in both themes */
+  font-size: var(--nolli-fs-caption);
+}
+
+/* Developer numbers, shown with ?debug. */
+.map-hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: calc(100% - 20px);
+  padding: 5px 8px;
+  border: 1px solid var(--nolli-border);
+  border-radius: var(--nolli-radius-control);
+  background: color-mix(in srgb, var(--nolli-panel) 88%, transparent);
+  color: var(--nolli-text);
+  font-size: var(--nolli-fs-small);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.map-perf {
+  color: var(--nolli-text-2);
+}
+
+/* Status bar notice with an action (Undo, Reopen). */
+.notice-action {
+  margin-left: 8px;
+  font-weight: 600;
+  text-decoration: underline;
+}

@@ -25,6 +25,7 @@ import {
   PlugZap,
   RotateCcw,
   Save,
+  Scan,
   ScanEye,
   Shield,
   Sun,
@@ -94,6 +95,7 @@ export type IconName =
   | 'upload'
   | 'rotate-ccw'
   | 'scan-eye'
+  | 'scan'
   | 'bath'
   | 'banknote'
   | 'landmark'
@@ -118,6 +120,7 @@ const LUCIDE: Partial<Record<IconName, LucideIcon>> = {
   upload: Upload,
   'rotate-ccw': RotateCcw,
   'scan-eye': ScanEye,
+  scan: Scan,
   'bath': Bath,
   'banknote': Banknote,
   'landmark': Landmark,

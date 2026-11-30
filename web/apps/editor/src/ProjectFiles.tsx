@@ -28,6 +28,7 @@ import {
   type CodableColor,
   type DocumentHistory,
   type FontRequest,
+  type GeocodeResult,
   type LayerKind,
   type LayerLabelFit,
   type LayerSnapshot,
@@ -58,7 +59,10 @@ import {
 import { summarizeProject } from './projectSummary';
 import type { ColorLibraryActions } from './style/ColorWell';
 import { LayersPanel } from './style/LayersPanel';
-import { ExportInspector } from './export/ExportInspector';
+import { ExportSheet } from './export/ExportSheet';
+import { Titlebar } from './chrome/Titlebar';
+import { Toolbar, type Phase } from './chrome/Toolbar';
+import { usePlaceSearch } from './area/usePlaceSearch';
 import { Icon } from './style/Icon';
 import { StyleInspector } from './style/StyleInspector';
 import { SamplePreview } from './map/SamplePreview';
@@ -68,6 +72,14 @@ import { useTheme } from './theme';
 interface Notice {
   kind: 'ok' | 'error';
   text: string;
+  /** A button shown after the text, such as Undo. */
+  action?: { label: string; run: () => void };
+}
+
+/** A project that was closed (or replaced) and can still be brought back. */
+interface ClosedDocument {
+  history: DocumentHistory;
+  file: SavedProjectFile;
 }
 
 function describeError(error: unknown): string {
@@ -93,15 +105,29 @@ export function ProjectFiles() {
   const [labelFits, setLabelFits] = useState<Record<string, LayerLabelFit>>({});
   const cameraRef = useRef<CameraPose | null>(null);
   const [fontEntries, setFontEntries] = useState<FontEntry[]>([]);
-  const [phase, setPhase] = useState<'area' | 'style' | 'export'>('style');
+  const [phase, setPhase] = useState<Phase>('style');
+  const [exportOpen, setExportOpen] = useState(false);
+  const [drawing, setDrawing] = useState(false);
+  const drawToken = useRef(0);
+  const placeSearch = usePlaceSearch();
+  const fetchKindsRef = useRef<LayerKind[]>([]);
+  const exportButtonRef = useRef<HTMLButtonElement>(null);
+  const closedRef = useRef<ClosedDocument | null>(null);
+  const reopenClosedRef = useRef<() => void>(() => {});
   const [fetchProgress, setFetchProgress] = useState<FetchProgress>(IDLE_PROGRESS);
   const fetchAbortRef = useRef<AbortController | null>(null);
   const [countResult, setCountResult] = useState<{ key: string; failed: boolean; counts: AreaCounts['counts'] }>();
   const mapApiRef = useRef<MapApi | null>(null);
-  const { preference: themePreference, cycle: cycleTheme } = useTheme();
+  const { preference: themePreference, set: setTheme } = useTheme();
   const exporterRef = useRef<SvgExporter | null>(null);
 
   const project = history?.present ?? null;
+  const historyRef = useRef(history);
+  const fileRef = useRef(file);
+  useEffect(() => {
+    historyRef.current = history;
+    fileRef.current = file;
+  });
   const requests = useMemo<FontRequest[]>(
     () => (project ? fontsUsed(project.layers) : []),
     [project],
@@ -181,8 +207,23 @@ export function ProjectFiles() {
     await deleteSavedFont(entry.family, entry.style);
   }, []);
 
+  /** Puts the current project aside so it can be brought back, and says so. Returns the notice text. */
+  const setAsideCurrent = useCallback((): string | undefined => {
+    const current = historyRef.current;
+    const currentFile = fileRef.current;
+    if (!current || !currentFile) {
+      closedRef.current = null;
+      return undefined;
+    }
+    closedRef.current = { history: current, file: currentFile };
+    return `Closed ${currentFile.name}`;
+  }, []);
+
   const loadFile = useCallback(async (next: OpenedProjectFile) => {
     const loaded = loadProject(next.content);
+    // Opening over unsaved work must not lose it: keep the old document so it can be reopened.
+    const replaced = historyRef.current?.isDirty ? setAsideCurrent() : undefined;
+    if (!replaced) closedRef.current = null;
     cameraRef.current = null;
     setLiveCamera(null);
     setLabelFits({});
@@ -194,8 +235,12 @@ export function ProjectFiles() {
       nextHistory.present.layers[0];
     setSelectedLayerId(defaultLayer?.id ?? null);
     setFile({ name: next.name, path: next.path, handle: next.handle });
-    setNotice({ kind: 'ok', text: `Opened ${next.name}.` });
-  }, []);
+    setNotice({
+      kind: 'ok',
+      text: replaced ? `Opened ${next.name}. ${replaced}.` : `Opened ${next.name}.`,
+      action: replaced ? { label: 'Reopen', run: () => reopenClosedRef.current() } : undefined,
+    });
+  }, [setAsideCurrent]);
 
   useEffect(() => {
     const desktop = window.nolliDesktop;
@@ -240,21 +285,50 @@ export function ProjectFiles() {
     setHistory((current) => (current ? redoDocument(current) : current));
   }, []);
 
-  /** Closes the open project, asking first if it has changes that were not saved. */
+  /** Brings back the project that was closed last, putting aside whatever is open now. */
+  const reopenClosed = useCallback(() => {
+    const doc = closedRef.current;
+    if (!doc) return;
+    const aside = historyRef.current?.isDirty ? setAsideCurrent() : undefined;
+    if (!aside) closedRef.current = null;
+    cameraRef.current = null;
+    setLiveCamera(null);
+    setLabelFits({});
+    setHistory(doc.history);
+    setProjectSession((session) => session + 1);
+    const defaultLayer =
+      doc.history.present.layers.find((l) => l.kind === 'roads') ?? doc.history.present.layers[0];
+    setSelectedLayerId(defaultLayer?.id ?? null);
+    setFile(doc.file);
+    setNotice({
+      kind: 'ok',
+      text: aside ? `Reopened ${doc.file.name}. ${aside}.` : `Reopened ${doc.file.name}.`,
+      action: aside ? { label: 'Reopen', run: () => reopenClosedRef.current() } : undefined,
+    });
+  }, [setAsideCurrent]);
+  useEffect(() => {
+    reopenClosedRef.current = reopenClosed;
+  }, [reopenClosed]);
+
+  /** Closes the open project at once; it stays in memory so it can be reopened until the next close. */
   const closeProject = useCallback(() => {
-    if (history?.isDirty && !window.confirm('This project has unsaved changes. Close it anyway?')) return;
+    const closed = setAsideCurrent();
     setHistory(null);
     setFile(undefined);
     setSelectedLayerId(null);
     setLabelFits({});
     setLiveCamera(null);
     cameraRef.current = null;
+    setExportOpen(false);
     setProjectSession((session) => session + 1);
-  }, [history?.isDirty]);
+    setNotice(
+      closed ? { kind: 'ok', text: closed, action: { label: 'Reopen', run: () => reopenClosedRef.current() } } : undefined,
+    );
+  }, [setAsideCurrent]);
 
   /** Starts a project with no layers and no area, looking at what the map shows now. */
   const newProject = useCallback(() => {
-    if (history?.isDirty && !window.confirm('This project has unsaved changes. Start a new one anyway?')) return;
+    const closed = setAsideCurrent();
     const camera = cameraRef.current;
     const nextHistory = createDocumentHistory(
       createEmptyProject(
@@ -270,7 +344,10 @@ export function ProjectFiles() {
     setFile({ name: 'Untitled.nolli' });
     setFetchProgress(IDLE_PROGRESS);
     setPhase('area');
-  }, [history?.isDirty]);
+    setNotice(
+      closed ? { kind: 'ok', text: closed, action: { label: 'Reopen', run: () => reopenClosedRef.current() } } : undefined,
+    );
+  }, [setAsideCurrent]);
 
   const setArea = useCallback(
     (area: BoundingBox, viewZoom: number) => {
@@ -321,17 +398,15 @@ export function ProjectFiles() {
     async (kinds: LayerKind[]) => {
       const area = project?.boundingBox;
       if (!project || !area || kinds.length === 0) return;
-      if (
-        project.layers.some(hasManualEdits) &&
-        !window.confirm('Downloading again replaces the layers it fetches, and any hand edits on them. Continue?')
-      ) {
-        return;
-      }
       const wasEmpty = project.layers.length === 0;
       const endpoint = project.settings.overpassEndpoint;
       const controller = new AbortController();
       fetchAbortRef.current = controller;
       const errors: FetchProgress['errors'] = {};
+      // Downloading again replaces what it fetches, hand edits included. That is one undo step
+      // per layer, so keep count and offer to undo them all.
+      const applied: LayerKind[] = [];
+      setNotice(undefined);
       setFetchProgress({ ...IDLE_PROGRESS, running: true, total: kinds.length });
 
       for (const [index, kind] of kinds.entries()) {
@@ -347,6 +422,7 @@ export function ProjectFiles() {
                   fetchImpl: (url, init) => fetch(url, init as RequestInit),
                 });
           editProject((p) => applyFetchedLayer(p, kind, data, area));
+          applied.push(kind);
         } catch (error) {
           if (controller.signal.aborted) break;
           errors[kind] = error instanceof Error ? error.message : String(error);
@@ -363,6 +439,26 @@ export function ProjectFiles() {
         finished: true,
         cancelled,
       });
+      const replacedNames = project.layers
+        .filter((layer) => applied.includes(layer.kind) && hasManualEdits(layer))
+        .map((layer) => layer.name);
+      if (replacedNames.length > 0) {
+        setNotice({
+          kind: 'ok',
+          text: `Replaced hand edits on ${replacedNames.join(', ')}`,
+          action: {
+            label: 'Undo',
+            run: () => {
+              setHistory((current) => {
+                let next = current;
+                for (let i = 0; i < applied.length && next; i++) next = undoDocument(next);
+                return next;
+              });
+              setNotice({ kind: 'ok', text: 'Undid the download.' });
+            },
+          },
+        });
+      }
       // The first successful download of a new project goes straight to designing it.
       if (wasEmpty && !cancelled && Object.keys(errors).length < kinds.length) {
         setPhase('style');
@@ -538,186 +634,121 @@ export function ProjectFiles() {
     [project, file],
   );
 
+  const roadFeatures = useMemo(() => {
+    const roads = project?.layers.find((layer) => layer.kind === 'roads');
+    return roads ? roads.lineFeatures.length + roads.polygonFeatures.length + roads.pointFeatures.length : undefined;
+  }, [project]);
   const summary = useMemo(() => (project ? summarizeProject(project) : null), [project]);
   const canUndo = (history?.undoStack.length ?? 0) > 0;
   const canRedo = (history?.redoStack.length ?? 0) > 0;
   const isDirty = history?.isDirty ?? false;
 
+  const goToPlace = useCallback(
+    (place: GeocodeResult) => {
+      mapApiRef.current?.flyTo(place.boundingBox ?? { lat: place.lat, lon: place.lon, zoom: 16 });
+      placeSearch.choose(place);
+    },
+    [placeSearch],
+  );
+
+  /** The toolbar's Area tool: drag a rectangle on the map to set the area. */
+  const startDrawingArea = useCallback(async () => {
+    const api = mapApiRef.current;
+    if (!api || !project) return;
+    setPhase('area');
+    drawToken.current += 1;
+    const token = drawToken.current;
+    setDrawing(true);
+    const drawn = await api.drawArea();
+    // Starting another drawing cancels this one; only the latest owns the tool state.
+    if (token === drawToken.current) setDrawing(false);
+    const view = api.viewBounds();
+    if (drawn && view) setArea(drawn, view.zoom);
+  }, [project, setArea]);
+
+  const stopDrawingArea = useCallback(() => mapApiRef.current?.cancelDraw(), []);
+
+  /** The toolbar's Fetch data. It only downloads from the Area phase, where the layers can be seen. */
+  const fetchFromToolbar = useCallback(() => {
+    if (!project) return;
+    if (phase !== 'area' || panelsHidden || !project.boundingBox) {
+      setPhase('area');
+      setPanelsHidden(false);
+      setNotice({
+        kind: 'ok',
+        text: project.boundingBox
+          ? 'Check the layers to download, then choose Fetch data.'
+          : 'Choose an area first, then choose Fetch data.',
+      });
+      return;
+    }
+    const kinds = fetchKindsRef.current;
+    if (kinds.length === 0) {
+      setNotice({ kind: 'error', text: 'Choose at least one layer to download.' });
+      return;
+    }
+    void startFetch(kinds);
+  }, [panelsHidden, phase, project, startFetch]);
+
+  const closeExport = useCallback(() => {
+    setExportOpen(false);
+    // Return focus to the button that opened the sheet, once it is out of the way.
+    requestAnimationFrame(() => exportButtonRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (!exportOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      closeExport();
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => document.removeEventListener('keydown', onKeyDown, true);
+  }, [exportOpen, closeExport]);
+
   return (
     <div className="app-shell">
-      {/* Tier 1: Titlebar (40 px) */}
-      <header className="titlebar" aria-label="Application bar">
-        <div className="titlebar-left">
-          <div className="nolli-brand">
-            <span className="nolli-monogram" aria-hidden="true">
-              N
-            </span>
-            <h1 className="nolli-wordmark">Nolli</h1>
-          </div>
+      <Titlebar
+        fileName={file?.name}
+        fileTitle={file?.path ?? file?.name}
+        hasProject={!!project}
+        isDirty={isDirty}
+        onNewProject={newProject}
+        onCloseProject={closeProject}
+        theme={themePreference}
+        onThemeChange={setTheme}
+        showTextSample={showSpike}
+        onShowTextSampleChange={setShowSpike}
+      />
 
-          <div className="project-tabs" role="tablist" aria-label="Open projects">
-            <div
-              role="tab"
-              aria-selected="true"
-              className="project-tab active"
-              title={file?.path ?? file?.name ?? 'Untitled project'}
-            >
-              <Icon name="map" size={14} />
-              <span className="project-tab-name">{file?.name ?? 'No project open'}</span>
-              {project && (
-                <span
-                  className={`dirty-dot${isDirty ? ' edited' : ' saved'}`}
-                  role="img"
-                  aria-label={isDirty ? 'Unsaved changes' : 'All changes saved'}
-                  title={isDirty ? 'Edited (unsaved changes)' : 'Saved'}
-                  data-testid="project-status-dot"
-                />
-              )}
-              {project && (
-                <button
-                  type="button"
-                  className="tab-close"
-                  aria-label="Close project"
-                  title="Close project"
-                  onClick={closeProject}
-                >
-                  <Icon name="x" size={12} />
-                </button>
-              )}
-            </div>
-          </div>
-          <button
-            type="button"
-            className="tab-add"
-            aria-label="New project"
-            title="New project"
-            onClick={newProject}
-          >
-            <Icon name="plus" size={14} />
-          </button>
-        </div>
-
-        <div className="titlebar-right">
-          <button
-            type="button"
-            className="toolbar-icon-btn titlebar-btn"
-            onClick={cycleTheme}
-            aria-label={`Theme: ${themePreference}. Change theme`}
-            title={`Theme: ${themePreference === 'system' ? 'follows the system' : themePreference}. Click to change`}
-          >
-            <Icon name={themePreference === 'system' ? 'monitor' : themePreference === 'light' ? 'sun' : 'moon'} size={16} />
-          </button>
-          <button
-            type="button"
-            className="link-button titlebar-btn"
-            onClick={() => setShowSpike((current) => !current)}
-          >
-            {showSpike ? 'Hide' : 'Show'} text-engine sample
-          </button>
-        </div>
-      </header>
-
-      {/* Tier 2: Toolbar (52 px) */}
-      <div className="toolbar" role="region" aria-label="Map toolbar">
-        <div className="toolbar-zone toolbar-left">
-          <button
-            type="button"
-            className="toolbar-icon-btn"
-            aria-pressed={panelsHidden}
-            aria-label={panelsHidden ? 'Show panels' : 'Hide panels'}
-            title={panelsHidden ? 'Show side panels' : 'Hide side panels'}
-            onClick={() => setPanelsHidden((current) => !current)}
-          >
-            <Icon name="panel-left" size={16} />
-          </button>
-          <button
-            type="button"
-            className="toolbar-icon-btn"
-            disabled={!canUndo}
-            aria-label="Undo"
-            title="Undo (⌘Z)"
-            onClick={handleUndo}
-          >
-            <Icon name="undo-2" size={16} />
-          </button>
-          <button
-            type="button"
-            className="toolbar-icon-btn"
-            disabled={!canRedo}
-            aria-label="Redo"
-            title="Redo (⌘⇧Z)"
-            onClick={handleRedo}
-          >
-            <Icon name="redo-2" size={16} />
-          </button>
-          <button
-            type="button"
-            className="toolbar-icon-btn"
-            disabled={!project}
-            aria-pressed={showPreview && !!project}
-            aria-label="1:1 style preview"
-            title="1:1 style preview (Esc closes)"
-            onClick={() => setShowPreview((current) => !current)}
-          >
-            <Icon name="scan-eye" size={16} />
-          </button>
-        </div>
-
-        <div className="toolbar-zone toolbar-center">
-          <nav className="phase-tabs" aria-label="Workflow phases">
-            <button
-              type="button"
-              className={`phase-tab${phase === 'area' ? ' active' : ''}`}
-              aria-current={phase === 'area' ? 'page' : undefined}
-              disabled={!project}
-              onClick={() => setPhase('area')}
-            >
-              <Icon name="square-dashed" size={14} /> Area
-            </button>
-            <button
-              type="button"
-              className={`phase-tab${phase === 'style' ? ' active' : ''}`}
-              aria-current={phase === 'style' ? 'page' : undefined}
-              disabled={!project}
-              onClick={() => setPhase('style')}
-            >
-              <Icon name="sliders-horizontal" size={14} /> Style
-            </button>
-            <button type="button" className="phase-tab" disabled title="Signs are not available yet">
-              <Icon name="signpost" size={14} /> Signs
-            </button>
-            <button
-              type="button"
-              className={`phase-tab${phase === 'export' ? ' active' : ''}`}
-              aria-current={phase === 'export' ? 'page' : undefined}
-              disabled={!project}
-              onClick={() => setPhase('export')}
-            >
-              <Icon name="share" size={14} /> Export
-            </button>
-          </nav>
-        </div>
-
-        <div className="toolbar-zone toolbar-right">
-          <button
-            type="button"
-            className="primary"
-            onClick={() => void openProject()}
-            disabled={busy}
-            title="Open project…"
-          >
-            <Icon name="folder-open" size={14} /> <span className="btn-label">Open project…</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => void saveProject()}
-            disabled={busy || !project}
-            title="Save as .nolli"
-          >
-            <Icon name="save" size={14} /> <span className="btn-label">Save as .nolli</span>
-          </button>
-        </div>
-      </div>
+      <Toolbar
+        hasProject={!!project}
+        busy={busy}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        panelsHidden={panelsHidden}
+        onTogglePanels={() => setPanelsHidden((current) => !current)}
+        showPreview={showPreview}
+        onTogglePreview={() => setShowPreview((current) => !current)}
+        placeSearch={placeSearch}
+        onGoToPlace={goToPlace}
+        fetching={fetchProgress.running}
+        onFetch={fetchFromToolbar}
+        phase={phase}
+        onPhaseChange={setPhase}
+        drawing={drawing}
+        onSelectTool={stopDrawingArea}
+        onAreaTool={() => void startDrawingArea()}
+        onNewProject={newProject}
+        onOpenProject={() => void openProject()}
+        onSaveProject={() => void saveProject()}
+        onCloseProject={closeProject}
+        onExport={() => setExportOpen(true)}
+        exportButtonRef={exportButtonRef}
+      />
 
       {/* Main 3-column workspace */}
       <main className={`workspace${panelsHidden ? ' panels-hidden' : ''}`}>
@@ -809,10 +840,8 @@ export function ProjectFiles() {
             onSetArea={setArea}
             onFetch={(kinds) => void startFetch(kinds)}
             onCancel={cancelFetch}
+            fetchKindsRef={fetchKindsRef}
           />
-        )}
-        {!panelsHidden && phase === 'export' && (
-          <ExportInspector project={project} onExport={exportSvg} />
         )}
         {!panelsHidden && phase === 'style' && (
           <StyleInspector
@@ -835,8 +864,9 @@ export function ProjectFiles() {
           {project && summary ? (
             <span>
               Zoom {(liveCamera?.zoom ?? project.baseZoom).toFixed(1)} ·{' '}
-              {summary.layerCount} layers · {summary.featureCount.toLocaleString()} features
-              {summary.bounds ? ` · Bounds ${summary.bounds}` : ''}
+              {roadFeatures !== undefined
+                ? `${roadFeatures.toLocaleString()} ${roadFeatures === 1 ? 'road' : 'roads'}`
+                : `${summary.featureCount.toLocaleString()} ${summary.featureCount === 1 ? 'feature' : 'features'}`}
             </span>
           ) : (
             <span>No project open</span>
@@ -849,10 +879,25 @@ export function ProjectFiles() {
               role={notice.kind === 'error' ? 'alert' : 'status'}
             >
               {notice.text}
+              {notice.action && (
+                <button
+                  type="button"
+                  className="link-button notice-action"
+                  onClick={() => {
+                    notice.action?.run();
+                  }}
+                >
+                  {notice.action.label}
+                </button>
+              )}
             </span>
           )}
         </div>
       </footer>
+
+      {exportOpen && (
+        <ExportSheet project={project} fonts={fontEntries} onClose={closeExport} onExport={exportSvg} />
+      )}
     </div>
   );
 }

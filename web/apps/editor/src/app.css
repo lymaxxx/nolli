@@ -26,199 +26,11 @@ select {
 
 /* Tier 1: Titlebar (40 px) ------------------------------------------------ */
 
-.titlebar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 40px;
-  padding: 0 12px;
-  background: var(--nolli-chrome);
-  border-bottom: 1px solid var(--nolli-hairline);
-  user-select: none;
-}
-
-.titlebar-left {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  height: 100%;
-}
-
-.nolli-brand {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  align-self: center;
-}
-
-.nolli-monogram {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
-  background: var(--nolli-accent);
-  color: var(--nolli-on-accent);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.nolli-wordmark {
-  margin: 0;
-  font-size: var(--nolli-fs-row);
-  font-weight: 600;
-}
-
-.project-tabs {
-  display: flex;
-  align-items: flex-end;
-  height: 100%;
-}
-
-.project-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 8px 8px 0 0;
-  font-size: var(--nolli-fs-body);
-  font-weight: 500;
-}
-
-.project-tab.active {
-  background: var(--nolli-panel);
-  box-shadow: 0 -1px 0 var(--nolli-hairline);
-}
-
-.dirty-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-
-.dirty-dot.saved {
-  /* hollow ring vs. solid dot: state is not carried by colour alone */
-  box-sizing: border-box;
-  border: 2px solid var(--nolli-ok);
-  background: transparent;
-}
-
-.dirty-dot.edited {
-  background: var(--nolli-accent);
-}
-
-.titlebar-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 /* Tier 2: Toolbar (52 px) ------------------------------------------------- */
-
-.toolbar {
-  display: grid;
-  grid-template-columns: var(--nolli-left-panel) minmax(0, 1fr) var(--nolli-right-panel);
-  align-items: center;
-  height: var(--nolli-toolbar-h);
-  border-bottom: 1px solid var(--nolli-hairline);
-  background: var(--nolli-panel);
-}
-
-.toolbar-zone {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 100%;
-  padding: 0 var(--nolli-pad-x);
-}
-
-.toolbar-left {
-  border-right: 1px solid var(--nolli-hairline);
-}
-
-.toolbar-center {
-  justify-content: center;
-}
-
-.toolbar-right {
-  justify-content: flex-end;
-  border-left: 1px solid var(--nolli-hairline);
-}
-
-.toolbar-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 1px solid var(--nolli-border);
-  border-radius: var(--nolli-radius-control);
-  background: var(--nolli-panel);
-  color: var(--nolli-text);
-  cursor: pointer;
-}
-
-.toolbar-icon-btn:hover:not(:disabled) {
-  background: var(--nolli-accent-soft);
-}
-
-.toolbar-icon-btn[aria-pressed='true'] {
-  background: var(--nolli-accent-soft);
-  color: var(--nolli-accent);
-  border-color: var(--nolli-accent);
-}
-
-.toolbar-icon-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.phase-tabs {
-  display: flex;
-  align-items: stretch;
-  gap: 4px;
-  height: 100%;
-}
-
-.phase-tab {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 12px;
-  border: 0;
-  background: none;
-  color: var(--nolli-text-2);
-  font-size: var(--nolli-fs-row);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.phase-tab.active {
-  color: var(--nolli-text);
-  font-weight: 600;
-}
-
-.phase-tab.active::after {
-  content: '';
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: 0;
-  height: 2px;
-  background: var(--nolli-accent);
-}
-
-.phase-tab:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
 
 /* Shared button styles ---------------------------------------------------- */
 
-.app-shell button:not(.toolbar-icon-btn):not(.tab-close):not(.tab-add):not(.phase-tab):not(.panel-tab):not(.inspector-tab):not(.road-type-eye):not(.segment-btn):not(.switch-toggle):not(.override-dot-btn):not(.color-swatch-btn):not(.swatch-btn):not(.swatch-del):not(.anchor-cell):not(.section-toggle):not(.layer-action-btn) {
+.app-shell button:not(.toolbar-icon-btn):not(.tab-close):not(.tab-add):not(.phase-tab):not(.panel-tab):not(.inspector-tab):not(.road-type-eye):not(.segment-btn):not(.switch-toggle):not(.override-dot-btn):not(.color-swatch-btn):not(.swatch-btn):not(.swatch-del):not(.anchor-cell):not(.section-toggle):not(.layer-action-btn):not(.chrome-btn) {
   height: var(--nolli-control-h);
   padding: 0 10px;
   border: 1px solid var(--nolli-border);
@@ -244,7 +56,7 @@ select {
   border: 0;
   background: none;
   color: var(--nolli-accent);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
   cursor: pointer;
 }
 
@@ -339,7 +151,7 @@ select {
 .chips-overline {
   padding: 10px var(--nolli-pad-x) 4px;
   color: var(--nolli-text-3);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
   font-weight: 600;
   letter-spacing: 0.04em;
 }
@@ -418,7 +230,7 @@ select {
 
 .layer-count {
   color: var(--nolli-text-3);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
   font-variant-numeric: tabular-nums;
 }
 
@@ -483,7 +295,7 @@ select {
 .reorder-hint {
   margin: 0 0 6px;
   color: var(--nolli-text-3);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
 }
 
 .add-layer-wrap {
@@ -589,7 +401,7 @@ select {
 .inspector-subtitle {
   margin: 1px 0 0;
   color: var(--nolli-text-2);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
 }
 
 .road-type-block {
@@ -696,7 +508,7 @@ select {
 .road-type-count {
   margin-left: auto;
   color: var(--nolli-text-3);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
   font-variant-numeric: tabular-nums;
 }
 
@@ -731,7 +543,7 @@ select {
 .road-type-scope-hint {
   margin: 0;
   color: var(--nolli-text-3);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
 }
 
 .road-type-hint {
@@ -812,7 +624,7 @@ select {
   margin: 8px var(--nolli-pad-x);
   padding: 8px 10px;
   border-radius: var(--nolli-radius-control);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
 }
 
 .fit-banner.warn {
@@ -832,7 +644,7 @@ select {
   padding: 6px var(--nolli-pad-x);
   border-bottom: 1px solid var(--nolli-hairline);
   color: var(--nolli-text-2);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
 }
 
 .override-banner > span {
@@ -968,7 +780,7 @@ select {
 .number-prefix,
 .number-unit {
   color: var(--nolli-text-3);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
 }
 
 .number-field input {
@@ -1004,7 +816,7 @@ select {
   border-radius: 4px;
   background: transparent;
   color: var(--nolli-text-2);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
   font-weight: 500;
   cursor: pointer;
 }
@@ -1121,7 +933,7 @@ select {
   background: transparent;
   color: var(--nolli-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
 }
 
 .color-popover {
@@ -1178,7 +990,7 @@ select {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
   color: var(--nolli-text-2);
 }
 
@@ -1224,7 +1036,7 @@ select {
   justify-content: space-between;
   margin-bottom: 6px;
   font-weight: 600;
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
 }
 
 .swatches-grid {
@@ -1352,7 +1164,7 @@ select {
   border-top: 1px solid var(--nolli-hairline);
   background: var(--nolli-panel);
   color: var(--nolli-text-2);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
 }
 
 .notice {
@@ -1362,8 +1174,7 @@ select {
 }
 
 .notice.ok {
-  background: var(--nolli-accent-soft);
-  color: var(--nolli-accent);
+  color: var(--nolli-text-2);
 }
 
 .notice.error {
@@ -1374,7 +1185,7 @@ select {
 .hint {
   margin: 0;
   color: var(--nolli-text-2);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
 }
 
 /* Map surface ------------------------------------------------------------ */
@@ -1410,63 +1221,8 @@ select {
   transform-origin: 0 0;
 }
 
-.map-hud {
-  max-width: calc(100% - 70px); /* leave the zoom buttons free on narrow windows */
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 5px 8px;
-  border: 1px solid var(--nolli-border);
-  border-radius: var(--nolli-radius-control);
-  background: color-mix(in srgb, var(--nolli-panel) 88%, transparent);
-  color: var(--nolli-text);
-  font-size: var(--nolli-fs-caption);
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
 .map-perf {
   color: var(--nolli-text-2);
-}
-
-.map-controls {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.map-controls button {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid var(--nolli-border);
-  border-radius: var(--nolli-radius-control);
-  background: color-mix(in srgb, var(--nolli-panel) 92%, transparent);
-  color: var(--nolli-text);
-  cursor: pointer;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
-}
-
-.map-controls button:hover:not(:disabled) {
-  background: var(--nolli-accent-soft);
-}
-
-.map-attribution {
-  position: absolute;
-  right: 10px;
-  bottom: 8px;
-  margin: 0;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgb(255 255 255 / 82%);
-  color: #3f3f46;
-  font-size: 10px;
 }
 
 .north-arrow {
@@ -1516,7 +1272,7 @@ select {
   border-radius: var(--nolli-radius-control);
   background: var(--nolli-warn-bg);
   color: var(--nolli-warn-fg);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
 }
 
 .spike-overlay {
@@ -1662,59 +1418,14 @@ select {
 }
 
 /* Icons sit beside their labels. */
-.phase-tab,
-.app-shell button.primary,
-.toolbar-right button {
+.app-shell button.primary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.project-tab {
-  position: relative;
-}
-
-.tab-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--nolli-text-2);
-  cursor: pointer;
-}
-
-.tab-close:hover {
-  background: var(--nolli-field);
-  color: var(--nolli-text);
-}
-
-/* The title bar doubles as the window's drag handle in the desktop app. */
-.titlebar {
-  -webkit-app-region: drag;
-}
-
-.titlebar button,
-.titlebar .project-tab,
-.titlebar a {
-  -webkit-app-region: no-drag;
-}
-
 /* macOS draws its window buttons over the left of the title bar; keep clear of them. */
-:root[data-platform='darwin'] .titlebar {
-  padding-left: 84px;
-}
-
 /* Windows and Linux draw theirs over the right; keep clear of those instead. */
-:root[data-platform='win32'] .titlebar,
-:root[data-platform='linux'] .titlebar {
-  padding-right: 150px;
-}
-
 /* Drawing an area on the map. */
 .map-host.drawing {
   cursor: crosshair;
@@ -1769,7 +1480,7 @@ select {
 
 .area-result span {
   color: var(--nolli-text-2);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
 }
 
 .area-actions {
@@ -1791,7 +1502,7 @@ select {
 
 .area-errors {
   color: var(--nolli-warn-fg);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
 }
 
 .progress {
@@ -1805,26 +1516,6 @@ select {
   height: 100%;
   background: var(--nolli-accent);
   transition: width 0.2s;
-}
-
-.tab-add {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  align-self: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--nolli-text-2);
-  cursor: pointer;
-}
-
-.tab-add:hover {
-  background: var(--nolli-field);
-  color: var(--nolli-text);
 }
 
 /* What the map area shows before any project is open. */
@@ -1899,26 +1590,10 @@ select {
   color: #d93a3a;
 }
 
-/* Narrow windows and browser zoom: keep every toolbar action reachable (A11-3). */
-@media (max-width: 1100px) {
-  .toolbar-right .btn-label {
-    display: none;
-  }
-
-  /* Phase names stay (words beat icons); their icons give way instead. */
-  .phase-tab svg {
-    display: none;
-  }
-
-  .phase-tab {
-    padding: 0 8px;
-  }
-}
-
 /* ---- Area phase: grouped "Layers to download" list and grouped Add-layer menu ---- */
 .area-selected-count {
   color: var(--nolli-text-2);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1965,7 +1640,7 @@ select {
 
 .area-group-summary {
   color: var(--nolli-text-2);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1992,20 +1667,20 @@ select {
 .area-absent-title {
   margin: 0 0 2px;
   color: var(--nolli-text-2);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
   font-weight: 600;
 }
 
 .area-absent-list {
   margin: 0;
   color: var(--nolli-text-3);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
 }
 
 .add-layer-group {
   margin: 6px 8px 2px;
   color: var(--nolli-text-3);
-  font-size: var(--nolli-fs-caption);
+  font-size: var(--nolli-fs-small);
   font-weight: 600;
 }
 
