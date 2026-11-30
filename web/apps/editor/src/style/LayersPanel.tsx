@@ -30,6 +30,19 @@ const ALL_LAYER_KINDS: readonly LayerKind[] = [
   'shopping',
   'education',
   'background',
+  'toilets',
+  'atms',
+  'banks',
+  'post_offices',
+  'police',
+  'drinking_water',
+  'information',
+  'bus_stops',
+  'bicycle_parking',
+  'fuel',
+  'ev_charging',
+  'playgrounds',
+  'sports',
 ];
 
 function featureTotal(layer: LayerSnapshot): number {

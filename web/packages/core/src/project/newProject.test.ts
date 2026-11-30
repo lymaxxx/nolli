@@ -117,3 +117,18 @@ describe('FETCH_KINDS', () => {
     expect(FETCH_KINDS).toEqual(['transport', 'pedestrian_zones', 'parks', 'water', 'buildings', 'roads']);
   });
 });
+
+describe('point-of-interest layers', () => {
+  it('a project with a new kind of layer saves and opens again unchanged', () => {
+    const pois: FetchResult = {
+      lines: [],
+      polygons: [],
+      points: [{ id: 7, tags: { amenity: 'atm' }, coordinate: [-2.75, 54.66] }],
+    };
+    const project = applyFetchedLayer(setProjectArea(createEmptyProject(), area, 16), 'atms', pois, area);
+    expect(project.layers.map((l) => l.kind)).toEqual(['atms']);
+    const reopened = loadProject(serializeProject(project));
+    expect(reopened).toEqual({ ...project, version: 7 });
+    expect(reopened.layers[0]!.pointFeatures).toHaveLength(1);
+  });
+});

@@ -88,6 +88,7 @@ export {
 export { OSM_STANDARD, tileUrl, type TileSource, type RasterXYZSource } from './tiles/TileSource';
 export * from './model/styles';
 export * from './model/layers';
+export * from './model/categories';
 export * from './model/project';
 export { flattenInt64Dictionary } from './model/int64Dictionary';
 export { loadProject, serializeProject, upgradeProject } from './project/project';

@@ -85,6 +85,19 @@ const POINT_KINDS: ReadonlySet<LayerKind> = new Set([
   'healthcare',
   'shopping',
   'education',
+  'toilets',
+  'atms',
+  'banks',
+  'post_offices',
+  'police',
+  'drinking_water',
+  'information',
+  'bus_stops',
+  'bicycle_parking',
+  'fuel',
+  'ev_charging',
+  'playgrounds',
+  'sports',
 ]);
 
 export function featureKind(kind: LayerKind): 'line' | 'polygon' | 'point' {

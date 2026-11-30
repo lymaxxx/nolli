@@ -30,6 +30,19 @@ export const LayerKindSchema = z.enum([
   'shopping',
   'education',
   'background',
+  'toilets',
+  'atms',
+  'banks',
+  'post_offices',
+  'police',
+  'drinking_water',
+  'information',
+  'bus_stops',
+  'bicycle_parking',
+  'fuel',
+  'ev_charging',
+  'playgrounds',
+  'sports',
 ]);
 export type LayerKind = z.infer<typeof LayerKindSchema>;
 

@@ -20,6 +20,10 @@ A `.nolli` file is plain JSON written by Swift's `JSONEncoder`. Existing `.mapcr
 | 5, 6 | Seen in saved files so far |
 | 7 | Written by the current app. Label `minSpacing` became a real clear margin: files older than 7 that still hold the old default of exactly `80` are moved to the new default (`6`) on open. Values the user chose are kept. |
 
+### Web-only layer kinds
+
+The web app adds point layer kinds that the macOS `LayerKind` enum does not have: `toilets`, `atms`, `banks`, `post_offices`, `police`, `drinking_water`, `information`, `bus_stops`, `bicycle_parking`, `fuel`, `ev_charging`, `playgrounds`, `sports`. They are web-only for now. A file with a layer of one of these kinds will not open in the current Mac app until its enum (and per-kind metadata) is updated. No other field changed, so files that use only the older kinds open in both apps.
+
 ## Top-level fields written by the current app
 
 `version`, `boundingBox`, `settings`, `layers`, `iconLibrary`, `textStyles`, `artboardRotation`, `showNorthArrow`, `northArrowPosition`, `baseZoom`, `signArtworkScale`, `colorSwatches?`, `colorSchemes?`, `artboardBackgroundEnabled?`, `artboardBackground?`, `signOutputs?`, `cameraLat?`, `cameraLon?`, `cameraZoom?` (`?` = may be absent).

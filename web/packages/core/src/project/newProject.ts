@@ -18,6 +18,19 @@ export const FETCH_KINDS: readonly LayerKind[] = [
  * drawn as points go on top, then areas, then roads, with the background last.
  */
 const STACK_ORDER: readonly LayerKind[] = [
+  'toilets',
+  'atms',
+  'banks',
+  'post_offices',
+  'police',
+  'drinking_water',
+  'information',
+  'bus_stops',
+  'bicycle_parking',
+  'fuel',
+  'ev_charging',
+  'playgrounds',
+  'sports',
   'transport',
   'pedestrian_zones',
   'parks',

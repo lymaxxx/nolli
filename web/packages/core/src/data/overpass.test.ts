@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { LAYER_KIND_META } from '../model/inheritance';
+import { featureKind } from '../render/scene';
 import {
   assembleRings,
   buildOverpassQuery,
   fetchLayerData,
   parseOverpass,
+  requiresFetch,
   type HttpFetch,
 } from './overpass';
 
@@ -254,5 +257,44 @@ describe('fetchLayerData', () => {
     };
     await expect(fetchLayerData('roads', bbox, { endpoint: 'https://x.example/api', fetchImpl, signal })).rejects.toThrow('aborted');
     expect(calls).toBe(1);
+  });
+});
+
+describe('point-of-interest layer kinds', () => {
+  const EXPECTED = {
+    toilets: 'node["amenity"="toilets"]',
+    atms: 'node["amenity"="atm"]',
+    banks: 'node["amenity"="bank"]',
+    post_offices: 'node["amenity"="post_office"]',
+    police: 'node["amenity"="police"]',
+    drinking_water: 'node["amenity"="drinking_water"]',
+    information: 'node["tourism"="information"]',
+    bus_stops: 'node["highway"="bus_stop"]',
+    bicycle_parking: 'node["amenity"="bicycle_parking"]',
+    fuel: 'node["amenity"="fuel"]',
+    ev_charging: 'node["amenity"="charging_station"]',
+    playgrounds: 'node["leisure"="playground"]',
+    sports: 'node["leisure"~"sports_centre|stadium|swimming_pool|fitness_centre|ice_rink"]',
+  } as const;
+
+  it.each(Object.entries(EXPECTED))('%s has a selector, metadata and point geometry', (kind, selector) => {
+    const k = kind as keyof typeof EXPECTED;
+    expect(requiresFetch(k)).toBe(true);
+    expect(featureKind(k)).toBe('point');
+    expect(LAYER_KIND_META[k].kind).toBe(k);
+    expect(LAYER_KIND_META[k].displayName).not.toBe('');
+    const query = buildOverpassQuery(k, bbox);
+    expect(query).toContain(`${selector}(54.6,-2.8,54.7,-2.7)`);
+    expect(query).not.toContain('{bbox}');
+  });
+
+  it('keeps an ATM node as a point and a closed fuel station outline as one centred point', () => {
+    const atm = parseOverpass(response(node(1, 54.65, -2.75, { amenity: 'atm', operator: 'Bank' })), 'atms');
+    expect(atm.points).toEqual([{ id: 1, tags: { amenity: 'atm', operator: 'Bank' }, coordinate: [-2.75, 54.65] }]);
+    expect(atm.lines).toEqual([]);
+
+    const fuel = parseOverpass(response(...square, way(10, [1, 2, 3, 4, 1], { amenity: 'fuel' })), 'fuel');
+    expect(fuel.points).toHaveLength(1);
+    expect(fuel.points[0]!.coordinate[0]).toBeCloseTo(0.5, 5);
   });
 });

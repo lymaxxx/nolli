@@ -345,6 +345,71 @@ export const LAYER_KIND_META: Readonly<Record<LayerKind, LayerKindMeta>> = {
     displayName: 'Background',
     defaultColor: { r: 0.97, g: 0.95, b: 0.9, a: 1 },
   },
+  toilets: {
+    kind: 'toilets',
+    displayName: 'Toilets',
+    defaultColor: { r: 0.45, g: 0.35, b: 0.25, a: 1 },
+  },
+  atms: {
+    kind: 'atms',
+    displayName: 'ATMs',
+    defaultColor: { r: 0.1, g: 0.55, b: 0.35, a: 1 },
+  },
+  banks: {
+    kind: 'banks',
+    displayName: 'Banks',
+    defaultColor: { r: 0.15, g: 0.4, b: 0.25, a: 1 },
+  },
+  post_offices: {
+    kind: 'post_offices',
+    displayName: 'Post Offices',
+    defaultColor: { r: 0.85, g: 0.15, b: 0.15, a: 1 },
+  },
+  police: {
+    kind: 'police',
+    displayName: 'Police',
+    defaultColor: { r: 0.1, g: 0.2, b: 0.6, a: 1 },
+  },
+  drinking_water: {
+    kind: 'drinking_water',
+    displayName: 'Drinking Water',
+    defaultColor: { r: 0.2, g: 0.7, b: 0.85, a: 1 },
+  },
+  information: {
+    kind: 'information',
+    displayName: 'Information',
+    defaultColor: { r: 0.3, g: 0.45, b: 0.85, a: 1 },
+  },
+  bus_stops: {
+    kind: 'bus_stops',
+    displayName: 'Bus Stops',
+    defaultColor: { r: 0.05, g: 0.35, b: 0.7, a: 1 },
+  },
+  bicycle_parking: {
+    kind: 'bicycle_parking',
+    displayName: 'Bicycle Parking',
+    defaultColor: { r: 0.25, g: 0.65, b: 0.45, a: 1 },
+  },
+  fuel: {
+    kind: 'fuel',
+    displayName: 'Fuel Stations',
+    defaultColor: { r: 0.8, g: 0.55, b: 0.05, a: 1 },
+  },
+  ev_charging: {
+    kind: 'ev_charging',
+    displayName: 'EV Charging',
+    defaultColor: { r: 0.2, g: 0.75, b: 0.25, a: 1 },
+  },
+  playgrounds: {
+    kind: 'playgrounds',
+    displayName: 'Playgrounds',
+    defaultColor: { r: 0.95, g: 0.7, b: 0.15, a: 1 },
+  },
+  sports: {
+    kind: 'sports',
+    displayName: 'Sports',
+    defaultColor: { r: 0.85, g: 0.35, b: 0.55, a: 1 },
+  },
 };
 
 const DEFAULT_ROAD_SUBLAYER_SPECS: readonly {

@@ -1,5 +1,28 @@
 import type { LayerKind } from '@nolli/core';
-import { FolderOpen, Monitor, Moon, RotateCcw, Save, ScanEye, Sun, Upload, type LucideIcon } from 'lucide-react';
+import {
+  Banknote,
+  Bath,
+  Bike,
+  Bus,
+  Dumbbell,
+  FerrisWheel,
+  FolderOpen,
+  Fuel,
+  GlassWater,
+  Info,
+  Landmark,
+  Mail,
+  Monitor,
+  Moon,
+  PlugZap,
+  RotateCcw,
+  Save,
+  ScanEye,
+  Shield,
+  Sun,
+  Upload,
+  type LucideIcon,
+} from 'lucide-react';
 
 export type IconName =
   | 'chevron-down'
@@ -54,7 +77,20 @@ export type IconName =
   | 'save'
   | 'upload'
   | 'rotate-ccw'
-  | 'scan-eye';
+  | 'scan-eye'
+  | 'bath'
+  | 'banknote'
+  | 'landmark'
+  | 'mail'
+  | 'shield'
+  | 'glass-water'
+  | 'info'
+  | 'bus'
+  | 'bike'
+  | 'fuel'
+  | 'plug-zap'
+  | 'ferris-wheel'
+  | 'dumbbell';
 
 /** Icons drawn by the Lucide package; the rest of the set is drawn by hand below. */
 const LUCIDE: Partial<Record<IconName, LucideIcon>> = {
@@ -66,6 +102,19 @@ const LUCIDE: Partial<Record<IconName, LucideIcon>> = {
   upload: Upload,
   'rotate-ccw': RotateCcw,
   'scan-eye': ScanEye,
+  'bath': Bath,
+  'banknote': Banknote,
+  'landmark': Landmark,
+  'mail': Mail,
+  'shield': Shield,
+  'glass-water': GlassWater,
+  'info': Info,
+  'bus': Bus,
+  'bike': Bike,
+  'fuel': Fuel,
+  'plug-zap': PlugZap,
+  'ferris-wheel': FerrisWheel,
+  'dumbbell': Dumbbell,
 };
 
 export function layerKindIcon(kind: LayerKind): IconName {
@@ -100,6 +149,32 @@ export function layerKindIcon(kind: LayerKind): IconName {
       return 'shopping-bag';
     case 'education':
       return 'graduation-cap';
+    case 'toilets':
+      return 'bath';
+    case 'atms':
+      return 'banknote';
+    case 'banks':
+      return 'landmark';
+    case 'post_offices':
+      return 'mail';
+    case 'police':
+      return 'shield';
+    case 'drinking_water':
+      return 'glass-water';
+    case 'information':
+      return 'info';
+    case 'bus_stops':
+      return 'bus';
+    case 'bicycle_parking':
+      return 'bike';
+    case 'fuel':
+      return 'fuel';
+    case 'ev_charging':
+      return 'plug-zap';
+    case 'playgrounds':
+      return 'ferris-wheel';
+    case 'sports':
+      return 'dumbbell';
   }
 }
 

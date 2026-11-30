@@ -40,6 +40,32 @@ const SELECTORS: Record<LayerKind, string> = {
   education:
     '(node["amenity"~"school|university|college|kindergarten|library"]({bbox});way["amenity"~"school|university|college"]({bbox});)',
   background: '',
+  toilets:
+    '(node["amenity"="toilets"]({bbox});way["amenity"="toilets"]({bbox});)',
+  atms:
+    '(node["amenity"="atm"]({bbox});)',
+  banks:
+    '(node["amenity"="bank"]({bbox});way["amenity"="bank"]({bbox});)',
+  post_offices:
+    '(node["amenity"="post_office"]({bbox});way["amenity"="post_office"]({bbox});)',
+  police:
+    '(node["amenity"="police"]({bbox});way["amenity"="police"]({bbox});)',
+  drinking_water:
+    '(node["amenity"="drinking_water"]({bbox});)',
+  information:
+    '(node["tourism"="information"]({bbox});way["tourism"="information"]({bbox});)',
+  bus_stops:
+    '(node["highway"="bus_stop"]({bbox});)',
+  bicycle_parking:
+    '(node["amenity"="bicycle_parking"]({bbox});way["amenity"="bicycle_parking"]({bbox});)',
+  fuel:
+    '(node["amenity"="fuel"]({bbox});way["amenity"="fuel"]({bbox});)',
+  ev_charging:
+    '(node["amenity"="charging_station"]({bbox});way["amenity"="charging_station"]({bbox});)',
+  playgrounds:
+    '(node["leisure"="playground"]({bbox});way["leisure"="playground"]({bbox});)',
+  sports:
+    '(node["leisure"~"sports_centre|stadium|swimming_pool|fitness_centre|ice_rink"]({bbox});way["leisure"~"sports_centre|stadium|swimming_pool|fitness_centre|ice_rink"]({bbox});)',
 };
 
 /** Whether a layer needs data from the server. The background is just the area's outline. */
