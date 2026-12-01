@@ -104,7 +104,7 @@ Elements, top to bottom:
 **Keyboard (list):** Up/Down move the selection (roving tab stop); Enter or Space select; Delete or Backspace remove the sign and select its neighbour, keeping focus in the list. Esc cancels placing mode (anywhere).
 
 ![Long code and name in the list](screens/signs-07-long-name-and-code.png)
-*A long code takes the whole title line; the name is cut off completely ("NC-P34-EXPRESS-L2-E…").*
+*Taken before a fix: a long code took the whole title line and hid the name. The code is now capped at 45% of the row, so the name stays visible.*
 
 ### Map interactions
 
