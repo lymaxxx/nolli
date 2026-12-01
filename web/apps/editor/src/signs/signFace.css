@@ -1,19 +1,17 @@
 /* Sign preview (inspector) and the large overlay over the map. */
 .sign-preview {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.sign-preview-slot {
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  border-radius: var(--nolli-radius-card);
-  background: var(--nolli-field);
-  box-shadow: inset 0 0 0 1px var(--nolli-hairline);
+}
+
+.sign-preview-side {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 120px;
 }
 
 .sign-preview-canvas {
@@ -59,30 +57,20 @@
   outline-offset: 1px;
 }
 
-.sign-preview-foot {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.sign-preview-caption {
-  margin: 0;
-  color: var(--nolli-text-2);
-  font-size: var(--nolli-fs-small);
-  line-height: 1.35;
-}
-
 .app-shell button.sign-preview-recentre {
-  flex: none;
-  height: auto;
-  padding: 0;
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  height: 22px;
+  padding: 0 8px;
   border: 0;
-  background: none;
+  border-radius: var(--nolli-radius-button);
+  background: var(--nolli-panel);
   color: var(--nolli-accent);
   font: inherit;
   font-size: var(--nolli-fs-small);
   font-weight: 500;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 18%);
 }
 
 .app-shell button.sign-preview-recentre[aria-disabled='true'] {
@@ -91,6 +79,10 @@
 }
 
 .sign-preview-error {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 32px;
   margin: 0;
   color: var(--nolli-destructive);
   font-size: var(--nolli-fs-small);

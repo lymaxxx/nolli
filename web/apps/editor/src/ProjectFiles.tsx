@@ -65,6 +65,7 @@ import { summarizeProject } from './projectSummary';
 import type { ColorLibraryActions } from './style/ColorWell';
 import { LayersPanel } from './style/LayersPanel';
 import { ExportSheet } from './export/ExportSheet';
+import { SignExportSheet } from './export/SignExportSheet';
 import { Titlebar } from './chrome/Titlebar';
 import { Toolbar, type Phase } from './chrome/Toolbar';
 import { usePlaceSearch } from './area/usePlaceSearch';
@@ -73,9 +74,10 @@ import { StyleInspector } from './style/StyleInspector';
 import type { SchemeActions } from './style/SchemesSection';
 import { SamplePreview } from './map/SamplePreview';
 import { SignInspector } from './signs/SignInspector';
+import { SignPreview } from './signs/SignPreview';
 import { SignMarkers } from './signs/SignMarkers';
 import { SignsPanel } from './signs/SignsPanel';
-import { createSign, duplicateSign, removeSignField, signsOf } from './signs/signModel';
+import { createSign, duplicateSign, removeSignField, signsOf, updateSign } from './signs/signModel';
 import { TextSpike } from './TextSpike';
 import { useTheme } from './theme';
 
@@ -849,7 +851,7 @@ export function ProjectFiles() {
         onSaveProject={() => void saveProject()}
         onCloseProject={closeProject}
         onExport={() => {
-          setExportSigns(false);
+          setExportSigns(phase === 'signs');
           setExportOpen(true);
         }}
         exportButtonRef={exportButtonRef}
@@ -992,6 +994,18 @@ export function ProjectFiles() {
             selectedSignId={selectedSignId}
             onEditProject={editProject}
             onRemoveField={removeField}
+            renderPreview={(sign) =>
+              project && (
+                <SignPreview
+                  project={project}
+                  sign={sign}
+                  fonts={fontEntries}
+                  onEditSign={(updater, key) =>
+                    editProject((p) => updateSign(p, sign.id, updater), key)
+                  }
+                />
+              )
+            }
           />
         )}
         {!panelsHidden && phase === 'style' && (
@@ -1048,13 +1062,22 @@ export function ProjectFiles() {
         </div>
       </footer>
 
-      {exportOpen && (
+      {exportOpen && exportSigns && (
+        <SignExportSheet
+          project={project}
+          fonts={fontEntries}
+          initialSelection={selectedSignId ? [selectedSignId] : undefined}
+          fileName={file?.name}
+          onEditProject={editProject}
+          onClose={closeExport}
+        />
+      )}
+      {exportOpen && !exportSigns && (
         <ExportSheet
           project={project}
           fonts={fontEntries}
           rotation={liveCamera?.rotation}
           fileName={file?.name}
-          mode={exportSigns ? 'signs' : 'map'}
           onClose={closeExport}
         />
       )}

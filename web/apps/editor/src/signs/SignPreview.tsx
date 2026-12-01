@@ -218,57 +218,54 @@ export function SignPreview({ project, sign, fonts, onEditSign }: Props) {
 
   return (
     <div className="sign-preview">
+      <canvas
+        ref={canvasRef}
+        className="sign-preview-canvas"
+        style={{ width: size.width, height: size.height }}
+        tabIndex={0}
+        role="application"
+        aria-label="Sign preview, drag or use arrow keys to move the map"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={(event) => endDrag(event, true)}
+        onPointerCancel={(event) => endDrag(event, false)}
+        onKeyDown={onKeyDown}
+        onDoubleClick={recentre}
+        data-testid="sign-preview-canvas"
+      />
       {sign.isDoubleSided && (
-        <SegmentedControl<SignSide>
-          ariaLabel="Face to preview"
-          value={side}
-          onChange={setSide}
-          options={[
-            { value: 'front', label: 'Front' },
-            { value: 'back', label: 'Back' },
-          ]}
-        />
+        <div className="sign-preview-side">
+          <SegmentedControl<SignSide>
+            ariaLabel="Face to preview"
+            value={side}
+            onChange={setSide}
+            options={[
+              { value: 'front', label: 'Front' },
+              { value: 'back', label: 'Back' },
+            ]}
+          />
+        </div>
       )}
-      <div className="sign-preview-slot" style={{ width: PREVIEW_SLOT.width, height: PREVIEW_SLOT.height }}>
-        <canvas
-          ref={canvasRef}
-          className="sign-preview-canvas"
-          style={{ width: size.width, height: size.height }}
-          tabIndex={0}
-          role="application"
-          aria-label="Sign preview, drag or use arrow keys to move the map"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={(event) => endDrag(event, true)}
-          onPointerCancel={(event) => endDrag(event, false)}
-          onKeyDown={onKeyDown}
-          onDoubleClick={recentre}
-          data-testid="sign-preview-canvas"
-        />
-        <button
-          ref={eyeRef}
-          type="button"
-          className="sign-preview-eye toolbar-icon-btn"
-          aria-pressed={large}
-          aria-label="Show large"
-          title="Show large"
-          onClick={() => setLarge((value) => !value)}
-        >
-          <Icon name="eye" size={14} />
-        </button>
-      </div>
-      <div className="sign-preview-foot">
-        <p className="sign-preview-caption">Live preview · drag to reframe · {formatSize(sign)}</p>
-        <button
-          type="button"
-          className="sign-preview-recentre"
-          aria-disabled={!offsetNow || undefined}
-          title={offsetNow ? 'Put the map back at the sign (double-click the preview)' : 'The map is already centred on the sign'}
-          onClick={recentre}
-        >
-          Recentre
-        </button>
-      </div>
+      <button
+        ref={eyeRef}
+        type="button"
+        className="sign-preview-eye toolbar-icon-btn"
+        aria-pressed={large}
+        aria-label="Show large"
+        title="Show large"
+        onClick={() => setLarge((value) => !value)}
+      >
+        <Icon name="eye" size={14} />
+      </button>
+      <button
+        type="button"
+        className="sign-preview-recentre"
+        aria-disabled={!offsetNow || undefined}
+        title={offsetNow ? 'Put the map back at the sign (double-click the preview)' : 'The map is already centred on the sign'}
+        onClick={recentre}
+      >
+        Recentre
+      </button>
       {error && (
         <p className="sign-preview-error" role="alert">
           {error}
