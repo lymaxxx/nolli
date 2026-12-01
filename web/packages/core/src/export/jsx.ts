@@ -1,6 +1,8 @@
 import type { MapLabelLayout } from '../layout/labels';
 import type { ProjectSnapshot } from '../model/project';
-import { buildExportScene, type SceneColor, type SceneSubpath, type ScenePath } from './exportScene';
+import type { TextMeasurer } from '../text/metrics';
+import { buildExportScene, type SceneColor, type SceneSubpath, type SceneText, type ScenePath } from './exportScene';
+import { pathTextT } from './liveLabels';
 import { fmt } from './pathData';
 import type { SvgExportOptions } from './svg';
 
@@ -15,7 +17,13 @@ import type { SvgExportOptions } from './svg';
  */
 
 export type IllustratorExportOptions = Pick<SvgExportOptions, 'widthMM' | 'heightMM' | 'text' | 'view'> &
-  Partial<Pick<SvgExportOptions, 'dpi' | 'embedBBoxMeta'>>;
+  Partial<Pick<SvgExportOptions, 'dpi' | 'embedBBoxMeta'>> & {
+    /**
+     * Needed for `text: 'live'`: measures the labels the way the layout did, to
+     * place type on a path. Without it, labels are outlines and `liveTextFallback` is true.
+     */
+    measurer?: TextMeasurer;
+  };
 
 export interface IllustratorIconFile {
   /** Path relative to the script, as the script places it: `Nolli-icons/icon-1.svg`. */
@@ -30,7 +38,7 @@ export interface IllustratorExportResult {
   iconFiles: IllustratorIconFile[];
   /**
    * The caller asked for live text, but labels are outlines in this script
-   * (the Mac script writes live type on a path): say "Illustrator export uses outlined names".
+   * (no `measurer` was given): say "Illustrator export uses outlined names".
    */
   liveTextFallback: boolean;
 }
@@ -142,6 +150,71 @@ function I(l,rel,cx,cy,w,h,rot,op){try{var p=l.placedItems.add();p.file=new File
 `;
 
 /**
+ * Live type, after the Mac script's `TP` / `PT`. `TP` puts text on an
+ * undecorated guide path starting at T value `t0` (segment index + fraction);
+ * `PT` is centred point text rotated by `rot` degrees (Illustrator rotates
+ * counter-clockwise, so the caller passes the negated screen angle). `hl` is
+ * `null` or `[r,g,b,opacity,width]`: a halo is a first copy of the text with
+ * no fill and a stroke, under the real text. Fonts are looked up once per
+ * family and weight; misses are listed in the closing alert.
+ */
+const LIVE_HELPERS = `var FC = {}, MISS = [];
+function FONT(ca,fam,wt){var k=fam+"|"+wt,f=FC[k],i,t;
+if(f===undefined){f=null;
+try{f=app.textFonts.getByName(fam.replace(/ /g,"")+"-"+wt);}catch(e){f=null;}
+if(!f){for(i=0;i<app.textFonts.length;i++){t=app.textFonts[i];if(t.family===fam&&t.style===wt){f=t;break;}}}
+if(!f){MISS.push(fam+" "+wt);}
+FC[k]=f;}
+if(f){try{ca.textFont=f;}catch(e){}}}
+function TA(tf,txt,fs,tr,col,bs,fam,wt,op,hl,rtl){tf.contents=txt;var ca=tf.textRange.characterAttributes;ca.size=fs;ca.tracking=tr;FONT(ca,fam,wt);
+if(hl){ca.fillColor=new NoColor();ca.strokeColor=C(hl[0],hl[1],hl[2]);ca.strokeWeight=hl[4];try{ca.strokeJoin=StrokeJoin.ROUNDENDJOIN;}catch(e){}}
+else{ca.fillColor=col;ca.strokeColor=new NoColor();}
+if(bs!==0){ca.baselineShift=bs;}
+if(rtl){try{tf.textRange.paragraphAttributes.direction=ParagraphDirection.RIGHTTOLEFT;}catch(e){}}
+if(op<100){tf.opacity=op;}}
+function TP1(l,pts,t0,txt,fs,tr,col,bs,fam,wt,op,hl,rtl){var a=[],i;for(i=0;i<pts.length;i++){a.push([L0+pts[i][0],T0-pts[i][1]]);}
+var g=l.pathItems.add();g.setEntirePath(a);g.filled=false;g.stroked=false;
+var tf=l.textFrames.pathText(g);TA(tf,txt,fs,tr,col,bs,fam,wt,op,hl,rtl);
+try{tf.startTValue=t0;tf.endTValue=g.pathPoints.length-1;}catch(e){}return tf;}
+function TP(l,pts,t0,txt,fs,tr,col,bs,fam,wt,op,hl,rtl){
+if(hl){TP1(l,pts,t0,txt,fs,tr,null,bs,fam,wt,hl[3],hl,rtl);}
+return TP1(l,pts,t0,txt,fs,tr,col,bs,fam,wt,op,null,rtl);}
+function PT1(l,x,y,txt,fs,tr,col,fam,wt,rot,op,hl,rtl){var tf=l.textFrames.pointText([L0+x,T0-y]);TA(tf,txt,fs,tr,col,0,fam,wt,op,hl,rtl);
+tf.textRange.paragraphAttributes.justification=Justification.CENTER;if(rot!==0){tf.rotate(rot);}return tf;}
+function PT(l,x,y,txt,fs,tr,col,fam,wt,rot,op,hl,rtl){
+if(hl){PT1(l,x,y,txt,fs,tr,null,fam,wt,rot,hl[3],hl,rtl);}
+return PT1(l,x,y,txt,fs,tr,col,fam,wt,rot,op,null,rtl);}
+`;
+
+const rgbJs = (c: SceneColor) => `${n(c.r * 255)},${n(c.g * 255)},${n(c.b * 255)}`;
+
+/** One live label as a `TP(...)` or `PT(...)` call, after `lineLabelJS` / `pointLabelJS` in the Mac exporter. */
+function textJs(drawable: SceneText): string {
+  const { label, fill, halo } = drawable;
+  const style = label.style;
+  const common = `${str(label.text)},${n(label.fontSize)},${n(style.tracking)}`;
+  const fam = `${str(style.fontName)},${str(style.fontWeight)}`;
+  const op = n(fill.opacity * 100);
+  const hl = halo ? `[${rgbJs(halo.color)},${n(halo.opacity * 100)},${n(halo.width)}]` : 'null';
+  const rtl = label.rtl ? 1 : 0;
+  const col = `C(${rgbJs(fill.color)})`;
+  if (label.kind === 'path') {
+    const pts = `[${label.points.map((p) => `[${n(p.x)},${n(p.y)}]`).join(',')}]`;
+    const t0 = pathTextT(label.line, label.startDistance);
+    return `TP(LYR,${pts},${n(t0)},${common},${col},${n(label.baselineShift)},${fam},${op},${hl},${rtl});\n`;
+  }
+  // Screen angles are clockwise (y down), Illustrator rotates counter-clockwise.
+  let { x, y } = label;
+  if (label.baselineShift !== 0) {
+    // Raise the baseline along the text's own up direction (the Mac script shifts straight up, the same at 0 degrees).
+    const a = (label.angleDeg * Math.PI) / 180;
+    x += label.baselineShift * Math.sin(a);
+    y -= label.baselineShift * Math.cos(a);
+  }
+  return `PT(LYR,${n(x)},${n(y)},${common},${col},${fam},${n(-label.angleDeg)},${op},${hl},${rtl});\n`;
+}
+
+/**
  * Writes an Illustrator ExtendScript for the project. `layout` must be the
  * layout of the same project. The artboard is `widthMM` x `heightMM` in points.
  */
@@ -151,13 +224,21 @@ export function exportIllustratorScript(
   options: IllustratorExportOptions,
 ): IllustratorExportResult {
   // At 72 dpi one artwork pixel is one PostScript point, the artboard's unit.
-  const scene = buildExportScene(project, layout, { widthMM: options.widthMM, heightMM: options.heightMM, dpi: 72, view: options.view });
+  const live = options.text === 'live' && options.measurer !== undefined;
+  const scene = buildExportScene(project, layout, {
+    widthMM: options.widthMM,
+    heightMM: options.heightMM,
+    dpi: 72,
+    view: options.view,
+    liveText: live ? options.measurer : undefined,
+  });
   const widthPt = (options.widthMM / MM_PER_INCH) * 72;
   const heightPt = (options.heightMM / MM_PER_INCH) * 72;
   const iconFiles: IllustratorIconFile[] = [];
   const iconNames = new Map<string, string>();
 
   let s = HELPERS;
+  if (live) s += LIVE_HELPERS;
   const box = project.boundingBox;
   if (options.embedBBoxMeta && box) s += `// bbox: ${box.minLat},${box.minLon},${box.maxLat},${box.maxLon}\n`;
   s += `app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS;
@@ -185,6 +266,10 @@ var LYR, PAR;
         s += pathJs(drawable);
         continue;
       }
+      if (drawable.kind === 'text') {
+        s += textJs(drawable);
+        continue;
+      }
       let file = iconNames.get(drawable.svgData);
       if (!file) {
         file = `Nolli-icons/icon-${iconFiles.length + 1}.svg`;
@@ -195,7 +280,14 @@ var LYR, PAR;
     }
   }
   s += 'app.userInteractionLevel = UserInteractionLevel.DISPLAYALERTS;\n';
-  s += 'alert("Nolli import complete.\\nRoad and place names are outlined shapes.");\n';
+  if (live) {
+    s += `var MSG = "Nolli import complete.\\nCurved road names are live type on a path \\u2014 edit them with the Type tool.";
+if (MISS.length > 0) { MSG += "\\n\\nThese fonts were not found, so Illustrator's default font is used for them:\\n" + MISS.join("\\n"); }
+alert(MSG);
+`;
+  } else {
+    s += 'alert("Nolli import complete.\\nRoad and place names are outlined shapes.");\n';
+  }
 
-  return { script: s, iconFiles, liveTextFallback: options.text === 'live' };
+  return { script: s, iconFiles, liveTextFallback: options.text === 'live' && !live };
 }

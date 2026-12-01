@@ -117,6 +117,7 @@ function buildPage(
         skippedIcons += 1;
         continue;
       }
+      if (drawable.kind === 'text') continue; // the PDF scene is built without live text
       const { fill, stroke } = drawable;
       if ((!fill && !stroke) || drawable.subpaths.length === 0) continue;
       const out = ['q', `/${stateFor(fill?.opacity ?? 1, stroke?.opacity ?? 1)} gs`];

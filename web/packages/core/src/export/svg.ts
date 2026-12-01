@@ -1,5 +1,5 @@
 import { multiply, rotation, translation, type Affine } from '../geometry/affine';
-import { Polyline, type Point } from '../geo/polyline';
+import type { Point } from '../geo/polyline';
 import type {
   PlacedLineLabel,
   PlacedPointLabel,
@@ -16,9 +16,10 @@ import {
   type CameraPose,
   type Projection,
 } from '../projection/projection';
-import { baselineShift, buildLineLabel, buildPointLabel, type LabelGeometry } from '../render/labelGeometry';
+import { buildLineLabel, buildPointLabel, type LabelGeometry } from '../render/labelGeometry';
 import { featureKind } from '../render/scene';
 import type { TextMeasurer } from '../text/metrics';
+import { liveLineLabel, livePointLabel, type LiveLabelContext } from './liveLabels';
 import { fmt, transformPathData } from './pathData';
 
 /*
@@ -355,57 +356,42 @@ export function exportSVG(
     return attrs;
   };
 
-  const scaledMetrics = (text: string, style: LabelStyle) =>
-    measurer.measure(text, { ...style, fontSize: style.fontSize * scale });
+  const liveContext: LiveLabelContext = { measurer, scale, toScreenPoint };
 
   const liveLine = (label: PlacedLineLabel): string => {
-    const style = label.style;
-    const screenPoints = label.line.points.map(toScreenPoint);
-    let line = Polyline.tryCreate(screenPoints);
-    if (!line || !(line.length > 1) || !(label.line.length > 0)) return '';
-
-    let center = line.length * (label.centerDist / label.line.length);
-    const metrics = scaledMetrics(label.text, style);
-    const halfWidth = metrics.width / 2;
-    const chord = line.chordAngle(center - halfWidth, center + halfWidth);
-    if (Math.cos(chord) < 0) {
-      line = line.reversed();
-      center = line.length - center;
-    }
-    const shift = baselineShift({ ...style, distanceFromLine: style.distanceFromLine * scale }, metrics);
-    const dir = /[֐-ࣿ]/.test(label.text) ? ' direction="rtl"' : '';
-
-    if (style.lineLabelMode === 'curved') {
+    const live = liveLineLabel(label, liveContext);
+    if (!live) return '';
+    const style = live.style;
+    const dir = live.rtl ? ' direction="rtl"' : '';
+    if (live.kind === 'path') {
+      const { line, center, halfWidth } = live;
+      const shift = live.baselineShift;
       const guide = shift !== 0 ? line.offset(shift) : line;
       const centerOnGuide = guide.length > 0 ? center * (guide.length / line.length) : center;
       const startOffset = Math.max(centerOnGuide - halfWidth, 0);
       guideCount += 1;
       const id = `lblguide${guideCount}`;
       defs.push(`  <path id="${id}" d="${pathD(guide.points)}" fill="none"/>\n`);
-      return `    <text ${textAttrs(style)}${dir}><textPath href="#${id}" xlink:href="#${id}" startOffset="${fmt(startOffset)}">${xmlEscape(label.text)}</textPath></text>\n`;
+      return `    <text ${textAttrs(style)}${dir}><textPath href="#${id}" xlink:href="#${id}" startOffset="${fmt(startOffset)}">${xmlEscape(live.text)}</textPath></text>\n`;
     }
-
-    const p = line.pointAt(center);
-    const angle = style.lineLabelMode === 'parallel' ? (line.chordAngle(center - halfWidth, center + halfWidth) * 180) / Math.PI : 0;
-    let transform = `translate(${fmt(p.x)} ${fmt(p.y)})`;
-    if (angle !== 0) transform += ` rotate(${fmt(angle)})`;
-    return `    <text ${textAttrs(style)}${dir} text-anchor="middle" x="0" y="${fmt(-shift)}" transform="${transform}">${xmlEscape(label.text)}</text>\n`;
+    let transform = `translate(${fmt(live.x)} ${fmt(live.y)})`;
+    if (live.angleDeg !== 0) transform += ` rotate(${fmt(live.angleDeg)})`;
+    return `    <text ${textAttrs(style)}${dir} text-anchor="middle" x="0" y="${fmt(-live.baselineShift)}" transform="${transform}">${xmlEscape(live.text)}</text>\n`;
   };
 
   const livePoint = (label: PlacedPointLabel): string => {
-    const style = label.style;
-    const p = toScreenPoint(label.anchor);
-    const metrics = scaledMetrics(label.text, style);
-    const baselineY = p.y + (metrics.ascent - metrics.descent) / 2;
+    const live = livePointLabel(label, liveContext);
+    const style = live.style;
     let callout = '';
     if (style.calloutsEnabled) {
       const f = toScreenPoint(label.featurePoint);
+      const p = toScreenPoint(label.anchor);
       if (Math.hypot(f.x - p.x, f.y - p.y) > style.calloutMinDistance * scale) {
         callout = `    <path d="M ${fmt(f.x)} ${fmt(f.y)} L ${fmt(p.x)} ${fmt(p.y)}" fill="none" stroke="${hex(style.calloutColor)}" stroke-width="${fmt(style.calloutWidth * scale)}"/>\n`;
       }
     }
-    const dir = /[֐-ࣿ]/.test(label.text) ? ' direction="rtl"' : '';
-    return `${callout}    <text ${textAttrs(style)}${dir} text-anchor="middle" x="${fmt(p.x)}" y="${fmt(baselineY)}">${xmlEscape(label.text)}</text>\n`;
+    const dir = live.rtl ? ' direction="rtl"' : '';
+    return `${callout}    <text ${textAttrs(style)}${dir} text-anchor="middle" x="${fmt(live.x)}" y="${fmt(live.y)}">${xmlEscape(live.text)}</text>\n`;
   };
 
   const outlinedLine = (label: PlacedLineLabel, index: number): string =>

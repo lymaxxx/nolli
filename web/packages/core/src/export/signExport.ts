@@ -25,7 +25,7 @@ import { exportSVG } from './svg';
 export type SignExportFormat = 'svg' | 'pdf' | 'jsx';
 
 export interface SignExportOptions {
-  /** `outlines` (default) or `live`. PDF and Illustrator exports always outline. */
+  /** `outlines` (default) or `live`. Illustrator scripts write live type on a path; PDF exports always outline. */
   text?: 'outlines' | 'live';
   /** Pixel density of an SVG export. Defaults to the sign's dpi. PDF and Illustrator use points. */
   dpi?: number;
@@ -135,7 +135,7 @@ export function exportSignFace(
     const result = exportPdf(prepared.project, prepared.layout, { ...common, title: sign.name });
     return { ...base, data: result.data, frame };
   }
-  const result = exportIllustratorScript(prepared.project, prepared.layout, common);
+  const result = exportIllustratorScript(prepared.project, prepared.layout, { ...common, text: options.text ?? 'outlines', measurer });
   return { ...base, data: result.script, frame, iconFiles: result.iconFiles };
 }
 
