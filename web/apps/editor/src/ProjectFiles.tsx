@@ -5,6 +5,10 @@ import {
   applyFetchedLayer,
   applyTextStyleToLabel,
   captureColorScheme,
+  duplicateScheme,
+  renameScheme,
+  setSchemeColor,
+  updateSchemeFromProject,
   captureTextStyleFromLabel,
   createDocumentHistory,
   createEmptyProject,
@@ -66,6 +70,7 @@ import { Toolbar, type Phase } from './chrome/Toolbar';
 import { usePlaceSearch } from './area/usePlaceSearch';
 import { Icon } from './style/Icon';
 import { StyleInspector } from './style/StyleInspector';
+import type { SchemeActions } from './style/SchemesSection';
 import { SamplePreview } from './map/SamplePreview';
 import { SignInspector } from './signs/SignInspector';
 import { SignMarkers } from './signs/SignMarkers';
@@ -592,15 +597,49 @@ export function ProjectFiles() {
       },
       onApplyScheme: (scheme: MapColorScheme) => {
         editProject((p) => applyColorScheme(p, scheme));
+        setNotice({
+          kind: 'ok',
+          text: `Applied ${scheme.name}.`,
+          action: { label: 'Undo', run: handleUndo },
+        });
       },
       onDeleteScheme: (id: string) => {
+        const name = project?.colorSchemes?.find((scheme) => scheme.id === id)?.name ?? 'scheme';
         editProject((p) => ({
           ...p,
           colorSchemes: (p.colorSchemes ?? []).filter((scheme) => scheme.id !== id),
         }));
+        setNotice({
+          kind: 'ok',
+          text: `Deleted ${name}.`,
+          action: { label: 'Undo', run: handleUndo },
+        });
       },
     }),
-    [editProject, project?.colorSchemes, project?.colorSwatches],
+    [editProject, handleUndo, project?.colorSchemes, project?.colorSwatches],
+  );
+
+  const schemeActions = useMemo<SchemeActions>(
+    () => ({
+      onSave: colorLibrary.onSaveScheme,
+      onApply: colorLibrary.onApplyScheme,
+      onDelete: (scheme) => colorLibrary.onDeleteScheme(scheme.id),
+      onUpdateFromMap: (scheme) => {
+        editProject((p) => updateSchemeFromProject(p, scheme.id));
+        setNotice({
+          kind: 'ok',
+          text: `Updated ${scheme.name} from the map.`,
+          action: { label: 'Undo', run: handleUndo },
+        });
+      },
+      onDuplicate: (scheme) => {
+        editProject((p) => duplicateScheme(p, scheme.id, crypto.randomUUID()));
+      },
+      onRename: (scheme, name) => editProject((p) => renameScheme(p, scheme.id, name)),
+      onSetColor: (scheme, key, color) =>
+        editProject((p) => setSchemeColor(p, scheme.id, key, color), `scheme:${scheme.id}:${key}`),
+    }),
+    [colorLibrary, editProject, handleUndo],
   );
 
   const handleSaveTextStyle = useCallback(
@@ -868,9 +907,7 @@ export function ProjectFiles() {
             onFindInstalledFonts={() => void findInstalledFonts()}
             onChooseFontFile={(request, chosen) => void chooseFontFile(request, chosen)}
             onRemoveFontFile={(entry) => void removeFontFile(entry)}
-            onSaveScheme={colorLibrary.onSaveScheme}
-            onApplyScheme={colorLibrary.onApplyScheme}
-            onDeleteScheme={colorLibrary.onDeleteScheme}
+            schemeActions={schemeActions}
             onDeleteTextStyle={handleDeleteTextStyle}
           />
         )}

@@ -144,12 +144,18 @@ export {
   captureColorScheme,
   cmykToRgb,
   colorToHex,
+  describeSchemeKey,
+  duplicateScheme,
   hexToColor,
   hsbToRgb,
   paletteSample,
+  renameScheme,
   rgbToCmyk,
   rgbToHsb,
   sameColor,
+  schemeMatchesProject,
+  setSchemeColor,
+  updateSchemeFromProject,
 } from './model/color';
 export {
   applyTextStyleToLabel,
@@ -240,3 +246,33 @@ export {
   setProjectArea,
   type InitialView,
 } from './project/newProject';
+export {
+  offsetFromDrag,
+  SIGN_DESIGN_PPI,
+  signFrame,
+  signGeoBounds,
+  signPreviewFrame,
+  signProjection,
+  signRotation,
+  type FrameProject,
+  type FrameSign,
+  type SignFrame,
+  type SignSide,
+} from './signs/framing';
+export {
+  expandSignFileName,
+  sanitizeFileName,
+  uniqueFileNames,
+  type SignFileNameOptions,
+  type SignFileSide,
+} from './signs/fileNames';
+export {
+  exportSignFace,
+  exportSignsPdf,
+  type SignExportFormat,
+  type SignExportOptions,
+  type SignFace,
+  type SignFaceExport,
+} from './export/signExport';
+export { exportPdfPages, type PdfPageSpec, type PdfPagesResult } from './export/pdf';
+export { crc32, createZip, type ZipFile } from './zip';

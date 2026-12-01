@@ -70,7 +70,37 @@ describe('current macOS project files', () => {
     expect(layer.labelStyle.minSpacing).toBe(80);
 
     const encoded = JSON.parse(serializeProject(project)) as unknown;
-    expect(encoded).toEqual(JSON.parse(currentJSON));
+    // The Mac file has no web-only sign fields, so the save adds them with their defaults and
+    // changes nothing else.
+    const expected = JSON.parse(currentJSON) as JsonObject;
+    expected.signFields = [];
+    expected.signFileNameTemplate = '{code}_{name}_{side}';
+    for (const sign of expected.signOutputs as JsonObject[]) {
+      sign.code = '';
+      sign.type = '';
+      sign.fields = {};
+    }
+    expect(encoded).toEqual(expected);
+  });
+
+  it('fills the web-only sign fields with defaults and keeps them through a round trip', () => {
+    const project = loadProject(currentJSON);
+    expect(project.signFields).toEqual([]);
+    expect(project.signFileNameTemplate).toBe('{code}_{name}_{side}');
+    expect(project.signOutputs?.[0]).toMatchObject({ code: '', type: '', fields: {} });
+
+    const edited = {
+      ...project,
+      signFields: ['Building'],
+      signFileNameTemplate: '{n}-{name}',
+      signOutputs: [{ ...project.signOutputs![0]!, code: 'A1', type: 'Directory', fields: { Building: 'East' } }],
+    };
+    const again = loadProject(serializeProject(edited));
+    expect(again.signFields).toEqual(['Building']);
+    expect(again.signFileNameTemplate).toBe('{n}-{name}');
+    expect(again.signOutputs?.[0]).toMatchObject({ code: 'A1', type: 'Directory', fields: { Building: 'East' } });
+    // Defaults are not shared between projects.
+    expect(loadProject(currentJSON).signFields).not.toBe(loadProject(currentJSON).signFields);
   });
 });
 

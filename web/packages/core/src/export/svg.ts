@@ -13,6 +13,7 @@ import {
   screenTransform,
   toScreen,
   toScreenWorld,
+  type CameraPose,
   type Projection,
 } from '../projection/projection';
 import { baselineShift, buildLineLabel, buildPointLabel, type LabelGeometry } from '../render/labelGeometry';
@@ -44,6 +45,12 @@ export interface SvgExportOptions {
   text: 'outlines' | 'live';
   /** Adds a comment holding the geographic bounds. */
   embedBBoxMeta?: boolean;
+  /**
+   * Frames the artboard with this camera instead of fitting the project's area.
+   * Signs use it. `zoom` is for the artboard's pixel size at `dpi` (PDF and
+   * Illustrator exports work at 72 dpi, whatever `dpi` is).
+   */
+  view?: CameraPose;
 }
 
 /** Pixel size of the export for a physical size and resolution. */
@@ -75,8 +82,15 @@ export function fitHeightToArea(
 /** The projection the exporter draws through: the project's area fitted to the artboard width. */
 export function exportProjection(
   project: ProjectSnapshot,
-  options: Pick<SvgExportOptions, 'widthMM' | 'heightMM' | 'dpi'>,
+  options: Pick<SvgExportOptions, 'widthMM' | 'heightMM' | 'dpi' | 'view'>,
 ): { projection: Projection; scale: number } {
+  if (options.view) {
+    const size = exportPixelSize(options);
+    return {
+      projection: projectionOf(options.view, size),
+      scale: 2 ** (options.view.zoom - project.baseZoom),
+    };
+  }
   const bbox = project.boundingBox;
   if (!bbox) throw new Error('The project has no area to export. Set one first.');
   const { width, height } = exportPixelSize(options);
@@ -161,7 +175,7 @@ export function exportSVG(
   const { projection, scale } = exportProjection(project, options);
   const { width, height } = projection.viewport;
   const baseZoom = project.baseZoom;
-  const bbox = project.boundingBox!;
+  const bbox = project.boundingBox;
   const defs: string[] = [];
   let guideCount = 0;
 
@@ -455,7 +469,7 @@ export function exportSVG(
     })
     .join('');
   const labels = visible.map(labelGroups).join('');
-  const meta = options.embedBBoxMeta
+  const meta = options.embedBBoxMeta && bbox
     ? `<!-- bbox: ${bbox.minLat},${bbox.minLon},${bbox.maxLat},${bbox.maxLon} -->\n`
     : '';
 

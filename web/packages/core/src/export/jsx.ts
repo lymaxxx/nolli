@@ -14,7 +14,7 @@ import type { SvgExportOptions } from './svg';
  * declarations and string literals only.
  */
 
-export type IllustratorExportOptions = Pick<SvgExportOptions, 'widthMM' | 'heightMM' | 'text'> &
+export type IllustratorExportOptions = Pick<SvgExportOptions, 'widthMM' | 'heightMM' | 'text' | 'view'> &
   Partial<Pick<SvgExportOptions, 'dpi' | 'embedBBoxMeta'>>;
 
 export interface IllustratorIconFile {
@@ -151,7 +151,7 @@ export function exportIllustratorScript(
   options: IllustratorExportOptions,
 ): IllustratorExportResult {
   // At 72 dpi one artwork pixel is one PostScript point, the artboard's unit.
-  const scene = buildExportScene(project, layout, { widthMM: options.widthMM, heightMM: options.heightMM, dpi: 72 });
+  const scene = buildExportScene(project, layout, { widthMM: options.widthMM, heightMM: options.heightMM, dpi: 72, view: options.view });
   const widthPt = (options.widthMM / MM_PER_INCH) * 72;
   const heightPt = (options.heightMM / MM_PER_INCH) * 72;
   const iconFiles: IllustratorIconFile[] = [];

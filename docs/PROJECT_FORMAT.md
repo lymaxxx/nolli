@@ -28,15 +28,49 @@ The web app's Overpass queries for `landmarks`, `dining` and `education` no long
 
 ## Top-level fields written by the current app
 
-`version`, `boundingBox`, `settings`, `layers`, `iconLibrary`, `textStyles`, `artboardRotation`, `showNorthArrow`, `northArrowPosition`, `baseZoom`, `signArtworkScale`, `colorSwatches?`, `colorSchemes?`, `artboardBackgroundEnabled?`, `artboardBackground?`, `signOutputs?`, `cameraLat?`, `cameraLon?`, `cameraZoom?` (`?` = may be absent).
+`version`, `boundingBox`, `settings`, `layers`, `iconLibrary`, `textStyles`, `artboardRotation`, `showNorthArrow`, `northArrowPosition`, `baseZoom`, `signArtworkScale`, `signFields` (web-only), `signFileNameTemplate` (web-only), `colorSwatches?`, `colorSchemes?`, `artboardBackgroundEnabled?`, `artboardBackground?`, `signOutputs?`, `cameraLat?`, `cameraLon?`, `cameraZoom?` (`?` = may be absent).
 
 Per layer: `id` (UUID string), `name`, `kind`, `isVisible`, `roadStyle`, `areaStyle`, `poiStyle`, `labelStyle`, `symbolStyle`, `roadSubLayers`, `lineFeatures`, `polygonFeatures`, `pointFeatures`, and the optional manual-edit fields `labelOffsets`, `labelAlongOffsets`, `labelPins`, `symbolOffsets`, `originalLineGeometry`, `originalPolygonGeometry`, `originalPointGeometry`.
 
 Per road type (`roadSubLayers[]`): `id`, `name`, `roadTypes` (OSM `highway` values it covers), `isVisible`, `useCustomStyle`, `customStyle`, `useCustomLabelStyle`, `labelStyle`, and the optional `lineOverrides` and `labelOverrides` (lists of field names the type has overridden; every other field inherits from the layer's master).
 
+## Signs
+
+A sign is a framed, print-ready map face at a point (a "you are here" board), not an arrow board. Each entry of `signOutputs` is one sign; all signs share the project's `baseZoom` and `signArtworkScale`. The loader fills any missing key from the defaults below, as `ProjectManager.upgraded` does.
+
+Per sign (`signOutputs[]`):
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `id` | UUID string | new UUID | |
+| `name` | string | `Sign` | |
+| `lat`, `lon` | number | `0` | Where the sign stands |
+| `rotation` | number | `0` | Facing of the front, degrees clockwise from north. The map is drawn heads-up: this heading points to the top of the face. Same convention as the camera rotation |
+| `isDoubleSided` | boolean | `false` | The back face is exported too |
+| `backRotation` | number | `180` | Facing of the back |
+| `widthMM`, `heightMM` | number | `400` | Face size |
+| `dpi` | number | `300` | Export resolution only. It never changes the framed extent |
+| `labelScale` | number | `1` | Extra multiplier on label font sizes (the label layout is recomputed with it) |
+| `iconScale` | number | `1` | Extra multiplier on symbol sizes |
+| `centerOffsetLat`, `centerOffsetLon` | number | `0` | Degrees from `lat`/`lon` to the centre of the framed map, so the map need not be centred on the sign. Shared by both faces |
+| `code` | string | `''` | **Web-only.** Short code, for file names |
+| `type` | string | `''` | **Web-only.** Free-text sign type |
+| `fields` | object of strings | `{}` | **Web-only.** Values of the project's `signFields`, by field name |
+
+Framing: the face shows the same geographic extent at any pixel size. Its zoom is `baseZoom + log2(signArtworkScale * outputWidthPx / (widthMM / 25.4 * 96))`: 96 base-zoom artwork pixels per inch of sign at artwork scale 1 (`signDesignPPI` on the Mac). Export at `dpi` has `widthMM / 25.4 * dpi` pixels, so the zoom rises by `log2(dpi / 96)` and nothing else changes.
+
+Project-level, web-only:
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `signFields` | array of strings | `[]` | Names of custom sign fields. Each can be a `{Name}` token in file names |
+| `signFileNameTemplate` | string | `{code}_{name}_{side}` | Export file names. Tokens: `{code}` `{name}` `{type}` `{side}` `{n}` and custom field names. An empty token drops its adjacent `_` or `-` |
+
+The macOS app ignores the web-only fields and drops them the next time it saves a file. Nothing else in the file depends on them.
+
 ## Structure seen in real files
 
-Generated from four real project files (versions 5 and 6), so it shows what exists in practice, not every field the current app can write. Optional means the key was missing from at least one item. Sign data, pins and the camera are not shown because none of those files were saved by the current app.
+Generated from four real project files (versions 5 and 6), so it shows what exists in practice, not every field the current app can write. Optional means the key was missing from at least one item. Sign data (see Signs above), pins and the camera are not shown because none of those files were saved by the current app.
 
 - `version`: number — seen 5 … 6
 - `iconLibrary`: array

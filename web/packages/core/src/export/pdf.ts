@@ -11,7 +11,7 @@ import type { SvgExportOptions } from './svg';
  * exports. Page size is the artboard in points, labels are glyph outlines.
  */
 
-export type PdfExportOptions = Pick<SvgExportOptions, 'widthMM' | 'heightMM' | 'text' | 'embedBBoxMeta'> &
+export type PdfExportOptions = Pick<SvgExportOptions, 'widthMM' | 'heightMM' | 'text' | 'embedBBoxMeta' | 'view'> &
   Partial<Pick<SvgExportOptions, 'dpi'>> & {
     /** Document title for the PDF's info dictionary (ASCII only; other characters become `?`). */
     title?: string;
@@ -68,14 +68,29 @@ function pdfString(text: string): string {
   return `(${ascii.replace(/[\\()]/g, (c) => `\\${c}`)})`;
 }
 
-/** Writes the project as a one-page PDF. `layout` must be the layout of the same project. */
-export function exportPdf(
+interface PdfPage {
+  /** Page content stream, in a top-left origin (the stream flips itself). */
+  stream: string;
+  widthPt: number;
+  heightPt: number;
+  /** Opacity pairs used by the stream, `fill/stroke`, in the order of their `GSn` names. */
+  opacities: string[];
+  skippedIcons: number;
+}
+
+/** Draws one scene into a page's content stream. */
+function buildPage(
   project: ProjectSnapshot,
   layout: MapLabelLayout,
-  options: PdfExportOptions,
-): PdfExportResult {
+  options: Pick<PdfExportOptions, 'widthMM' | 'heightMM' | 'view'>,
+): PdfPage {
   // The scene is built in points directly: at 72 dpi one artwork pixel is one point.
-  const scene = buildExportScene(project, layout, { widthMM: options.widthMM, heightMM: options.heightMM, dpi: 72 });
+  const scene = buildExportScene(project, layout, {
+    widthMM: options.widthMM,
+    heightMM: options.heightMM,
+    dpi: 72,
+    view: options.view,
+  });
   const widthPt = options.widthMM * POINTS_PER_MM;
   const heightPt = options.heightMM * POINTS_PER_MM;
 
@@ -117,27 +132,33 @@ export function exportPdf(
       content.push(out.join('\n'));
     }
   }
-  const stream = content.join('\n') + '\n';
+  return { stream: content.join('\n') + '\n', widthPt, heightPt, opacities: [...states.keys()], skippedIcons };
+}
 
-  const extGState = [...states].map(([key, name]) => {
-    const [fill, stroke] = key.split('/');
-    return `/${name} << /Type /ExtGState /ca ${fill} /CA ${stroke} >>`;
-  });
-
-  const info = [`/Producer ${pdfString('Nolli')}`, `/Creator ${pdfString('Nolli')}`];
-  if (options.title) info.push(`/Title ${pdfString(options.title)}`);
-  const box = project.boundingBox;
-  if (options.embedBBoxMeta && box) {
-    info.push(`/Subject ${pdfString(`bbox: ${box.minLat},${box.minLon},${box.maxLat},${box.maxLon}`)}`);
-  }
-
+/**
+ * Writes pages into one document. Objects: 1 catalog, 2 page tree, then a page
+ * and its content stream per page (3 and 4 for the first), then the info
+ * dictionary last. A single page therefore keeps the object layout of the
+ * original one-page writer.
+ */
+function writeDocument(pages: PdfPage[], info: string[]): Uint8Array {
+  const pageObject = (i: number) => 3 + 2 * i;
+  const infoObject = 3 + 2 * pages.length;
   const bodies: string[] = [
     '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${num(widthPt)} ${num(heightPt)}] /Contents 4 0 R /Resources << /ExtGState << ${extGState.join(' ')} >> >> >>`,
-    `<< /Length ${stream.length} >>\nstream\n${stream}endstream`,
-    `<< ${info.join(' ')} >>`,
+    `<< /Type /Pages /Kids [${pages.map((_, i) => `${pageObject(i)} 0 R`).join(' ')}] /Count ${pages.length} >>`,
   ];
+  pages.forEach((page, i) => {
+    const extGState = page.opacities.map((key, n) => {
+      const [fill, stroke] = key.split('/');
+      return `/GS${n} << /Type /ExtGState /ca ${fill} /CA ${stroke} >>`;
+    });
+    bodies.push(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${num(page.widthPt)} ${num(page.heightPt)}] /Contents ${pageObject(i) + 1} 0 R /Resources << /ExtGState << ${extGState.join(' ')} >> >> >>`,
+      `<< /Length ${page.stream.length} >>\nstream\n${page.stream}endstream`,
+    );
+  });
+  bodies.push(`<< ${info.join(' ')} >>`);
 
   // Header with a binary comment, so transfer tools treat the file as binary.
   let file = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
@@ -149,13 +170,59 @@ export function exportPdf(
   const xref = file.length;
   file += `xref\n0 ${bodies.length + 1}\n0000000000 65535 f \n`;
   for (const offset of offsets) file += `${String(offset).padStart(10, '0')} 00000 n \n`;
-  file += `trailer\n<< /Size ${bodies.length + 1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  file += `trailer\n<< /Size ${bodies.length + 1} /Root 1 0 R /Info ${infoObject} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return bytes(file);
+}
 
+function infoEntries(title: string | undefined, subject?: string): string[] {
+  const info = [`/Producer ${pdfString('Nolli')}`, `/Creator ${pdfString('Nolli')}`];
+  if (title) info.push(`/Title ${pdfString(title)}`);
+  if (subject) info.push(`/Subject ${pdfString(subject)}`);
+  return info;
+}
+
+/** Writes the project as a one-page PDF. `layout` must be the layout of the same project. */
+export function exportPdf(
+  project: ProjectSnapshot,
+  layout: MapLabelLayout,
+  options: PdfExportOptions,
+): PdfExportResult {
+  const page = buildPage(project, layout, options);
+  const box = project.boundingBox;
+  const subject =
+    options.embedBBoxMeta && box ? `bbox: ${box.minLat},${box.minLon},${box.maxLat},${box.maxLon}` : undefined;
   return {
-    data: bytes(file),
-    widthPt,
-    heightPt,
+    data: writeDocument([page], infoEntries(options.title, subject)),
+    widthPt: page.widthPt,
+    heightPt: page.heightPt,
     liveTextFallback: options.text === 'live',
-    skippedIcons,
+    skippedIcons: page.skippedIcons,
+  };
+}
+
+/** One page of a multi-page PDF: a project (with its own layout) drawn at an artboard size and view. */
+export interface PdfPageSpec {
+  project: ProjectSnapshot;
+  layout: MapLabelLayout;
+  widthMM: number;
+  heightMM: number;
+  view?: PdfExportOptions['view'];
+}
+
+export interface PdfPagesResult {
+  data: Uint8Array;
+  /** Page sizes in points, in page order. */
+  pages: Array<{ widthPt: number; heightPt: number }>;
+  skippedIcons: number;
+}
+
+/** Writes one PDF with a page per spec, each page its own size. */
+export function exportPdfPages(pages: readonly PdfPageSpec[], options: { title?: string } = {}): PdfPagesResult {
+  if (pages.length === 0) throw new Error('A PDF needs at least one page.');
+  const built = pages.map((spec) => buildPage(spec.project, spec.layout, spec));
+  return {
+    data: writeDocument(built, infoEntries(options.title)),
+    pages: built.map((p) => ({ widthPt: p.widthPt, heightPt: p.heightPt })),
+    skippedIcons: built.reduce((sum, p) => sum + p.skippedIcons, 0),
   };
 }
