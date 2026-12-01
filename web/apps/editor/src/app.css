@@ -970,7 +970,12 @@ select {
 
 /* A unit such as "mm" or "dpi" needs room beside three digits. */
 .number-field.long-unit {
-  width: 84px;
+  width: 90px;
+}
+
+/* A word unit reads as "400 mm", not "400mm". */
+.number-field.long-unit .number-unit {
+  margin-left: 4px;
 }
 
 .number-prefix,
@@ -2569,4 +2574,8 @@ select {
 .scheme-icon-btn span {
   display: block;
   margin-top: -7px;
+}
+
+.number-prefix {
+  margin-right: 4px;
 }

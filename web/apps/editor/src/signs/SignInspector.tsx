@@ -23,6 +23,7 @@ export function SignInspector({
   onEditProject,
   onRemoveField,
   renderPreview,
+  onEditBaseZoom,
 }: {
   project: ProjectSnapshot | null;
   selectedSignId: string | null;
@@ -31,6 +32,8 @@ export function SignInspector({
   onRemoveField: (name: string) => void;
   /** Draws the live preview of a sign inside the preview slot. */
   renderPreview?: (sign: SignRecord) => ReactNode;
+  /** Goes to Style with the Map row selected, where the base zoom is set. */
+  onEditBaseZoom?: () => void;
 }) {
   const typesListId = useId();
   if (!project) {
@@ -69,6 +72,14 @@ export function SignInspector({
           }
         />
         <p className="hint">Applies to every sign.</p>
+        <div className="sign-base-zoom">
+          <span>Base zoom {project.baseZoom.toFixed(1)}</span>
+          {onEditBaseZoom && (
+            <button type="button" className="link-button nbtn" onClick={onEditBaseZoom}>
+              Change in Style
+            </button>
+          )}
+        </div>
       </CollapsibleSection>
     </>
   );

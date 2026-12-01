@@ -245,10 +245,9 @@ export function ProjectFiles() {
     const nextHistory = createDocumentHistory(loaded);
     setHistory(nextHistory);
     setProjectSession((s) => s + 1);
-    const defaultLayer =
-      nextHistory.present.layers.find((l) => l.kind === 'roads') ??
-      nextHistory.present.layers[0];
-    setSelectedLayerId(defaultLayer?.id ?? null);
+    // Land on the Map row in Style: base zoom is the first thing to check after opening.
+    setSelectedLayerId(null);
+    setPhase('style');
     setSelectedSignId(null);
     setPlacingSign(false);
     setFile({ name: next.name, path: next.path, handle: next.handle });
@@ -313,9 +312,8 @@ export function ProjectFiles() {
     setLabelFits({});
     setHistory(doc.history);
     setProjectSession((session) => session + 1);
-    const defaultLayer =
-      doc.history.present.layers.find((l) => l.kind === 'roads') ?? doc.history.present.layers[0];
-    setSelectedLayerId(defaultLayer?.id ?? null);
+    setSelectedLayerId(null);
+    setPhase('style');
     setSelectedSignId(null);
     setPlacingSign(false);
     setFile(doc.file);
@@ -998,6 +996,10 @@ export function ProjectFiles() {
             selectedSignId={selectedSignId}
             onEditProject={editProject}
             onRemoveField={removeField}
+            onEditBaseZoom={() => {
+              setSelectedLayerId(null);
+              setPhase('style');
+            }}
             renderPreview={(sign) =>
               project && (
                 <SignPreview

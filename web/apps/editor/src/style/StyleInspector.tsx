@@ -141,6 +141,35 @@ export function StyleInspector({
         </header>
 
         <div className="inspector-scroll">
+          <CollapsibleSection title="Design scale" defaultOpen={true}>
+            <PropRow label="Base zoom">
+              <NumberInput
+                value={project.baseZoom}
+                min={1}
+                max={22}
+                step={0.1}
+                digits={1}
+                ariaLabel="Base zoom"
+                onChange={(baseZoom) =>
+                  onEditProject((p) => ({ ...p, baseZoom: roundTenth(baseZoom) }))
+                }
+              />
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() =>
+                  onEditProject((p) => ({ ...p, baseZoom: roundTenth(liveZoom) }))
+                }
+              >
+                Use {roundTenth(liveZoom).toFixed(1)}
+              </button>
+            </PropRow>
+            <p className="hint">
+              Line widths, text and icons are 1:1 at this zoom, and scale with the map like vector
+              artwork.
+            </p>
+          </CollapsibleSection>
+
           <CollapsibleSection
             title="Background"
             defaultOpen={true}
@@ -260,34 +289,6 @@ export function StyleInspector({
             )}
           </CollapsibleSection>
 
-          <CollapsibleSection title="Design scale" defaultOpen={true}>
-            <PropRow label="Base zoom">
-              <NumberInput
-                value={project.baseZoom}
-                min={1}
-                max={22}
-                step={0.1}
-                digits={1}
-                ariaLabel="Base zoom"
-                onChange={(baseZoom) =>
-                  onEditProject((p) => ({ ...p, baseZoom: roundTenth(baseZoom) }))
-                }
-              />
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() =>
-                  onEditProject((p) => ({ ...p, baseZoom: roundTenth(liveZoom) }))
-                }
-              >
-                Use {roundTenth(liveZoom).toFixed(1)}
-              </button>
-            </PropRow>
-            <p className="hint">
-              Line widths, text and icons are 1:1 at this zoom, and scale with the map like vector
-              artwork.
-            </p>
-          </CollapsibleSection>
         </div>
       </aside>
     );
