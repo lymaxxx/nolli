@@ -114,7 +114,7 @@ export function LayersPanel({
               </span>
               <span className="layer-name">Map</span>
               <span className="layer-count" title="Base zoom of the project">
-                Z {project.baseZoom.toFixed(1)}
+                Zoom {project.baseZoom.toFixed(1)}
               </span>
             </div>
 
@@ -318,14 +318,7 @@ export function LayersPanel({
         </div>
       ) : (
         <div className="library-view">
-          <FontPanel
-            requests={fontRequests}
-            entries={fontEntries}
-            busy={fontsBusy}
-            onFindInstalled={onFindInstalledFonts}
-            onChooseFile={onChooseFontFile}
-            onRemove={onRemoveFontFile}
-          />
+          <SchemesSection project={project} actions={schemeActions} />
 
           <section className="library-section" aria-label="Text styles">
             <h2>Text styles</h2>
@@ -355,7 +348,14 @@ export function LayersPanel({
             )}
           </section>
 
-          <SchemesSection project={project} actions={schemeActions} />
+          <FontPanel
+            requests={fontRequests}
+            entries={fontEntries}
+            busy={fontsBusy}
+            onFindInstalled={onFindInstalledFonts}
+            onChooseFile={onChooseFontFile}
+            onRemove={onRemoveFontFile}
+          />
         </div>
       )}
     </aside>

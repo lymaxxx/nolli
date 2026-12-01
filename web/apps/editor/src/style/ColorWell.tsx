@@ -113,7 +113,7 @@ export function ColorWell({
         <button
           type="button"
           className="color-swatch-btn"
-          aria-label={`Open ${label} colour picker`}
+          aria-label={`Open ${label} color picker`}
           aria-expanded={open}
           onClick={() => setOpen((current) => !current)}
         >
@@ -141,7 +141,7 @@ export function ColorWell({
       </div>
 
       {open && (
-        <div className="color-popover" role="dialog" aria-label={`${label} colour panel`}>
+        <div className="color-popover" role="dialog" aria-label={`${label} color panel`}>
           <SegmentedControl
             value={tab}
             options={[
@@ -149,7 +149,7 @@ export function ColorWell({
               { value: 'Schemes', label: 'Schemes' },
             ]}
             onChange={setTab}
-            ariaLabel="Colour panel tab"
+            ariaLabel="Color panel tab"
           />
 
           {tab === 'Color' ? (
@@ -213,7 +213,7 @@ export function ColorWell({
                     { value: 'CMYK', label: 'CMYK' },
                   ]}
                   onChange={setMode}
-                  ariaLabel="Colour mode"
+                  ariaLabel="Color mode"
                 />
 
                 {mode === 'HEX' && (
@@ -221,7 +221,7 @@ export function ColorWell({
                     <span>#</span>
                     <input
                       type="text"
-                      aria-label="Hex colour code"
+                      aria-label="Hex color code"
                       value={displayedHex}
                       onChange={(event) => setHexDraft(event.target.value)}
                       onBlur={() => commitHex(displayedHex)}
@@ -325,7 +325,7 @@ export function ColorWell({
                     <button
                       type="button"
                       className="icon-btn"
-                      title="Save current colour as swatch"
+                      title="Save current color as swatch"
                       aria-label="Save swatch"
                       onClick={() => library.onAddSwatch(color)}
                     >
@@ -333,7 +333,7 @@ export function ColorWell({
                     </button>
                   </div>
                   {library.swatches.length === 0 ? (
-                    <p className="hint">Press + to keep the current colour here.</p>
+                    <p className="hint">Press + to keep the current color here.</p>
                   ) : (
                     <div className="swatches-grid">
                       {library.swatches.map((swatch, index) => (
@@ -365,7 +365,7 @@ export function ColorWell({
           ) : (
             <div className="schemes-panel">
               <p className="hint">
-                A scheme stores every colour on the map: lines, fills, labels and background.
+                A scheme stores every color on the map: lines, fills, labels and background.
               </p>
               {library && (
                 <>

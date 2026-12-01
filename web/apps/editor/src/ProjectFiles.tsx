@@ -341,6 +341,9 @@ export function ProjectFiles() {
     setLiveCamera(null);
     cameraRef.current = null;
     setExportOpen(false);
+    // With nothing open, the Signs and Area panels have nothing to show, so go back to the plain start.
+    setPhase('style');
+    setFetchProgress(IDLE_PROGRESS);
     setProjectSession((session) => session + 1);
     setNotice(
       closed ? { kind: 'ok', text: closed, action: { label: 'Reopen', run: () => reopenClosedRef.current() } } : undefined,
@@ -840,6 +843,7 @@ export function ProjectFiles() {
         placeSearch={placeSearch}
         onGoToPlace={goToPlace}
         fetching={fetchProgress.running}
+        hasData={(project?.layers.length ?? 0) > 0}
         onFetch={fetchFromToolbar}
         phase={phase}
         onPhaseChange={changePhase}

@@ -307,7 +307,8 @@ export function SignInspector({
 
         <CollapsibleSection title="Artwork" defaultOpen={true}>
           <SliderNumberRow
-            label="Labels ×"
+            label="Label size"
+            unit="×"
             value={sign.labelScale}
             min={0.25}
             max={4}
@@ -318,7 +319,8 @@ export function SignInspector({
             onChange={(labelScale) => edit({ labelScale }, 'labelScale')}
           />
           <SliderNumberRow
-            label="Icons ×"
+            label="Icon size"
+            unit="×"
             value={sign.iconScale}
             min={0.25}
             max={4}

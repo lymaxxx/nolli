@@ -40,7 +40,7 @@ export function FontPanel({ requests, entries, busy, onFindInstalled, onChooseFi
       <p className="hint">
         {missing === 0
           ? 'Every font this project uses is available, or matched to its closest face.'
-          : `${missing} of ${requests.length} fonts not found. Labels in those fonts are drawn in Noto Sans, so their width and look will differ from the project's.`}
+          : `${missing} of ${requests.length} ${requests.length === 1 ? 'font' : 'fonts'} not found. Labels in ${missing === 1 ? 'that font' : 'those fonts'} are drawn in Noto Sans, so their width and look will differ from the project's.`}
       </p>
       <ul>
         {requests.map((request) => {

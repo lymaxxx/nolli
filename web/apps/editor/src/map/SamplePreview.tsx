@@ -230,7 +230,7 @@ export function SamplePreview({
     <section className="sample-preview" role="region" aria-label="1:1 style preview">
       <header className="sample-preview-head">
         <span>
-          Preview · base Z {baseZoom.toFixed(1)} · {Math.abs(scale - 1) < 0.005 ? '1:1' : `×${scale.toFixed(2)}`}
+          1:1 preview · zoom {baseZoom.toFixed(1)}{Math.abs(scale - 1) < 0.005 ? '' : ` · shown ${scale.toFixed(1)}× larger`}
         </span>
         <button
           ref={closeRef}

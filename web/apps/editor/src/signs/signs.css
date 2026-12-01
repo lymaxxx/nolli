@@ -120,7 +120,12 @@
 }
 
 /* Right panel */
+/* The preview stays in view while the settings below it are scrolled, so their effect can be seen. */
 .sign-preview-block {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--nolli-panel);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -320,10 +325,11 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  width: max-content;
   max-width: calc(100% - 24px);
   margin: 0;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: 16px;
   background: rgb(24 24 27 / 88%);
   color: #fff;
   font-size: 12px;

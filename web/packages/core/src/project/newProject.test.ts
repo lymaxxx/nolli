@@ -18,6 +18,12 @@ describe('createEmptyProject', () => {
     expect(project.boundingBox).toBeUndefined();
   });
 
+  it('starts with a sign zoom that makes a default face legible, and files keep theirs', () => {
+    const project = createEmptyProject();
+    expect(project.signArtworkScale).toBe(3);
+    expect(loadProject(serializeProject({ ...project, signArtworkScale: 1 })).signArtworkScale).toBe(1);
+  });
+
   it('is a valid project file: it saves and opens again unchanged', () => {
     const project = createEmptyProject();
     const reopened = loadProject(serializeProject(project));

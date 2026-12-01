@@ -58,6 +58,14 @@ export interface InitialView {
   zoom: number;
 }
 
+/**
+ * The sign zoom a new project starts with. At 1 a 400 mm face shows 1,512 base-zoom pixels, wider than
+ * a typical area, so the map is a tiny speck and 9 px road names print about 2 mm tall. At 3 the face
+ * shows about 500 base-zoom pixels (a neighbourhood at the usual design scale) and the same names print
+ * about 7 mm tall. Only new projects get it; files that are opened keep their own value.
+ */
+export const NEW_PROJECT_SIGN_ZOOM = 3;
+
 /** A project with no layers and no area yet, looking at `view`. */
 export function createEmptyProject(view: InitialView = { lat: 51.505, lon: -0.09, zoom: 14 }): ProjectSnapshot {
   return {
@@ -74,6 +82,7 @@ export function createEmptyProject(view: InitialView = { lat: 51.505, lon: -0.09
     cameraLon: view.lon,
     cameraZoom: view.zoom,
     baseZoom: Math.round(view.zoom),
+    signArtworkScale: NEW_PROJECT_SIGN_ZOOM,
   };
 }
 

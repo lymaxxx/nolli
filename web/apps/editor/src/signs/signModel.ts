@@ -14,13 +14,13 @@ export function normalizeDegrees(degrees: number): number {
   return ((degrees % 360) + 360) % 360;
 }
 
-/** "Facing 40° · 400×400 mm · 2-sided". */
+/** "Facing 40° · 400×400 mm · two-sided". */
 export function summarizeSign(sign: SignOutput): string {
   const parts = [
     `Facing ${Math.round(normalizeDegrees(sign.rotation))}°`,
     `${formatMM(sign.widthMM)}×${formatMM(sign.heightMM)} mm`,
   ];
-  if (sign.isDoubleSided) parts.push('2-sided');
+  if (sign.isDoubleSided) parts.push('two-sided');
   return parts.join(' · ');
 }
 

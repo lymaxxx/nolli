@@ -21,6 +21,8 @@ interface Props {
   placeSearch: PlaceSearch;
   onGoToPlace: (place: GeocodeResult) => void;
   fetching: boolean;
+  /** True once the project has downloaded layers, so the button reads Refresh data, as in the Area panel. */
+  hasData?: boolean;
   onFetch: () => void;
 
   phase: Phase;
@@ -54,6 +56,7 @@ export function Toolbar({
   placeSearch,
   onGoToPlace,
   fetching,
+  hasData = false,
   onFetch,
   phase,
   onPhaseChange,
@@ -126,16 +129,18 @@ export function Toolbar({
             disabled={!hasProject || fetching}
             title={
               !hasProject
-                ? `Fetch data. ${NEEDS_PROJECT}`
+                ? `${hasData ? 'Refresh' : 'Fetch'} data. ${NEEDS_PROJECT}`
                 : fetching
                   ? 'Downloading map data…'
+                  : hasData
+                  ? 'Download the map data for the area again'
                   : 'Download map data for the area'
             }
-            aria-label="Fetch data"
+            aria-label={hasData ? 'Refresh data' : 'Fetch data'}
             onClick={onFetch}
           >
             <Icon name="refresh-cw" size={14} />
-            <span className="btn-label">Fetch data</span>
+            <span className="btn-label">{hasData ? 'Refresh data' : 'Fetch data'}</span>
           </button>
         </div>
 

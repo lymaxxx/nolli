@@ -261,10 +261,10 @@ export function SignPreview({ project, sign, fonts, onEditSign }: Props) {
         type="button"
         className="sign-preview-recentre"
         aria-disabled={!offsetNow || undefined}
-        title={offsetNow ? 'Put the map back at the sign (double-click the preview)' : 'The map is already centred on the sign'}
+        title={offsetNow ? 'Put the map back at the sign (double-click the preview)' : 'The map is already centered on the sign'}
         onClick={recentre}
       >
-        Recentre
+        Recenter
       </button>
       {error && (
         <p className="sign-preview-error" role="alert">

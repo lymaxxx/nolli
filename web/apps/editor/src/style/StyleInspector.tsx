@@ -744,7 +744,7 @@ export function StyleInspector({
                         <strong>
                           {fit.placedNames} of {fit.totalNames} names fit on the map
                         </strong>
-                        <span>Reduce the margin, or move this layer up.</span>
+                        <span>Reduce the margin under Overlap, or move this layer up.</span>
                       </div>
                     </>
                   ) : (
@@ -1255,7 +1255,7 @@ export function StyleInspector({
                     }
                   >
                     <option value="simple_line">Simple line</option>
-                    <option value="manhattan">Manhattan</option>
+                    <option value="manhattan">Right angles</option>
                     <option value="curved">Curved</option>
                     <option value="balloon">Balloon</option>
                   </select>

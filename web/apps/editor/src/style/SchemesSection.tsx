@@ -21,7 +21,7 @@ export interface SchemeActions {
   onSetColor: (scheme: MapColorScheme, key: string, color: CodableColor) => void;
 }
 
-/** Library tab: save, apply and edit several colour schemes. Schemes are snapshots. */
+/** Library tab: save, apply and edit several color schemes. Schemes are snapshots. */
 export function SchemesSection({
   project,
   actions,
@@ -40,8 +40,8 @@ export function SchemesSection({
   };
 
   return (
-    <section className="library-section scheme-section" aria-label="Colour schemes">
-      <h2>Colour schemes</h2>
+    <section className="library-section scheme-section" aria-label="Color schemes">
+      <h2>Color schemes</h2>
       <div className="scheme-save-row">
         <input
           type="text"
@@ -61,7 +61,7 @@ export function SchemesSection({
         </button>
       </div>
       {schemes.length === 0 ? (
-        <p className="hint">No colour schemes yet. Save the current colours to make one.</p>
+        <p className="hint">No color schemes yet. Save the current colors to make one.</p>
       ) : (
         <ul className="scheme-list">
           {schemes.map((scheme) => (
@@ -173,7 +173,7 @@ function SchemeRow({
           className="scheme-icon-btn"
           aria-expanded={expanded}
           aria-controls={panelId}
-          aria-label={`Edit colours of ${scheme.name}`}
+          aria-label={`Edit colors of ${scheme.name}`}
           onClick={onToggle}
         >
           <Icon name={expanded ? 'chevron-down' : 'chevron-right'} size={12} />
@@ -324,7 +324,7 @@ function SchemeColours({
   }, [project, scheme.colors]);
 
   return (
-    <div className="scheme-edit" id={id} role="group" aria-label={`Colours in ${scheme.name}`}>
+    <div className="scheme-edit" id={id} role="group" aria-label={`Colors in ${scheme.name}`}>
       <p className="hint">Editing this scheme doesn’t change the map. Apply it to see the result.</p>
       {groups.map(([group, rows]) => (
         <div key={group} className="scheme-edit-group">

@@ -190,7 +190,7 @@ export function ExportSheet({ project, fonts, onClose, rotation, fileName }: Pro
           Export map
         </h2>
         <p id={subtitleId} className="export-sheet-subtitle">
-          Exports the area inside the dashed box, using the current rotation.
+          Exports the whole map area, using the current rotation.
         </p>
 
         <p className="export-sheet-caption" id={`${titleId}-format`}>

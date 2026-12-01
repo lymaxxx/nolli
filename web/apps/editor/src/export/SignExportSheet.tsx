@@ -47,7 +47,7 @@ interface Props {
 const FORMATS: readonly { id: SignFormat; title: string; note?: string }[] = [
   { id: 'pdf', title: 'PDF', note: 'vector' },
   { id: 'svg', title: 'SVG' },
-  { id: 'png', title: 'PNG', note: 'raster at sign dpi' },
+  { id: 'png', title: 'PNG', note: 'pixels, at the sign’s resolution' },
   { id: 'jsx', title: 'Illustrator', note: '.jsx' },
 ];
 

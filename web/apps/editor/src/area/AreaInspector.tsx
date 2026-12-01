@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { MapApi } from '../map/MapCanvas';
 import { CollapsibleSection } from '../style/Controls';
 import { Icon, layerKindIcon } from '../style/Icon';
+import { describeAreaSize } from './areaSize';
 import { usePlaceSearch } from './usePlaceSearch';
 
 /** What is checked before the person chooses: the base map, as it always was. */
@@ -203,8 +204,8 @@ export function AreaInspector({ project, mapApiRef, progress, areaCounts, onSetA
             </button>
           </div>
           {drawing && <p className="hint">Drag a rectangle on the map. Press Escape to cancel.</p>}
-          <p className="hint area-coords" data-testid="area-bounds">
-            {area ? formatBounds(area) : 'No area yet. Pan and zoom the map to the place, then use the current view or draw one.'}
+          <p className="hint area-coords" data-testid="area-bounds" title={area ? formatBounds(area) : undefined}>
+            {area ? describeAreaSize(area) : 'No area yet. Pan and zoom the map to the place, then use the current view or draw one.'}
           </p>
         </CollapsibleSection>
 

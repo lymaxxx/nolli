@@ -22,7 +22,7 @@ describe('signModel', () => {
   it('summarises a sign', () => {
     expect(summarizeSign(base)).toBe('Facing 40° · 400×400 mm');
     expect(summarizeSign({ ...base, rotation: -10, isDoubleSided: true, widthMM: 600.04 })).toBe(
-      'Facing 350° · 600×400 mm · 2-sided',
+      'Facing 350° · 600×400 mm · two-sided',
     );
   });
 
