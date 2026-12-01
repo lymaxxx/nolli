@@ -58,6 +58,9 @@ export const SVGIconSchema = z.looseObject({
 });
 export type SVGIcon = z.infer<typeof SVGIconSchema>;
 
+/** Default file name template for sign exports. */
+export const DEFAULT_SIGN_FILE_NAME_TEMPLATE = '{code}_{name}_{side}';
+
 export const SignOutputSchema = z.looseObject({
   id: z.uuid(),
   name: z.string(),
@@ -73,6 +76,12 @@ export const SignOutputSchema = z.looseObject({
   iconScale: z.number(),
   centerOffsetLat: z.number(),
   centerOffsetLon: z.number(),
+  /** Web-only: a short code for file names and sign schedules. */
+  code: z.string(),
+  /** Web-only: a free-text sign type (for example "Directory"). */
+  type: z.string(),
+  /** Web-only: values of the project's custom sign fields, by field name. */
+  fields: z.record(z.string(), z.string()),
 });
 export type SignOutput = z.infer<typeof SignOutputSchema>;
 
@@ -92,6 +101,9 @@ export function signOutputDefaults(id: string): SignOutput {
     iconScale: 1,
     centerOffsetLat: 0,
     centerOffsetLon: 0,
+    code: '',
+    type: '',
+    fields: {},
   };
 }
 
@@ -107,6 +119,10 @@ export const ProjectSnapshotSchema = z.looseObject({
   northArrowPosition: NorthArrowPositionSchema,
   baseZoom: z.number(),
   signArtworkScale: z.number(),
+  /** Web-only: names of the custom sign fields. */
+  signFields: z.array(z.string()),
+  /** Web-only: template for sign export file names. */
+  signFileNameTemplate: z.string(),
   colorSwatches: optionalSchema(z.array(CodableColorSchema)),
   colorSchemes: optionalSchema(z.array(MapColorSchemeSchema)),
   artboardBackgroundEnabled: optionalSchema(z.boolean()),
@@ -130,4 +146,6 @@ export const DEFAULT_PROJECT_FIELDS: ProjectSnapshot = {
   northArrowPosition: 'top_right',
   baseZoom: 15,
   signArtworkScale: 1,
+  signFields: [],
+  signFileNameTemplate: DEFAULT_SIGN_FILE_NAME_TEMPLATE,
 };

@@ -185,7 +185,7 @@ export function outlineSubpaths(d: string, matrix: Affine): SceneSubpath[] {
 export function buildExportScene(
   project: ProjectSnapshot,
   layout: MapLabelLayout,
-  options: Pick<SvgExportOptions, 'widthMM' | 'heightMM' | 'dpi'>,
+  options: Pick<SvgExportOptions, 'widthMM' | 'heightMM' | 'dpi' | 'view'>,
 ): ExportScene {
   const { projection, scale } = exportProjection(project, options);
   const { width, height } = projection.viewport;

@@ -57,6 +57,8 @@ export function upgradeProject(input: unknown): unknown {
   const fileVersion =
     typeof root.version === 'number' && Number.isInteger(root.version) ? root.version : 0;
 
+  // Fresh array, not the shared default, so an edit to one project cannot leak into another.
+  if (root.signFields === undefined) root.signFields = [];
   fillMissing(root, DEFAULT_PROJECT_FIELDS);
   fillChild(root, 'settings', DEFAULT_APP_SETTINGS);
 
