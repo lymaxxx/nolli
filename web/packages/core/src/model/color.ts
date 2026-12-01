@@ -277,3 +277,118 @@ export function paletteSample(scheme: MapColorScheme, limit = 6): CodableColor[]
   }
   return sample;
 }
+
+/** Colour slots a scheme can hold, keyed as `captureColorScheme` names them. */
+function currentSchemeColors(project: ProjectSnapshot): Record<string, CodableColor> {
+  return captureColorScheme(project, '').colors;
+}
+
+/**
+ * True when every colour in the scheme that the project can hold equals the project's current
+ * colour (within float tolerance). Slots for layers the project no longer has are ignored, since
+ * applying the scheme would ignore them too. A scheme with no comparable slots never matches.
+ */
+export function schemeMatchesProject(project: ProjectSnapshot, scheme: MapColorScheme): boolean {
+  const current = currentSchemeColors(project);
+  let compared = 0;
+  for (const [key, color] of Object.entries(scheme.colors)) {
+    const now = current[key];
+    if (!now) continue;
+    compared += 1;
+    if (!sameColor(now, color)) return false;
+  }
+  return compared > 0;
+}
+
+function mapScheme(
+  project: ProjectSnapshot,
+  schemeId: string,
+  change: (scheme: MapColorScheme) => MapColorScheme,
+): ProjectSnapshot {
+  const schemes = project.colorSchemes ?? [];
+  if (!schemes.some((s) => s.id === schemeId)) return project;
+  return { ...project, colorSchemes: schemes.map((s) => (s.id === schemeId ? change(s) : s)) };
+}
+
+/** Replaces a scheme's colours with the project's current ones; id and name stay. */
+export function updateSchemeFromProject(
+  project: ProjectSnapshot,
+  schemeId: string,
+): ProjectSnapshot {
+  const colors = currentSchemeColors(project);
+  return mapScheme(project, schemeId, (s) => ({ ...s, colors }));
+}
+
+export function renameScheme(
+  project: ProjectSnapshot,
+  schemeId: string,
+  name: string,
+): ProjectSnapshot {
+  const trimmed = name.trim();
+  if (!trimmed) return project;
+  return mapScheme(project, schemeId, (s) => ({ ...s, name: trimmed }));
+}
+
+/** Inserts a copy named "<name> copy" right after the original. */
+export function duplicateScheme(
+  project: ProjectSnapshot,
+  schemeId: string,
+  newId: string,
+): ProjectSnapshot {
+  const schemes = project.colorSchemes ?? [];
+  const index = schemes.findIndex((s) => s.id === schemeId);
+  if (index < 0) return project;
+  const source = schemes[index]!;
+  const copy: MapColorScheme = {
+    ...source,
+    id: newId,
+    name: `${source.name} copy`,
+    colors: { ...source.colors },
+  };
+  return {
+    ...project,
+    colorSchemes: [...schemes.slice(0, index + 1), copy, ...schemes.slice(index + 1)],
+  };
+}
+
+/** Edits one colour of a scheme without touching the map. */
+export function setSchemeColor(
+  project: ProjectSnapshot,
+  schemeId: string,
+  key: string,
+  color: CodableColor,
+): ProjectSnapshot {
+  return mapScheme(project, schemeId, (s) => ({ ...s, colors: { ...s.colors, [key]: color } }));
+}
+
+const SLOT_LABELS: Record<string, string> = {
+  'road.color': 'Road',
+  'road.casing': 'Casing',
+  'area.fill': 'Fill',
+  'area.stroke': 'Stroke',
+  'poi.fill': 'Marker fill',
+  'poi.stroke': 'Marker stroke',
+  'label.color': 'Label colour',
+  'label.halo': 'Halo',
+};
+
+/**
+ * Human name for a scheme key: the layer it belongs to and the slot. Uses the layer's current
+ * name when the project has it, falls back to the name inside the key, then to the raw key.
+ */
+export function describeSchemeKey(
+  project: ProjectSnapshot,
+  key: string,
+): { group: string; label: string } {
+  if (key === 'frame|background') return { group: 'Map', label: 'Background' };
+  const parts = key.split('|');
+  const slotLabel = SLOT_LABELS[parts[parts.length - 1] ?? ''];
+  if (parts.length < 3 || !slotLabel) return { group: key, label: key };
+  const kind = parts[0]!;
+  const name = parts[1]!;
+  const layer = project.layers.find((l) => l.kind === kind && l.name === name);
+  const group = layer?.name ?? name;
+  const subPart = parts.length === 4 ? parts[2]! : '';
+  const sub = subPart.startsWith('sub:') ? subPart.slice(4) : null;
+  return { group, label: sub ? `${sub} · ${slotLabel.toLowerCase()}` : slotLabel };
+}

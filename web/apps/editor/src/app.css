@@ -2391,3 +2391,170 @@ select {
   opacity: 0.45;
   cursor: default;
 }
+
+/* Library: colour schemes (snapshots with explicit update) ---------------- */
+/* Buttons here use !important where the shared button rule's :not() chain would win. */
+
+.scheme-section .scheme-save-row button {
+  white-space: nowrap;
+}
+
+.scheme-section .scheme-list {
+  gap: 2px;
+}
+
+.scheme-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.scheme-section .scheme-row {
+  position: relative;
+  min-height: var(--nolli-row-h, 34px);
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.scheme-section .scheme-palette {
+  flex: none;
+}
+
+.scheme-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.scheme-title .scheme-name {
+  font-size: var(--nolli-fs-row);
+  border-radius: 4px;
+}
+
+.scheme-tag {
+  white-space: nowrap;
+  color: var(--nolli-text-2);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.scheme-rename {
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--nolli-accent);
+  border-radius: var(--nolli-radius-control);
+  background: var(--nolli-panel);
+  color: var(--nolli-text);
+  font-size: var(--nolli-fs-row);
+}
+
+.app-shell button.scheme-apply {
+  flex: none !important;
+  height: 24px !important;
+  padding: 0 10px !important;
+  border-radius: 6px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+
+.app-shell .scheme-section button.scheme-icon-btn {
+  flex: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: var(--nolli-text-2) !important;
+  cursor: pointer !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+}
+
+.scheme-section button.scheme-icon-btn:hover {
+  background: var(--nolli-field) !important;
+  color: var(--nolli-text) !important;
+}
+
+.scheme-menu-wrap {
+  position: relative;
+  flex: none;
+}
+
+.scheme-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 50;
+  min-width: 150px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--nolli-border);
+  border-radius: var(--nolli-radius-card);
+  background: var(--nolli-panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+}
+
+.app-shell .scheme-section .scheme-menu button[role='menuitem'] {
+  height: 28px !important;
+  padding: 0 8px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  text-align: left !important;
+  font-size: var(--nolli-fs-row) !important;
+}
+
+.app-shell .scheme-section .scheme-menu button[role='menuitem']:hover,
+.app-shell .scheme-section .scheme-menu button[role='menuitem']:focus-visible {
+  background: var(--nolli-accent-soft) !important;
+}
+
+.app-shell .scheme-section .scheme-menu button.danger {
+  color: var(--nolli-destructive) !important;
+}
+
+.scheme-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 0 10px 28px;
+}
+
+.scheme-edit h3 {
+  margin: 0 0 2px;
+  font-size: var(--nolli-fs-small);
+  font-weight: 600;
+  color: var(--nolli-text-2);
+}
+
+.scheme-edit-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.scheme-edit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scheme-edit-label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--nolli-fs-row);
+}
+
+.scheme-icon-btn span {
+  display: block;
+  margin-top: -7px;
+}

@@ -1,19 +1,17 @@
 import {
-  cssColor,
   LAYER_CATEGORIES,
   LAYER_KIND_META,
-  paletteSample,
   type FontRequest,
   type LayerKind,
   type LayerLabelFit,
   type LayerSnapshot,
-  type MapColorScheme,
   type ProjectSnapshot,
 } from '@nolli/core';
 import { useState } from 'react';
 import { FontPanel } from '../FontPanel';
 import type { FontEntry } from '../fontStore';
 import { Icon, layerKindIcon } from './Icon';
+import { SchemesSection, type SchemeActions } from './SchemesSection';
 
 function featureTotal(layer: LayerSnapshot): number {
   return (
@@ -37,9 +35,7 @@ export function LayersPanel({
   onFindInstalledFonts,
   onChooseFontFile,
   onRemoveFontFile,
-  onSaveScheme,
-  onApplyScheme,
-  onDeleteScheme,
+  schemeActions,
   onDeleteTextStyle,
 }: {
   project: ProjectSnapshot | null;
@@ -57,9 +53,7 @@ export function LayersPanel({
   onFindInstalledFonts: () => void;
   onChooseFontFile: (request: FontRequest, file: File) => void;
   onRemoveFontFile: (entry: FontEntry) => void;
-  onSaveScheme: (name: string) => void;
-  onApplyScheme: (scheme: MapColorScheme) => void;
-  onDeleteScheme: (id: string) => void;
+  schemeActions: SchemeActions;
   onDeleteTextStyle: (id: string) => void;
 }) {
   const [tab, setTab] = useState<'layers' | 'library'>('layers');
@@ -68,7 +62,6 @@ export function LayersPanel({
   const [nameDraft, setNameDraft] = useState('');
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
-  const [schemeDraft, setSchemeDraft] = useState('');
 
   return (
     <aside className="left-panel" aria-label="Layers and library">
@@ -362,60 +355,7 @@ export function LayersPanel({
             )}
           </section>
 
-          <section className="library-section" aria-label="Colour schemes">
-            <h2>Colour schemes</h2>
-            <div className="scheme-save-row">
-              <input
-                type="text"
-                placeholder="Scheme name"
-                aria-label="New scheme name"
-                value={schemeDraft}
-                onChange={(event) => setSchemeDraft(event.target.value)}
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  onSaveScheme(
-                    schemeDraft.trim() || `Scheme ${(project.colorSchemes?.length ?? 0) + 1}`,
-                  );
-                  setSchemeDraft('');
-                }}
-              >
-                Save
-              </button>
-            </div>
-            {(project.colorSchemes?.length ?? 0) === 0 ? (
-              <p className="hint">No colour schemes saved yet.</p>
-            ) : (
-              <ul className="scheme-list">
-                {(project.colorSchemes ?? []).map((scheme) => (
-                  <li key={scheme.id} className="scheme-row">
-                    <span className="scheme-palette" aria-hidden="true">
-                      {paletteSample(scheme).map((sample, idx) => (
-                        <span
-                          key={idx}
-                          className="scheme-chip"
-                          style={{ background: cssColor(sample) }}
-                        />
-                      ))}
-                    </span>
-                    <span className="scheme-name">{scheme.name}</span>
-                    <button type="button" onClick={() => onApplyScheme(scheme)}>
-                      Apply
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-btn"
-                      aria-label={`Delete scheme ${scheme.name}`}
-                      onClick={() => onDeleteScheme(scheme.id)}
-                    >
-                      <Icon name="x" size={14} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <SchemesSection project={project} actions={schemeActions} />
         </div>
       )}
     </aside>

@@ -144,12 +144,18 @@ export {
   captureColorScheme,
   cmykToRgb,
   colorToHex,
+  describeSchemeKey,
+  duplicateScheme,
   hexToColor,
   hsbToRgb,
   paletteSample,
+  renameScheme,
   rgbToCmyk,
   rgbToHsb,
   sameColor,
+  schemeMatchesProject,
+  setSchemeColor,
+  updateSchemeFromProject,
 } from './model/color';
 export {
   applyTextStyleToLabel,
