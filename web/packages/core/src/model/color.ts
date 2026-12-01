@@ -368,7 +368,7 @@ const SLOT_LABELS: Record<string, string> = {
   'area.stroke': 'Stroke',
   'poi.fill': 'Marker fill',
   'poi.stroke': 'Marker stroke',
-  'label.color': 'Label colour',
+  'label.color': 'Label color',
   'label.halo': 'Halo',
 };
 

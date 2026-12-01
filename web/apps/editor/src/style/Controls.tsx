@@ -104,7 +104,7 @@ export function NumberInput({
   const formatted = Number.isFinite(value) ? Number(value.toFixed(digits)) : 0;
 
   return (
-    <label className={`number-field${unit && unit.length > 1 ? ' long-unit' : ''}`}>
+    <label className={`number-field${unit && unit.length > 1 ? ' long-unit' : ''}${prefix ? ' has-prefix' : ''}`}>
       {prefix && <span className="number-prefix">{prefix}</span>}
       <input
         type="number"

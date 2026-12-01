@@ -56,13 +56,18 @@ export function ExportDialog({ project, fonts, initialTab, onTabChange, initialS
   }, []);
 
   // Esc closes from anywhere, even if focus has slipped out of the dialog.
+  // While a sign export runs, Esc does nothing, like the scrim: "Cancel export" stops it on purpose.
   const closeRef = useRef(onClose);
+  const busyRef = useRef(false);
   useEffect(() => {
     closeRef.current = onClose;
   }, [onClose]);
   useEffect(() => {
+    busyRef.current = busy;
+  }, [busy]);
+  useEffect(() => {
     const onEscape = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') closeRef.current();
+      if (event.key === 'Escape' && !busyRef.current) closeRef.current();
     };
     document.addEventListener('keydown', onEscape);
     return () => document.removeEventListener('keydown', onEscape);

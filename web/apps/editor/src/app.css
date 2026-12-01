@@ -2623,3 +2623,8 @@ select {
 .export-tabs-reason {
   margin: -10px 0 16px;
 }
+
+/* Room for a one-letter prefix (W, H) beside four digits. */
+.number-field.has-prefix {
+  width: 72px;
+}

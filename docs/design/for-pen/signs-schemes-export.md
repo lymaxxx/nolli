@@ -166,7 +166,7 @@ Top to bottom for a selected sign:
 
 | State | Notes |
 |---|---|
-| No signs | Empty list text, empty inspector, hint "Press + then click the map to place a sign", Export signs… disabled |
+| No signs | Empty list text, empty inspector, hint "Choose + above, then click the map to place a sign", Export signs… disabled |
 | Placing | + pressed, crosshair, hint in list and pill on the map |
 | Nothing selected, signs exist | Inspector text "Select a sign in the list or on the map to edit it." |
 | One selected | As in the screenshot |
@@ -188,7 +188,7 @@ Top to bottom for a selected sign:
 | Empty list | No signs yet. |
 | No match | No signs match “…”. |
 | List hint, placing | Click the map to place it · Esc to cancel |
-| List hint, no signs | Press + then click the map to place a sign |
+| List hint, no signs | Choose + above, then click the map to place a sign |
 | Row summary | Facing 0° · 400×400 mm · two-sided |
 | Row actions | Duplicate <name>, Delete <name> |
 | Footer button | Export signs… (tooltips: "Place a sign first", "Export every sign") |
@@ -228,11 +228,10 @@ Top to bottom for a selected sign:
 3. **Where Sign zoom sits.** It is shared by all signs but sits at the bottom of the inspector, below per-sign settings (audit proposal P6: move it up or next to the preview).
 4. **Narrow windows** (P2). Below about 900 px the panels crowd the map; the audit proposes hiding the left panel automatically.
 5. **Phase to phase cue** (P4). Is there a "Next: Export" step or a numbered phase tab?
-6. **Long names and codes.** The code can push the name out of the row entirely. Truncate the code, or put the code on the second line?
+6. **Long names and codes.** A long code is now cut to at most 45% of the row, so the name stays visible, and the full text is in the tooltip. Is a second line for the code better?
 7. **Dashed frame.** It can be larger than the visible map; should it clip, or label its size?
 8. **New sign size** only appears when nothing is selected, which is easy to miss. Should it move to a dialog or the empty state?
 9. **Dark theme.** Dark tokens exist but have not been checked; the markers and the dashed frame need a dark treatment.
-10. The empty-state hint says "Press + then click the map". There is no + key; it means the + button. Reword?
 
 ### Known limits
 
@@ -279,7 +278,7 @@ Left to right: chevron (expand to edit colors); a strip of up to six distinct co
 ![Applied notice](screens/schemes-06-applied-undo-notice.png)
 *After Apply the status bar shows "Applied Night." with Undo. The map's roads now use the Night color, and "Night" shows Matches map.*
 
-**Expanded editing.** Colors are grouped under the layer's name (and "Map" for the background). Rows are labelled Road, Casing, Fill, Stroke, Marker fill, Marker stroke, Label colour, Halo; road type colors read "<type> · road". Editing a swatch changes only the scheme, never the map, and edits to one swatch undo together.
+**Expanded editing.** Colors are grouped under the layer's name (and "Map" for the background). Rows are labelled Road, Casing, Fill, Stroke, Marker fill, Marker stroke, Label color, Halo; road type colors read "<type> · road". Editing a swatch changes only the scheme, never the map, and edits to one swatch undo together.
 
 **Menu keyboard:** opens with the … button or Down arrow; Up/Down/Home/End move; Esc closes and returns focus; Tab closes.
 
@@ -312,7 +311,7 @@ Left to right: chevron (expand to edit colors); a strip of up to six distinct co
 | Row tooltips and labels | Edit colors of <name> · Apply scheme <name> · More actions for <name> · "<name>. Double-click or press F2 to rename." |
 | Menu | Update from map · Duplicate · Rename · Delete |
 | Expanded note | Editing this scheme doesn’t change the map. Apply it to see the result. |
-| Slot labels | Road, Casing, Fill, Stroke, Marker fill, Marker stroke, Label colour, Halo |
+| Slot labels | Road, Casing, Fill, Stroke, Marker fill, Marker stroke, Label color, Halo |
 | Group labels | Map (background), then each layer's name |
 | Notices | Applied <name>. · Updated <name> from the map. · Deleted <name>. · Undo |
 
@@ -330,9 +329,8 @@ Left to right: chevron (expand to edit colors); a strip of up to six distinct co
 2. **Apply is destructive** (it overwrites the map's colors; only Undo recovers). Does it need a confirm, or is the notice enough?
 3. **Which chips** represent a scheme? Today: the first six distinct colors sorted by key, which is arbitrary.
 4. **Editing a long scheme** is a very long list in a narrow panel. Collapsible groups? A larger editor?
-5. **Naming:** "Color schemes" and "Label colour" mix US and UK spellings in the same panel.
-6. **Dark theme** for chips and the expanded note.
-7. Should the map show it is "ahead of" a scheme (Matches map is off) with a visible "Update scheme" nudge?
+5. **Dark theme** for chips and the expanded note.
+6. Should the map show it is "ahead of" a scheme (Matches map is off) with a visible "Update scheme" nudge?
 
 ### Known limits
 
@@ -344,7 +342,7 @@ Left to right: chevron (expand to edit colors); a strip of up to six distinct co
 
 ## 4. Export dialog
 
-Opened with the toolbar's **Export** button, or **Export signs…** in the Signs panel. It is a modal dialog over a dimmed window. Esc closes it from anywhere. Clicking the dim area closes it, except during a signs export.
+Opened with the toolbar's **Export** button, or **Export signs…** in the Signs panel. It is a modal dialog over a dimmed window. Esc closes it from anywhere and so does clicking the dim area, except during a signs export (then only Cancel export stops it).
 
 ### Whole area | Signs switch
 
@@ -461,7 +459,7 @@ How they are meant to be used:
 - Format cards are a radio group (arrows, Space).
 - Checkboxes are real checkboxes with the tri-state shown as the mixed state; each face checkbox has a label like "A1 · High Street, front".
 - Progress and results are announced (status role); errors use alert.
-- While exporting, controls are disabled and the scrim does not close the dialog. Esc still closes it and so stops the export without a prompt (a quirk to decide on: keep, or make Esc cancel the export first). Cancel export is the explicit way out.
+- While exporting, controls are disabled, and neither the scrim nor Esc closes the dialog; Cancel export is the way out.
 
 ### Open questions for the designer
 

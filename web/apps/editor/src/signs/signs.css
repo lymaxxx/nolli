@@ -95,6 +95,13 @@
 }
 
 .sign-code {
+  /* A long code must not push the name out of sight. */
+  display: inline-block;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
   margin-right: 6px;
   color: var(--nolli-text-2);
   font-variant-numeric: tabular-nums;

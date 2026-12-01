@@ -57,7 +57,7 @@ export function SignsPanel({
   const hint = placing
     ? 'Click the map to place it · Esc to cancel'
     : signs.length === 0
-      ? 'Press + then click the map to place a sign'
+      ? 'Choose + above, then click the map to place a sign'
       : null;
 
   return (
@@ -110,7 +110,7 @@ export function SignsPanel({
                     <Icon name="signpost" size={16} />
                   </span>
                   <span className="sign-row-text">
-                    <span className="layer-name sign-row-title" title={sign.name}>
+                    <span className="layer-name sign-row-title" title={sign.code ? `${sign.code} ${sign.name}` : sign.name}>
                       {sign.code ? <span className="sign-code">{sign.code}</span> : null}
                       {sign.name}
                     </span>
