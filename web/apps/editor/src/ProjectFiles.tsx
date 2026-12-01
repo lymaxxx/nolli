@@ -854,7 +854,7 @@ export function ProjectFiles() {
         onCloseProject={closeProject}
         onExport={() => {
           // The Signs phase opens on Signs; elsewhere the last tab used this session.
-          if (phase === 'signs' && signs.length > 0) setExportTab('signs');
+          setExportTab(phase === 'signs' && signs.length > 0 ? 'signs' : 'area');
           setExportPreselect(undefined);
           setExportOpen(true);
         }}
