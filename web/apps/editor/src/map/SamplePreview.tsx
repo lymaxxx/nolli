@@ -112,7 +112,7 @@ export function buildSampleLayers(project: ProjectSnapshot): LayerSnapshot[] {
 
 let fallback: ReturnType<typeof loadFallbackFonts> | null = null;
 
-async function registryFor(fonts: readonly FontEntry[]): Promise<FontRegistry> {
+export async function registryFor(fonts: readonly FontEntry[]): Promise<FontRegistry> {
   fallback ??= loadFallbackFonts();
   const registry = new FontRegistry(await fallback);
   for (const file of fonts) {

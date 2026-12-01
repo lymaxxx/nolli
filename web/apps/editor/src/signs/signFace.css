@@ -1,0 +1,385 @@
+/* Sign preview (inspector) and the large overlay over the map. */
+.sign-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sign-preview-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: var(--nolli-radius-card);
+  background: var(--nolli-field);
+  box-shadow: inset 0 0 0 1px var(--nolli-hairline);
+}
+
+.sign-preview-canvas {
+  display: block;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+  cursor: grab;
+  touch-action: none;
+}
+
+.sign-preview-canvas:active {
+  cursor: grabbing;
+}
+
+.sign-preview-canvas:focus-visible {
+  outline: 2px solid var(--nolli-accent);
+  outline-offset: 2px;
+}
+
+.sign-preview-eye {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: var(--nolli-radius-button);
+  background: var(--nolli-panel);
+  color: var(--nolli-text);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 18%);
+  cursor: pointer;
+}
+
+.sign-preview-eye[aria-pressed='true'] {
+  background: var(--nolli-accent);
+  color: var(--nolli-on-accent);
+}
+
+.sign-preview-eye:focus-visible,
+.sign-preview-recentre:focus-visible,
+.sign-large-back:focus-visible {
+  outline: 2px solid var(--nolli-accent);
+  outline-offset: 1px;
+}
+
+.sign-preview-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sign-preview-caption {
+  margin: 0;
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-small);
+  line-height: 1.35;
+}
+
+.app-shell button.sign-preview-recentre {
+  flex: none;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nolli-accent);
+  font: inherit;
+  font-size: var(--nolli-fs-small);
+  font-weight: 500;
+}
+
+.app-shell button.sign-preview-recentre[aria-disabled='true'] {
+  color: var(--nolli-text-3);
+  cursor: not-allowed;
+}
+
+.sign-preview-error {
+  margin: 0;
+  color: var(--nolli-destructive);
+  font-size: var(--nolli-fs-small);
+}
+
+.sign-large {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--nolli-field);
+  color: var(--nolli-text);
+  animation: sign-large-in var(--nolli-motion-base) var(--nolli-ease-out);
+}
+
+.sign-large.is-fixed {
+  position: fixed;
+  z-index: 900;
+}
+
+.sign-large-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--nolli-hairline);
+  background: var(--nolli-panel);
+}
+
+.app-shell button.sign-large-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.sign-large-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--nolli-fs-control);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sign-large-side {
+  width: 140px;
+}
+
+.sign-large-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 0;
+  padding: 24px;
+}
+
+.sign-large-canvas {
+  display: block;
+  background: #fff;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 22%);
+}
+
+@keyframes sign-large-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sign-large {
+    animation: none;
+  }
+}
+
+/* Signs export sheet. Builds on the .export-sheet-* rules. */
+.export-sheet.sign-export {
+  width: 520px;
+}
+
+.sign-export-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.sign-export-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--nolli-fs-row);
+  cursor: pointer;
+}
+
+.sign-export-check input {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--nolli-accent);
+}
+
+.sign-export-select {
+  height: 28px;
+  max-width: 180px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--nolli-radius-control);
+  background: var(--nolli-field);
+  color: var(--nolli-text);
+  font: inherit;
+  font-size: var(--nolli-fs-body);
+}
+
+.sign-export-select:focus-visible,
+.sign-export-template:focus-visible,
+.sign-export-chip:focus-visible,
+.sign-export-check input:focus-visible {
+  outline: 2px solid var(--nolli-accent);
+  outline-offset: 1px;
+}
+
+.sign-export-list {
+  margin: 0 0 6px;
+  padding: 4px 0;
+  max-height: 190px;
+  overflow: auto;
+  list-style: none;
+  border-radius: var(--nolli-radius-row);
+  box-shadow: inset 0 0 0 1px var(--nolli-border);
+}
+
+.sign-export-row {
+  padding: 3px 10px;
+}
+
+.sign-export-row-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sign-export-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sign-export-code {
+  font-weight: 600;
+}
+
+.sign-export-meta {
+  flex: none;
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-body);
+}
+
+.sign-export-sides {
+  display: flex;
+  gap: 16px;
+  margin: 2px 0 2px 22px;
+}
+
+.sign-export-count {
+  margin: 0 0 18px;
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-body);
+}
+
+.sign-export-formats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin: 0 0 12px;
+}
+
+.sign-export-format-note {
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-body);
+}
+
+.sign-export-pdfmode {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.sign-export-pdfmode legend {
+  padding: 0;
+  margin-bottom: 4px;
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-body);
+}
+
+.sign-export-pdfmode .sign-export-check + .sign-export-check {
+  margin-top: 4px;
+}
+
+.sign-export-template {
+  box-sizing: border-box;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--nolli-radius-control);
+  background: var(--nolli-field);
+  color: var(--nolli-text);
+  font: inherit;
+  font-size: var(--nolli-fs-control);
+}
+
+.sign-export-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.sign-export-chip {
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--nolli-border);
+  border-radius: 11px;
+  background: var(--nolli-panel);
+  color: var(--nolli-text);
+  font: inherit;
+  font-size: var(--nolli-fs-body);
+  cursor: pointer;
+}
+
+.sign-export-example {
+  margin: 8px 0 0;
+  font-size: var(--nolli-fs-body);
+  color: var(--nolli-text-2);
+}
+
+.sign-export-example code {
+  color: var(--nolli-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--nolli-fs-body);
+  overflow-wrap: anywhere;
+}
+
+.sign-export-delivery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sign-export-results {
+  margin: 8px 0 0;
+  padding: 0 0 0 18px;
+  max-height: 110px;
+  overflow: auto;
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-body);
+}
+
+.sign-export-progress {
+  height: 4px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: var(--nolli-field);
+  overflow: hidden;
+}
+
+.sign-export-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--nolli-accent);
+}
+
+.export-sheet-btn:focus-visible {
+  outline: 2px solid var(--nolli-accent);
+  outline-offset: 2px;
+}
