@@ -64,8 +64,7 @@ import {
 import { summarizeProject } from './projectSummary';
 import type { ColorLibraryActions } from './style/ColorWell';
 import { LayersPanel } from './style/LayersPanel';
-import { ExportSheet } from './export/ExportSheet';
-import { SignExportSheet } from './export/SignExportSheet';
+import { ExportDialog, type ExportTab } from './export/ExportDialog';
 import { Titlebar } from './chrome/Titlebar';
 import { Toolbar, type Phase } from './chrome/Toolbar';
 import { usePlaceSearch } from './area/usePlaceSearch';
@@ -119,7 +118,8 @@ export function ProjectFiles() {
   const [fontEntries, setFontEntries] = useState<FontEntry[]>([]);
   const [phase, setPhase] = useState<Phase>('style');
   const [exportOpen, setExportOpen] = useState(false);
-  const [exportSigns, setExportSigns] = useState(false);
+  const [exportTab, setExportTab] = useState<ExportTab>('area');
+  const [exportPreselect, setExportPreselect] = useState<string[] | undefined>(undefined);
   const [selectedSignId, setSelectedSignId] = useState<string | null>(null);
   const [placingSign, setPlacingSign] = useState(false);
   const [drawing, setDrawing] = useState(false);
@@ -807,7 +807,7 @@ export function ProjectFiles() {
 
   const closeExport = useCallback(() => {
     setExportOpen(false);
-    setExportSigns(false);
+    setExportPreselect(undefined);
     // Return focus to the button that opened the sheet, once it is out of the way.
     requestAnimationFrame(() => exportButtonRef.current?.focus());
   }, []);
@@ -853,7 +853,9 @@ export function ProjectFiles() {
         onSaveProject={() => void saveProject()}
         onCloseProject={closeProject}
         onExport={() => {
-          setExportSigns(phase === 'signs');
+          // The Signs phase opens on Signs; elsewhere the last tab used this session.
+          if (phase === 'signs' && signs.length > 0) setExportTab('signs');
+          setExportPreselect(undefined);
           setExportOpen(true);
         }}
         exportButtonRef={exportButtonRef}
@@ -874,7 +876,8 @@ export function ProjectFiles() {
             onDuplicate={copySign}
             onDelete={deleteSign}
             onExportSigns={() => {
-              setExportSigns(true);
+              setExportTab('signs');
+              setExportPreselect(selectedSignId ? [selectedSignId] : undefined);
               setExportOpen(true);
             }}
           />
@@ -1068,22 +1071,16 @@ export function ProjectFiles() {
         </div>
       </footer>
 
-      {exportOpen && exportSigns && (
-        <SignExportSheet
+      {exportOpen && (
+        <ExportDialog
           project={project}
           fonts={fontEntries}
-          initialSelection={selectedSignId ? [selectedSignId] : undefined}
-          fileName={file?.name}
-          onEditProject={editProject}
-          onClose={closeExport}
-        />
-      )}
-      {exportOpen && !exportSigns && (
-        <ExportSheet
-          project={project}
-          fonts={fontEntries}
+          initialTab={exportTab}
+          onTabChange={setExportTab}
+          initialSigns={exportPreselect}
           rotation={liveCamera?.rotation}
           fileName={file?.name}
+          onEditProject={editProject}
           onClose={closeExport}
         />
       )}

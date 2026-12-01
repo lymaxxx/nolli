@@ -1,6 +1,5 @@
 import { createZip, type ProjectSnapshot, type SignOutput, type ZipFile } from '@nolli/core';
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { FontEntry } from '../fontStore';
 import { downloadFile } from '../platform';
 import { renderSignPng } from '../signs/drawSignFace';
@@ -35,9 +34,11 @@ import '../signs/signFace.css';
 interface Props {
   project: ProjectSnapshot | null;
   fonts: readonly FontEntry[];
-  /** Sign ids to tick when the sheet opens; every sign if empty or absent. */
+  /** Sign ids to tick when the dialog opens; every sign if empty or absent. */
   initialSelection?: readonly string[];
   onClose: () => void;
+  /** Called when an export starts or stops, so the dialog can ignore scrim clicks meanwhile. */
+  onBusyChange?: (busy: boolean) => void;
   /** Saves the file name template on the project (an undoable edit). */
   onEditProject?: (updater: (project: ProjectSnapshot) => ProjectSnapshot, coalesceKey?: string) => void;
   /** Name of the open file, used to name the ZIP. */
@@ -56,8 +57,6 @@ type Status =
   | { kind: 'working'; done: number; total: number }
   | { kind: 'ok'; text: string; files: string[]; notes: string[] }
   | { kind: 'error'; text: string };
-
-const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 interface DirectoryHandle {
   name: string;
@@ -112,15 +111,13 @@ function zipSink(zipName: string): Sink {
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 /**
- * The Export signs sheet: tick faces and formats, name the files, then write
+ * The Signs body of the Export dialog: tick faces and formats, name the files, then write
  * them into a folder (replacing earlier exports of the same names) or a ZIP.
  * Vector formats are written in a worker; PNGs are drawn here, one at a time,
  * with the same code as the preview.
  */
-export function SignExportSheet({ project, fonts, initialSelection: initialIds, onClose, onEditProject, fileName }: Props) {
+export function SignExportBody({ project, fonts, initialSelection: initialIds, onClose, onEditProject, onBusyChange, fileName }: Props) {
   const titleId = useId();
-  const subtitleId = useId();
-  const sheetRef = useRef<HTMLDivElement>(null);
   const templateRef = useRef<HTMLInputElement>(null);
   const workerRef = useRef<Worker | null>(null);
   const cancelledRef = useRef(false);
@@ -129,6 +126,7 @@ export function SignExportSheet({ project, fonts, initialSelection: initialIds, 
   const [typeFilter, setTypeFilter] = useState('');
   const [formats, setFormats] = useState<ReadonlySet<SignFormat>>(() => new Set<SignFormat>(['pdf']));
   const [pdfMode, setPdfMode] = useState<PdfMode>('combined');
+  const [liveText, setLiveText] = useState(false);
   const [template, setTemplate] = useState(project?.signFileNameTemplate ?? '{code}_{name}_{side}');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const working = status.kind === 'working';
@@ -159,48 +157,18 @@ export function SignExportSheet({ project, fonts, initialSelection: initialIds, 
           : null;
   const canExport = disabledReason === null && !working;
 
-  // Remember what had focus, move focus in, and give it back on close.
-  useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    sheetRef.current?.querySelector<HTMLElement>('input[type="checkbox"]')?.focus();
-    return () => {
+  // Stop a running export when the dialog closes.
+  useEffect(
+    () => () => {
       cancelledRef.current = true;
       workerRef.current?.terminate();
       workerRef.current = null;
-      if (opener?.isConnected) opener.focus();
-    };
-  }, []);
-
-  const closeRef = useRef(onClose);
+    },
+    [],
+  );
   useEffect(() => {
-    closeRef.current = onClose;
-  }, [onClose]);
-  useEffect(() => {
-    const onEscape = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') closeRef.current();
-    };
-    document.addEventListener('keydown', onEscape);
-    return () => document.removeEventListener('keydown', onEscape);
-  }, []);
-
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== 'Tab' || !sheetRef.current) return;
-    const items = Array.from(sheetRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.tabIndex >= 0);
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (!first || !last) return;
-    const active = document.activeElement;
-    if (!sheetRef.current.contains(active)) {
-      event.preventDefault();
-      first.focus();
-    } else if (event.shiftKey && active === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
+    onBusyChange?.(working);
+  }, [working, onBusyChange]);
 
   function changed(next: () => void) {
     next();
@@ -281,6 +249,7 @@ export function SignExportSheet({ project, fonts, initialSelection: initialIds, 
           project,
           fonts: fonts.map((font) => ({ family: font.family, style: font.style, data: font.data.slice(0) })),
           steps,
+          text: liveText ? 'live' : 'outlines',
         };
         const names = new Set(vector.map((file) => file.fileName));
         await new Promise<void>((resolve, reject) => {
@@ -353,24 +322,8 @@ export function SignExportSheet({ project, fonts, initialSelection: initialIds, 
   const allState = groupState(listed, selection);
   const typeOptions = hasUntyped && types.length > 0 ? [...types, NO_TYPE] : types;
 
-  return createPortal(
-    <div className="export-sheet-scrim" onMouseDown={(event) => event.target === event.currentTarget && !working && onClose()}>
-      <div
-        ref={sheetRef}
-        className="export-sheet sign-export"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={subtitleId}
-        onKeyDown={onKeyDown}
-      >
-        <h2 id={titleId} className="export-sheet-title">
-          Export signs
-        </h2>
-        <p id={subtitleId} className="export-sheet-subtitle">
-          Each face is framed heads-up at its own facing, with the shared sign zoom.
-        </p>
-
+  return (
+    <div className="sign-export-body">
         <div className="sign-export-toolbar">
           <label className="sign-export-check">
             <input
@@ -474,6 +427,10 @@ export function SignExportSheet({ project, fonts, initialSelection: initialIds, 
             </label>
           ))}
         </div>
+        <label className="sign-export-check sign-export-live">
+          <input type="checkbox" checked={liveText} disabled={working} onChange={() => changed(() => setLiveText((v) => !v))} />
+          Names as live type (SVG and Illustrator)
+        </label>
         {formats.has('pdf') && (
           <fieldset className="sign-export-pdfmode" disabled={working}>
             <legend>PDF files</legend>
@@ -602,8 +559,6 @@ export function SignExportSheet({ project, fonts, initialSelection: initialIds, 
             Download ZIP
           </button>
         </div>
-      </div>
-    </div>,
-    document.body,
+    </div>
   );
 }

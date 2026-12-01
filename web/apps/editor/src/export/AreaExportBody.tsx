@@ -1,6 +1,5 @@
 import { fitHeightToArea, type ProjectSnapshot, type SvgExportOptions } from '@nolli/core';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { createPortal } from 'react-dom';
 import type { FontEntry } from '../fontStore';
 import { downloadFile } from '../platform';
 import { SwitchToggle } from '../style/Controls';
@@ -28,22 +27,19 @@ const FORMATS: readonly { id: FormatId; title: string; note: string; available: 
 
 type Status = { kind: 'idle' } | { kind: 'working' } | { kind: 'ok'; text: string } | { kind: 'error'; text: string };
 
-const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
 /**
- * The Export sheet: a modal over the app. It writes the map as an SVG through a
- * worker, so the page stays responsive, and reports what happened in the sheet.
+ * The Whole area body of the Export dialog. It writes the map through a worker,
+ * so the page stays responsive, and reports what happened in the dialog.
  */
-export function ExportSheet({ project, fonts, onClose, rotation, fileName }: Props) {
+export function AreaExportBody({ project, fonts, onClose, rotation, fileName }: Props) {
   const titleId = useId();
-  const subtitleId = useId();
-  const sheetRef = useRef<HTMLDivElement>(null);
   const workerRef = useRef<Worker | null>(null);
   const [format, setFormat] = useState<FormatId>('svg');
   const [widthText, setWidthText] = useState(String(project?.settings.defaultWidthMM ?? 400));
   const [heightText, setHeightText] = useState(String(project?.settings.defaultHeightMM ?? 400));
   const [dpiText, setDpiText] = useState(String(project?.settings.defaultDPI ?? 300));
   const [liveText, setLiveText] = useState(false);
+  const liveAllowed = format !== 'pdf';
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
 
   const bbox = project?.boundingBox;
@@ -55,50 +51,14 @@ export function ExportSheet({ project, fonts, onClose, rotation, fileName }: Pro
   const selected = FORMATS.find((f) => f.id === format) ?? FORMATS[0]!;
   const canExport = !!project && !!bbox && !working;
 
-  // Remember what had focus, move focus in, and give it back on close.
-  useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    sheetRef.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus();
-    return () => {
+  // Stop a running export when the dialog closes.
+  useEffect(
+    () => () => {
       workerRef.current?.terminate();
       workerRef.current = null;
-      if (opener?.isConnected) opener.focus();
-    };
-  }, []);
-
-  // Esc closes from anywhere, even if focus has slipped out of the sheet.
-  const closeRef = useRef(onClose);
-  useEffect(() => {
-    closeRef.current = onClose;
-  }, [onClose]);
-  useEffect(() => {
-    const onEscape = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') closeRef.current();
-    };
-    document.addEventListener('keydown', onEscape);
-    return () => document.removeEventListener('keydown', onEscape);
-  }, []);
-
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== 'Tab' || !sheetRef.current) return;
-    const items = Array.from(sheetRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-      (el) => el.tabIndex >= 0,
-    );
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (!first || !last) return;
-    const active = document.activeElement;
-    if (!sheetRef.current.contains(active)) {
-      event.preventDefault();
-      first.focus();
-    } else if (event.shiftKey && active === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
+    },
+    [],
+  );
 
   function onFormatKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
@@ -119,7 +79,7 @@ export function ExportSheet({ project, fonts, onClose, rotation, fileName }: Pro
   function run() {
     if (!project || !bbox) return;
     setStatus({ kind: 'working' });
-    const options: SvgExportOptions = { widthMM, heightMM, dpi, text: liveText ? 'live' : 'outlines', embedBBoxMeta: false };
+    const options: SvgExportOptions = { widthMM, heightMM, dpi, text: liveText && liveAllowed ? 'live' : 'outlines', embedBBoxMeta: false };
     const request: ExportRequest = {
       project: { ...project, artboardRotation: rotation ?? project.artboardRotation },
       fonts: fonts.map((font) => ({ family: font.family, style: font.style, data: font.data.slice(0) })),
@@ -175,24 +135,8 @@ export function ExportSheet({ project, fonts, onClose, rotation, fileName }: Pro
     </label>
   );
 
-  return createPortal(
-    <div className="export-sheet-scrim" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <div
-        ref={sheetRef}
-        className="export-sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={subtitleId}
-        onKeyDown={onKeyDown}
-      >
-        <h2 id={titleId} className="export-sheet-title">
-          Export map
-        </h2>
-        <p id={subtitleId} className="export-sheet-subtitle">
-          Exports the whole map area, using the current rotation.
-        </p>
-
+  return (
+    <>
         <p className="export-sheet-caption" id={`${titleId}-format`}>
           Format
         </p>
@@ -244,12 +188,16 @@ export function ExportSheet({ project, fonts, onClose, rotation, fileName }: Pro
               Live type for curved road names
             </span>
             <span className="export-sheet-hint">
-              {format === 'svg'
-                ? `Keeps names editable in Illustrator.${liveText ? ' They use the viewer’s fonts, so install the project fonts first.' : ''}`
-                : 'Only SVG has live type for now; this format writes names as outlines.'}
+              {!liveAllowed
+                ? 'PDF writes names as outlines.'
+                : format === 'illustrator'
+                  ? liveText
+                    ? 'Names stay editable in Illustrator. Install the project fonts first, or Illustrator substitutes them.'
+                    : 'Keeps names editable in Illustrator.'
+                  : `Keeps names editable in Illustrator.${liveText ? ' They use the viewer’s fonts, so install the project fonts first.' : ''}`}
             </span>
           </div>
-          <SwitchToggle checked={liveText && format === 'svg'} onChange={setLiveText} disabled={format !== 'svg'} ariaLabel="Live type for curved road names" />
+          <SwitchToggle checked={liveText && liveAllowed} onChange={setLiveText} disabled={!liveAllowed} ariaLabel="Live type for curved road names" />
         </div>
 
         <div className="export-sheet-footer">
@@ -273,8 +221,6 @@ export function ExportSheet({ project, fonts, onClose, rotation, fileName }: Pro
             {working ? 'Exporting…' : selected.action}
           </button>
         </div>
-      </div>
-    </div>,
-    document.body,
+    </>
   );
 }

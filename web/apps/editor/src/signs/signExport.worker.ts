@@ -24,6 +24,7 @@ export interface SignExportRequest {
   project: ProjectSnapshot;
   fonts: { family: string; style: string; data: ArrayBuffer }[];
   steps: SignExportStep[];
+  text?: 'outlines' | 'live';
 }
 
 /** `ready` is sent once the worker is listening; a module worker can drop messages posted earlier. */
