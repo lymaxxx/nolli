@@ -25,6 +25,12 @@
   color: var(--nolli-text);
 }
 
+.signs-add svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
 .app-shell .signs-add:hover {
   background: var(--nolli-accent-soft);
 }
@@ -103,8 +109,6 @@
   overflow: hidden;
   color: var(--nolli-text-2);
   font-size: var(--nolli-fs-small);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .signs-none {

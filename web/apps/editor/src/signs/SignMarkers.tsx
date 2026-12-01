@@ -1,6 +1,7 @@
 import {
   fromScreen,
   projectionOf,
+  signGeoBounds,
   toScreen,
   type CameraPose,
   type ProjectSnapshot,
@@ -22,9 +23,6 @@ const NEEDLE = 20;
 const BACK_NEEDLE = 14;
 /** The undo history merges edits with one key made less than 400 ms apart; a drag beats that. */
 const HEARTBEAT_MS = 250;
-
-/** CSS pixels per inch the artwork scale is defined against. */
-const CSS_DPI = 96;
 
 /**
  * The signs drawn over the map: a dot with a facing needle each. Dragging the dot moves a sign;
@@ -249,37 +247,12 @@ export function SignMarkers({
   );
 }
 
-/**
- * The selected sign's framed extent on screen, or null. The sign is widthMM at 96 px per inch,
- * drawn at zoom baseZoom + log2(signArtworkScale), so one sign pixel is 2^(view zoom - that zoom)
- * screen pixels. Approximate until core supplies `signGeoBounds`.
- */
+/** The selected sign's framed face on screen, as four corners, or null. */
 export function extentCorners(
   project: ProjectSnapshot,
   sign: SignRecord,
   projection: ReturnType<typeof projectionOf>,
 ): { x: number; y: number }[] | null {
   if (project.signArtworkScale <= 0) return null;
-  const signZoom = project.baseZoom + Math.log2(project.signArtworkScale);
-  const px = 2 ** (projection.zoom - signZoom);
-  const w = ((sign.widthMM / 25.4) * CSS_DPI * px) / 2;
-  const h = ((sign.heightMM / 25.4) * CSS_DPI * px) / 2;
-  const centre = toScreen(
-    projection,
-    sign.lat + sign.centerOffsetLat,
-    sign.lon + sign.centerOffsetLon,
-  );
-  // The sign is turned to face `rotation`, so on screen it is turned by (sign - map) from upright.
-  const turn = ((sign.rotation - projection.rotation) * Math.PI) / 180;
-  const cos = Math.cos(turn);
-  const sin = Math.sin(turn);
-  return [
-    [-w, -h],
-    [w, -h],
-    [w, h],
-    [-w, h],
-  ].map(([x, y]) => ({
-    x: centre.x + x! * cos - y! * sin,
-    y: centre.y + x! * sin + y! * cos,
-  }));
+  return signGeoBounds(project, sign, 'front').map((corner) => toScreen(projection, corner.lat, corner.lon));
 }

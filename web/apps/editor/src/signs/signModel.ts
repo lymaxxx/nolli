@@ -1,27 +1,13 @@
 import { signOutputDefaults, type ProjectSnapshot, type SignOutput } from '@nolli/core';
 
-/**
- * A sign as the Signs phase reads it. `code`, `type` and `fields` (and the project's `signFields`)
- * are new in the core model; until that lands they are read defensively and written as extra
- * keys, which the loose schema keeps.
- */
-export type SignRecord = SignOutput & {
-  code?: string;
-  type?: string;
-  fields?: Record<string, string>;
-};
-
-export type SignProject = ProjectSnapshot & {
-  signFields?: string[];
-  signFileNameTemplate?: string;
-};
+export type SignRecord = SignOutput;
 
 export function signsOf(project: ProjectSnapshot): SignRecord[] {
   return (project.signOutputs ?? []) as SignRecord[];
 }
 
 export function signFieldsOf(project: ProjectSnapshot): string[] {
-  return (project as SignProject).signFields ?? [];
+  return project.signFields ?? [];
 }
 
 export function normalizeDegrees(degrees: number): number {
@@ -52,7 +38,7 @@ export function nextSignName(signs: readonly { name: string }[]): string {
 
 /** Every distinct, non-empty type already used, sorted, for the type field's suggestions. */
 export function usedTypes(signs: readonly SignRecord[]): string[] {
-  return [...new Set(signs.map((sign) => (sign.type ?? '').trim()).filter(Boolean))].sort((a, b) =>
+  return [...new Set(signs.map((sign) => sign.type.trim()).filter(Boolean))].sort((a, b) =>
     a.localeCompare(b),
   );
 }
@@ -61,7 +47,7 @@ export function filterSigns(signs: readonly SignRecord[], query: string): SignRe
   const needle = query.trim().toLowerCase();
   if (!needle) return [...signs];
   return signs.filter((sign) =>
-    [sign.name, sign.code ?? '', sign.type ?? ''].some((text) => text.toLowerCase().includes(needle)),
+    [sign.name, sign.code, sign.type ?? ''].some((text) => text.toLowerCase().includes(needle)),
   );
 }
 
@@ -76,9 +62,8 @@ export function createSign(
   at: { lat: number; lon: number },
   facing: number,
 ): SignRecord {
-  const sign = signOutputDefaults(id);
   return {
-    ...sign,
+    ...signOutputDefaults(id),
     name: nextSignName(signsOf(project)),
     lat: at.lat,
     lon: at.lon,
@@ -98,7 +83,7 @@ export function duplicateSign(sign: SignRecord, id: string, offset: { lat: numbe
     name: `${sign.name} copy`,
     lat: sign.lat + offset.lat,
     lon: sign.lon + offset.lon,
-    fields: sign.fields ? { ...sign.fields } : undefined,
+    fields: { ...sign.fields },
   };
 }
 
@@ -117,19 +102,19 @@ export function renameSignField(project: ProjectSnapshot, from: string, to: stri
     ...project,
     signFields: fields.map((field) => (field === from ? name : field)),
     signOutputs: signs,
-  } as ProjectSnapshot;
+  };
 }
 
 export function addSignField(project: ProjectSnapshot, name: string): ProjectSnapshot {
   const trimmed = name.trim();
   const fields = signFieldsOf(project);
   if (!trimmed || fields.includes(trimmed)) return project;
-  return { ...project, signFields: [...fields, trimmed] } as ProjectSnapshot;
+  return { ...project, signFields: [...fields, trimmed] };
 }
 
 /** Removes a field name. Sign values are kept, so undo and re-adding lose nothing. */
 export function removeSignField(project: ProjectSnapshot, name: string): ProjectSnapshot {
-  return { ...project, signFields: signFieldsOf(project).filter((field) => field !== name) } as ProjectSnapshot;
+  return { ...project, signFields: signFieldsOf(project).filter((field) => field !== name) };
 }
 
 export function updateSign(

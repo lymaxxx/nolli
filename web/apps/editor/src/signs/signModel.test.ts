@@ -52,7 +52,7 @@ describe('signModel', () => {
 
   it('adds, renames and removes custom fields, moving values', () => {
     let project = addSignField(
-      { ...createEmptyProject(), signOutputs: [{ ...base, fields: { Room: '4', Level: '2' } } as SignRecord] },
+      { ...createEmptyProject(), signOutputs: [{ ...base, fields: { Room: '4', Level: '2' } }] },
       'Room',
     );
     expect(addSignField(project, 'Room')).toBe(project);
