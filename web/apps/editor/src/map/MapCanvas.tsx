@@ -82,6 +82,8 @@ export function MapCanvas({
   exporterRef,
   mapApiRef,
   showArea = false,
+  placing = false,
+  onPlaceAt,
 }: {
   project: ProjectSnapshot | null;
   /** Bumped when a new project file is opened, so style edits do not reset the camera. */
@@ -96,6 +98,9 @@ export function MapCanvas({
   mapApiRef?: MutableRefObject<MapApi | null>;
   /** Outline the project's area on the map. */
   showArea?: boolean;
+  /** A plain click (not a drag) on the map calls `onPlaceAt` with the spot, and the cursor is a crosshair. */
+  placing?: boolean;
+  onPlaceAt?: (spot: { lat: number; lon: number }) => void;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const workerRef = useRef<Worker | null>(null);
@@ -115,6 +120,8 @@ export function MapCanvas({
   const epochRef = useRef(0);
   const onCameraChangeRef = useRef(onCameraChange);
   const onLabelFitsChangeRef = useRef(onLabelFitsChange);
+  const placingRef = useRef(placing);
+  const onPlaceAtRef = useRef(onPlaceAt);
   const cancelDrawRef = useRef<() => void>(() => {});
   const drawModeRef = useRef<{ resolve: (area: BoundingBox | null) => void } | null>(null);
   const [drawRect, setDrawRect] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
@@ -130,6 +137,12 @@ export function MapCanvas({
   useEffect(() => {
     onLabelFitsChangeRef.current = onLabelFitsChange;
   }, [onLabelFitsChange]);
+
+  useEffect(() => {
+    placingRef.current = placing;
+    onPlaceAtRef.current = onPlaceAt;
+    hostRef.current?.classList.toggle('placing', placing);
+  }, [placing, onPlaceAt]);
 
   const applyTransform = useCallback(() => {
     const canvas = canvasRef.current;
@@ -308,6 +321,8 @@ export function MapCanvas({
     let lastPoint: PointerPosition = { x: 0, y: 0 };
     let lastAngle = 0;
     let pinch: { distance: number; angle: number; mid: PointerPosition } | null = null;
+    // Placing a sign: a press that does not travel is a click on the spot.
+    let placeCandidate: PointerPosition | null = null;
 
     const localPoint = (event: { clientX: number; clientY: number }): PointerPosition => {
       const rect = host.getBoundingClientRect();
@@ -378,6 +393,7 @@ export function MapCanvas({
       pointers.set(event.pointerId, point);
       host.setPointerCapture(event.pointerId);
       host.classList.add('dragging');
+      placeCandidate = placingRef.current && pointers.size === 1 ? point : null;
 
       if (pointers.size === 1) {
         mode = event.altKey ? 'rotate' : 'pan';
@@ -401,6 +417,9 @@ export function MapCanvas({
       if (!pointers.has(event.pointerId)) return;
       const point = localPoint(event);
       pointers.set(event.pointerId, point);
+      if (placeCandidate && Math.hypot(point.x - placeCandidate.x, point.y - placeCandidate.y) > 5) {
+        placeCandidate = null;
+      }
 
       const camera = cameraRef.current;
       if (!camera) return;
@@ -450,6 +469,14 @@ export function MapCanvas({
       }
       pointers.delete(event.pointerId);
       pinch = null;
+      if (placeCandidate && event.type === 'pointerup') {
+        const camera = cameraRef.current;
+        const spot = camera
+          ? fromScreen(projectionOf(camera, viewportRef.current), placeCandidate.x, placeCandidate.y)
+          : null;
+        if (spot) onPlaceAtRef.current?.(spot);
+      }
+      placeCandidate = null;
 
       if (pointers.size === 1) {
         const pair = firstTwoPointers();

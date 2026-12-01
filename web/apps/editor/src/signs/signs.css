@@ -1,0 +1,339 @@
+/* Signs phase: list, inspector and map markers ----------------------------------------------- */
+
+/* Left panel */
+.signs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+}
+
+.signs-caption {
+  padding: 0 8px;
+}
+
+.app-shell .signs-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nolli-radius-button);
+  background: var(--nolli-field);
+  color: var(--nolli-text);
+}
+
+.app-shell .signs-add:hover {
+  background: var(--nolli-accent-soft);
+}
+
+.app-shell .signs-add.active {
+  background: var(--nolli-accent);
+  color: var(--nolli-on-accent);
+}
+
+.signs-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--nolli-h-field);
+  padding: 0 8px;
+  border-radius: var(--nolli-radius-field);
+  background: var(--nolli-field);
+  color: var(--nolli-text-2);
+}
+
+.signs-search:focus-within {
+  outline: 2px solid var(--nolli-accent);
+  outline-offset: 1px;
+}
+
+.signs-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nolli-text);
+  font-size: var(--nolli-fs-body);
+}
+
+.signs-search input:focus,
+.signs-search input:focus-visible {
+  outline: none;
+}
+
+.signs-scroll {
+  min-height: 0;
+}
+
+.layer-row.sign-row {
+  height: auto;
+  min-height: 44px;
+  padding: 6px 8px;
+}
+
+.sign-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sign-row-title {
+  flex: none;
+  font-size: var(--nolli-fs-control);
+}
+
+.sign-code {
+  margin-right: 6px;
+  color: var(--nolli-text-2);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.layer-row.selected .sign-code {
+  color: inherit;
+}
+
+.sign-row-summary {
+  overflow: hidden;
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.signs-none {
+  padding: 8px;
+}
+
+.signs-footer {
+  margin-top: auto;
+}
+
+/* Right panel */
+.sign-preview-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--nolli-hairline);
+}
+
+.sign-preview-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 272px;
+  max-width: 100%;
+  height: 208px;
+  overflow: hidden;
+  border-radius: var(--nolli-radius-card);
+  background: var(--nolli-field);
+}
+
+.sign-preview-empty {
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-small);
+}
+
+.sign-preview-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  color: var(--nolli-text-2);
+  font-size: var(--nolli-fs-small);
+}
+
+.sign-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-bottom: 1px solid var(--nolli-hairline);
+  font-size: var(--nolli-fs-body);
+}
+
+.sign-empty p {
+  margin: 0;
+}
+
+.sign-text-input {
+  width: 100%;
+  min-width: 0;
+  height: var(--nolli-h-field);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--nolli-radius-field);
+  background: var(--nolli-field);
+  color: var(--nolli-text);
+  font-size: var(--nolli-fs-body);
+}
+
+.sign-text-input[aria-invalid='true'] {
+  outline: 2px solid var(--nolli-destructive);
+}
+
+.sign-manage {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.app-shell button.sign-manage-toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 2px 0;
+  font-size: var(--nolli-fs-body);
+}
+
+.sign-manage-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sign-manage-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sign-field-delete {
+  position: static;
+  flex: none;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Map overlay */
+.sign-markers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sign-markers-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.sign-needle {
+  stroke: var(--nolli-text-2);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.sign-needles.selected .sign-needle {
+  stroke: var(--nolli-accent);
+}
+
+.sign-needle.back {
+  opacity: 0.55;
+}
+
+.sign-extent {
+  fill: color-mix(in srgb, var(--nolli-accent) 8%, transparent);
+  stroke: var(--nolli-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.app-shell .sign-marker {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sign-marker:active {
+  cursor: grabbing;
+}
+
+.sign-marker-dot {
+  position: absolute;
+  inset: 6px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--nolli-text-2);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+
+.sign-marker.selected .sign-marker-dot {
+  background: var(--nolli-accent);
+}
+
+.sign-marker:focus-visible {
+  outline: 2px solid var(--nolli-accent);
+  outline-offset: 1px;
+}
+
+.sign-tip {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.sign-tip::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1.5px solid var(--nolli-accent);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.sign-tip.back {
+  opacity: 0.7;
+}
+
+.map-hint-pill {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgb(24 24 27 / 88%);
+  color: #fff;
+  font-size: 12px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.map-host.placing {
+  cursor: crosshair;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signs-add,
+  .sign-row {
+    transition: none;
+  }
+}
