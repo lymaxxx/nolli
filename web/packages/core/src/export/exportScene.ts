@@ -7,6 +7,8 @@ import type { CodableColor, LabelStyle, RoadStyle } from '../model/styles';
 import { screenTransform, toScreen, toScreenWorld } from '../projection/projection';
 import { buildLineLabel, buildPointLabel, type LabelGeometry } from '../render/labelGeometry';
 import { featureKind } from '../render/scene';
+import type { TextMeasurer } from '../text/metrics';
+import { liveLineLabel, livePointLabel, type LiveLabel, type LiveLabelContext } from './liveLabels';
 import { exportProjection, resolvedLineStyle, type SvgExportOptions } from './svg';
 
 /*
@@ -68,7 +70,16 @@ export interface SceneIcon {
   opacity: number;
 }
 
-export type SceneDrawable = ScenePath | SceneIcon;
+/** A label written as editable text (only when the scene is built with `liveText`). */
+export interface SceneText {
+  kind: 'text';
+  label: LiveLabel;
+  fill: ScenePaint & { color: SceneColor };
+  /** The halo, when the label has one: a round-join stroke of `width` around the glyphs. */
+  halo?: SceneStroke;
+}
+
+export type SceneDrawable = ScenePath | SceneIcon | SceneText;
 
 /** A named layer. `parent` makes it a sub-layer of the "Icons" or "Labels" layer. */
 export interface SceneLayer {
@@ -185,7 +196,10 @@ export function outlineSubpaths(d: string, matrix: Affine): SceneSubpath[] {
 export function buildExportScene(
   project: ProjectSnapshot,
   layout: MapLabelLayout,
-  options: Pick<SvgExportOptions, 'widthMM' | 'heightMM' | 'dpi' | 'view'>,
+  options: Pick<SvgExportOptions, 'widthMM' | 'heightMM' | 'dpi' | 'view'> & {
+    /** Writes labels as `text` drawables measured with this, instead of glyph outlines. */
+    liveText?: TextMeasurer;
+  },
 ): ExportScene {
   const { projection, scale } = exportProjection(project, options);
   const { width, height } = projection.viewport;
@@ -407,6 +421,25 @@ export function buildExportScene(
     return out;
   };
 
+  const liveContext: LiveLabelContext | null = options.liveText
+    ? { measurer: options.liveText, scale, toScreenPoint }
+    : null;
+  const liveText = (live: LiveLabel | null): SceneDrawable[] => {
+    if (!live) return [];
+    const style = live.style;
+    const halo: SceneStroke | undefined =
+      style.bufferEnabled && style.haloWidth > 0
+        ? {
+            color: color(style.haloColor),
+            opacity: unit(style.haloColor.a * style.bufferOpacity),
+            width: style.haloWidth * 2 * scale,
+            cap: 'round',
+            join: 'round',
+          }
+        : undefined;
+    return [{ kind: 'text', label: live, fill: { color: color(style.color), opacity: unit(style.color.a * style.opacity) }, halo }];
+  };
+
   const callout = (label: PlacedPointLabel): SceneDrawable[] => {
     const style = label.style;
     if (!style.calloutsEnabled) return [];
@@ -432,11 +465,12 @@ export function buildExportScene(
       const key = `${l.layerId}|${l.featureId}`;
       const index = streetIndex.get(key) ?? 0;
       streetIndex.set(key, index + 1);
+      if (liveContext) return liveText(liveLineLabel(l, liveContext));
       return outlined(buildLineLabel(l, index, l.centerDist, zero), l.text);
     };
     const emitPoint = (l: PlacedPointLabel): SceneDrawable[] => [
       ...callout(l),
-      ...outlined(buildPointLabel(l, zero), l.text),
+      ...(liveContext ? liveText(livePointLabel(l, liveContext)) : outlined(buildPointLabel(l, zero), l.text)),
     ];
 
     const result: SceneLayer[] = [];

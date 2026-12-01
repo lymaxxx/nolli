@@ -48,7 +48,7 @@ scope.onmessage = (event: MessageEvent<ExportRequest>) => {
         if (result.skippedIcons > 0) notes.push(`${result.skippedIcons} icons are not in the PDF yet.`);
         scope.postMessage({ extension: 'pdf', mimeType: 'application/pdf', data: result.data, notes } satisfies ExportReply);
       } else if (format === 'illustrator') {
-        const result = exportIllustratorScript(project, layout, options);
+        const result = exportIllustratorScript(project, layout, { ...options, measurer });
         const notes: string[] = [];
         if (result.liveTextFallback) notes.push('Names are outlines in the script.');
         if (result.iconFiles.length > 0) notes.push(`${result.iconFiles.length} icons are not included yet.`);

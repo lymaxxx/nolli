@@ -24,6 +24,8 @@ export interface SignExportRequest {
   project: ProjectSnapshot;
   fonts: { family: string; style: string; data: ArrayBuffer }[];
   steps: SignExportStep[];
+  /** `live` writes Illustrator scripts and SVGs with editable text; default `outlines`. */
+  text?: 'outlines' | 'live';
 }
 
 /** `ready` is sent once the worker is listening; a module worker can drop messages posted earlier. */
@@ -46,7 +48,7 @@ function bytesOfBase64(text: string): Uint8Array {
 const MIME = { pdf: 'application/pdf', svg: 'image/svg+xml', jsx: 'text/javascript' } as const;
 
 scope.onmessage = (event: MessageEvent<SignExportRequest>) => {
-  const { project, fonts, steps } = event.data;
+  const { project, fonts, steps, text } = event.data;
   void (async () => {
     try {
       const registry = new FontRegistry(await loadFallbackFonts());
@@ -88,7 +90,7 @@ scope.onmessage = (event: MessageEvent<SignExportRequest>) => {
           continue;
         }
         const { sign, side } = faces[0]!;
-        const result = exportSignFace(project, baseLayout, measurer, sign, side, step.format, { layoutFor });
+        const result = exportSignFace(project, baseLayout, measurer, sign, side, step.format, { layoutFor, text });
         if (result.iconFiles) {
           for (const icon of result.iconFiles) {
             const earlier = icons.get(icon.name);

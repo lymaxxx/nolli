@@ -213,8 +213,18 @@ export {
   type SceneLayer,
   type ScenePath as ExportScenePath,
   type SceneSegment,
+  type SceneText,
   type SceneSubpath,
 } from './export/exportScene';
+export {
+  liveLineLabel,
+  livePointLabel,
+  pathTextT,
+  type LiveLabel,
+  type LiveLabelAtPoint,
+  type LiveLabelContext,
+  type LiveLabelOnPath,
+} from './export/liveLabels';
 export { exportPdf, type PdfExportOptions, type PdfExportResult } from './export/pdf';
 export {
   exportIllustratorScript,
