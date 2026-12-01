@@ -288,65 +288,6 @@ export function StyleInspector({
               artwork.
             </p>
           </CollapsibleSection>
-
-          <CollapsibleSection title="Signs" defaultOpen={false}>
-            <SliderNumberRow
-              label="Artwork ×"
-              value={project.signArtworkScale}
-              min={0.1}
-              max={5}
-              hardMin={0.05}
-              hardMax={20}
-              step={0.05}
-              digits={2}
-              onChange={(signArtworkScale) =>
-                onEditProject((p) => ({ ...p, signArtworkScale }), 'map.signScale')
-              }
-            />
-            <PropRow label="New size">
-              <NumberInput
-                prefix="W"
-                value={project.settings.defaultWidthMM}
-                min={10}
-                max={5000}
-                step={10}
-                onChange={(defaultWidthMM) =>
-                  onEditProject((p) => ({
-                    ...p,
-                    settings: { ...p.settings, defaultWidthMM },
-                  }))
-                }
-              />
-              <NumberInput
-                prefix="H"
-                value={project.settings.defaultHeightMM}
-                min={10}
-                max={5000}
-                step={10}
-                onChange={(defaultHeightMM) =>
-                  onEditProject((p) => ({
-                    ...p,
-                    settings: { ...p.settings, defaultHeightMM },
-                  }))
-                }
-              />
-            </PropRow>
-            <PropRow label="New DPI">
-              <NumberInput
-                value={project.settings.defaultDPI}
-                min={36}
-                max={1200}
-                step={10}
-                ariaLabel="New DPI"
-                onChange={(defaultDPI) =>
-                  onEditProject((p) => ({
-                    ...p,
-                    settings: { ...p.settings, defaultDPI },
-                  }))
-                }
-              />
-            </PropRow>
-          </CollapsibleSection>
         </div>
       </aside>
     );

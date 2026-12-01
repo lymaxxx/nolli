@@ -16,6 +16,8 @@ interface Props {
   rotation?: number;
   /** Name of the open file, used to name the download. */
   fileName?: string;
+  /** `signs` opens the sheet for the batch of signs. Not acted on yet; another change adds it. */
+  mode?: 'map' | 'signs';
 }
 
 type FormatId = 'svg' | 'pdf' | 'illustrator';

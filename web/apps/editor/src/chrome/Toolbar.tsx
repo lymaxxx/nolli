@@ -4,7 +4,7 @@ import type { PlaceSearch } from '../area/usePlaceSearch';
 import { Icon } from '../style/Icon';
 import { usePopover } from './usePopover';
 
-export type Phase = 'area' | 'style';
+export type Phase = 'area' | 'style' | 'signs';
 
 interface Props {
   hasProject: boolean;
@@ -162,7 +162,14 @@ export function Toolbar({
             <Icon name="sliders-horizontal" size={14} />
             <span className="btn-label">Style</span>
           </button>
-          <button type="button" className="phase-tab" disabled title="Signs are not available yet">
+          <button
+            type="button"
+            className={`phase-tab${phase === 'signs' ? ' active' : ''}`}
+            aria-current={phase === 'signs' ? 'page' : undefined}
+            disabled={!hasProject}
+            title={hasProject ? 'Signs: place and set up signs' : `Signs. ${NEEDS_PROJECT}`}
+            onClick={() => onPhaseChange('signs')}
+          >
             <Icon name="signpost" size={14} />
             <span className="btn-label">Signs</span>
           </button>

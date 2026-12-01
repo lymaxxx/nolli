@@ -15,15 +15,18 @@ import {
   fetchLayerCounts,
   fetchLayerData,
   fontsUsed,
+  fromScreen,
   hasManualEdits,
   LAYER_CATEGORIES,
   loadProject,
   markDocumentSaved,
   moveProjectLayer,
+  projectionOf,
   redoDocument,
   removeProjectLayer,
   serializeProject,
   setProjectArea,
+  toScreen,
   syncSubLabelStyles,
   undoDocument,
   updateProjectLayer,
@@ -69,6 +72,10 @@ import { Icon } from './style/Icon';
 import { StyleInspector } from './style/StyleInspector';
 import type { SchemeActions } from './style/SchemesSection';
 import { SamplePreview } from './map/SamplePreview';
+import { SignInspector } from './signs/SignInspector';
+import { SignMarkers } from './signs/SignMarkers';
+import { SignsPanel } from './signs/SignsPanel';
+import { createSign, duplicateSign, removeSignField, signsOf } from './signs/signModel';
 import { TextSpike } from './TextSpike';
 import { useTheme } from './theme';
 
@@ -110,6 +117,9 @@ export function ProjectFiles() {
   const [fontEntries, setFontEntries] = useState<FontEntry[]>([]);
   const [phase, setPhase] = useState<Phase>('style');
   const [exportOpen, setExportOpen] = useState(false);
+  const [exportSigns, setExportSigns] = useState(false);
+  const [selectedSignId, setSelectedSignId] = useState<string | null>(null);
+  const [placingSign, setPlacingSign] = useState(false);
   const [drawing, setDrawing] = useState(false);
   const drawToken = useRef(0);
   const placeSearch = usePlaceSearch();
@@ -237,6 +247,8 @@ export function ProjectFiles() {
       nextHistory.present.layers.find((l) => l.kind === 'roads') ??
       nextHistory.present.layers[0];
     setSelectedLayerId(defaultLayer?.id ?? null);
+    setSelectedSignId(null);
+    setPlacingSign(false);
     setFile({ name: next.name, path: next.path, handle: next.handle });
     setNotice({
       kind: 'ok',
@@ -302,6 +314,8 @@ export function ProjectFiles() {
     const defaultLayer =
       doc.history.present.layers.find((l) => l.kind === 'roads') ?? doc.history.present.layers[0];
     setSelectedLayerId(defaultLayer?.id ?? null);
+    setSelectedSignId(null);
+    setPlacingSign(false);
     setFile(doc.file);
     setNotice({
       kind: 'ok',
@@ -319,6 +333,8 @@ export function ProjectFiles() {
     setHistory(null);
     setFile(undefined);
     setSelectedLayerId(null);
+    setSelectedSignId(null);
+    setPlacingSign(false);
     setLabelFits({});
     setLiveCamera(null);
     cameraRef.current = null;
@@ -344,6 +360,8 @@ export function ProjectFiles() {
     setHistory(nextHistory);
     setProjectSession((session) => session + 1);
     setSelectedLayerId(null);
+    setSelectedSignId(null);
+    setPlacingSign(false);
     setFile({ name: 'Untitled.nolli' });
     setFetchProgress(IDLE_PROGRESS);
     setPhase('area');
@@ -666,6 +684,77 @@ export function ProjectFiles() {
   const canRedo = (history?.redoStack.length ?? 0) > 0;
   const isDirty = history?.isDirty ?? false;
 
+  const signs = useMemo(() => (project ? signsOf(project) : []), [project]);
+  const placing = placingSign && phase === 'signs';
+  const selectedSign = signs.find((sign) => sign.id === selectedSignId) ?? null;
+
+  const changePhase = useCallback((next: Phase) => {
+    setPhase(next);
+    if (next !== 'signs') setPlacingSign(false);
+  }, []);
+
+  useEffect(() => {
+    if (!placing) return;
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPlacingSign(false);
+    };
+    window.addEventListener('keydown', onEscape);
+    return () => window.removeEventListener('keydown', onEscape);
+  }, [placing]);
+
+  /** A click on the map while placing: a new sign, facing the way the map is turned. */
+  const placeSign = useCallback(
+    (spot: { lat: number; lon: number }) => {
+      const id = crypto.randomUUID();
+      const facing = cameraRef.current?.rotation ?? 0;
+      editProject((p) => ({ ...p, signOutputs: [...signsOf(p), createSign(p, id, spot, facing)] }));
+      setSelectedSignId(id);
+      setPlacingSign(false);
+    },
+    [editProject],
+  );
+
+  const deleteSign = useCallback(
+    (id: string) => {
+      const current = historyRef.current?.present;
+      const sign = current ? signsOf(current).find((s) => s.id === id) : undefined;
+      if (!sign) return;
+      editProject((p) => ({ ...p, signOutputs: signsOf(p).filter((s) => s.id !== id) }));
+      setSelectedSignId((selected) => (selected === id ? null : selected));
+      setNotice({ kind: 'ok', text: `Deleted ${sign.name}`, action: { label: 'Undo', run: handleUndo } });
+    },
+    [editProject, handleUndo],
+  );
+
+  const copySign = useCallback(
+    (id: string) => {
+      const current = historyRef.current?.present;
+      const sign = current ? signsOf(current).find((s) => s.id === id) : undefined;
+      if (!sign) return;
+      // Nudge the copy 24 screen pixels down and right so it does not sit on the original.
+      const camera = cameraRef.current;
+      let offset = { lat: -0.0001, lon: 0.0001 };
+      if (camera) {
+        const projection = projectionOf(camera, { width: 1000, height: 1000 });
+        const at = toScreen(projection, sign.lat, sign.lon);
+        const moved = fromScreen(projection, at.x + 24, at.y + 24);
+        offset = { lat: moved.lat - sign.lat, lon: moved.lon - sign.lon };
+      }
+      const copy = duplicateSign(sign, crypto.randomUUID(), offset);
+      editProject((p) => ({ ...p, signOutputs: [...signsOf(p), copy] }));
+      setSelectedSignId(copy.id);
+    },
+    [editProject],
+  );
+
+  const removeField = useCallback(
+    (name: string) => {
+      editProject((p) => removeSignField(p, name));
+      setNotice({ kind: 'ok', text: `Removed field ${name}`, action: { label: 'Undo', run: handleUndo } });
+    },
+    [editProject, handleUndo],
+  );
+
   const goToPlace = useCallback(
     (place: GeocodeResult) => {
       mapApiRef.current?.flyTo(place.boundingBox ?? { lat: place.lat, lon: place.lon, zoom: 16 });
@@ -715,6 +804,7 @@ export function ProjectFiles() {
 
   const closeExport = useCallback(() => {
     setExportOpen(false);
+    setExportSigns(false);
     // Return focus to the button that opened the sheet, once it is out of the way.
     requestAnimationFrame(() => exportButtonRef.current?.focus());
   }, []);
@@ -750,7 +840,7 @@ export function ProjectFiles() {
         fetching={fetchProgress.running}
         onFetch={fetchFromToolbar}
         phase={phase}
-        onPhaseChange={setPhase}
+        onPhaseChange={changePhase}
         drawing={drawing}
         onSelectTool={stopDrawingArea}
         onAreaTool={() => void startDrawingArea()}
@@ -758,13 +848,34 @@ export function ProjectFiles() {
         onOpenProject={() => void openProject()}
         onSaveProject={() => void saveProject()}
         onCloseProject={closeProject}
-        onExport={() => setExportOpen(true)}
+        onExport={() => {
+          setExportSigns(false);
+          setExportOpen(true);
+        }}
         exportButtonRef={exportButtonRef}
       />
 
       {/* Main 3-column workspace */}
       <main className={`workspace${panelsHidden ? ' panels-hidden' : ''}`}>
-        {!panelsHidden && (
+        {!panelsHidden && phase === 'signs' && (
+          <SignsPanel
+            signs={signs}
+            selectedId={selectedSignId}
+            placing={placing}
+            onSelect={setSelectedSignId}
+            onTogglePlacing={() => {
+              setPlacingSign((current) => !current);
+              mapApiRef.current?.cancelDraw();
+            }}
+            onDuplicate={copySign}
+            onDelete={deleteSign}
+            onExportSigns={() => {
+              setExportSigns(true);
+              setExportOpen(true);
+            }}
+          />
+        )}
+        {!panelsHidden && phase !== 'signs' && (
           <LayersPanel
             project={project}
             selectedLayerId={selectedLayerId}
@@ -811,7 +922,29 @@ export function ProjectFiles() {
             exporterRef={exporterRef}
             mapApiRef={mapApiRef}
             showArea={phase === 'area'}
+            placing={placing}
+            onPlaceAt={placeSign}
           />
+          {project && phase === 'signs' && (
+            <>
+              <SignMarkers
+                project={project}
+                signs={signs}
+                selectedId={selectedSignId}
+                camera={liveCamera}
+                onSelect={setSelectedSignId}
+                onEditProject={editProject}
+              />
+              {(placing || selectedSign) && (
+                <p className="map-hint-pill" role="status">
+                  <Icon name="info" size={14} />
+                  {placing
+                    ? 'Click the map to place a sign · Esc to cancel'
+                    : 'Drag the marker to move · drag the needle to rotate'}
+                </p>
+              )}
+            </>
+          )}
           {!project && (
             <div className="empty-state" role="region" aria-label="Get started">
               <h2>Start a map</h2>
@@ -853,6 +986,14 @@ export function ProjectFiles() {
             fetchKindsRef={fetchKindsRef}
           />
         )}
+        {!panelsHidden && phase === 'signs' && (
+          <SignInspector
+            project={project}
+            selectedSignId={selectedSignId}
+            onEditProject={editProject}
+            onRemoveField={removeField}
+          />
+        )}
         {!panelsHidden && phase === 'style' && (
           <StyleInspector
             project={project}
@@ -874,7 +1015,9 @@ export function ProjectFiles() {
           {project && summary ? (
             <span>
               Zoom {(liveCamera?.zoom ?? project.baseZoom).toFixed(1)} ·{' '}
-              {roadFeatures !== undefined
+              {phase === 'signs'
+                ? `${signs.length.toLocaleString()} ${signs.length === 1 ? 'sign' : 'signs'}`
+                : roadFeatures !== undefined
                 ? `${roadFeatures.toLocaleString()} ${roadFeatures === 1 ? 'road' : 'roads'}`
                 : `${summary.featureCount.toLocaleString()} ${summary.featureCount === 1 ? 'feature' : 'features'}`}
             </span>
@@ -911,6 +1054,7 @@ export function ProjectFiles() {
           fonts={fontEntries}
           rotation={liveCamera?.rotation}
           fileName={file?.name}
+          mode={exportSigns ? 'signs' : 'map'}
           onClose={closeExport}
         />
       )}
